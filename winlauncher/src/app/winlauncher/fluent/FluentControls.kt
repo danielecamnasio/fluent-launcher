@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -55,7 +56,8 @@ fun FluentSwitch(
 ) {
     val colors = MaterialTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val track = if (checked) colors.primary else colors.surfaceContainerHigh
+    val dark = colors.surface.luminance() < 0.5f
+    val track = if (checked) colors.primary else if (dark) colors.surface else colors.surfaceContainerHigh
     val outline = if (checked) colors.primary else colors.onSurfaceVariant
     val thumb = if (checked) colors.onPrimary else colors.onSurfaceVariant
     Box(
@@ -102,7 +104,9 @@ fun FluentSlider(
     val colors = MaterialTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val active = colors.primary.copy(alpha = if (enabled) 1f else 0.38f)
-    val inactive = colors.onSurfaceVariant.copy(alpha = if (enabled) 0.5f else 0.2f)
+    val dark = colors.surface.luminance() < 0.5f
+    val inactive = colors.onSurfaceVariant.copy(alpha = if (enabled) 0.65f else 0.2f)
+    val thumbRim = if (dark) colors.surfaceContainerHighest else colors.surfaceContainer
     val fraction = if (valueRange.endInclusive > valueRange.start) {
         ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
     } else {
@@ -125,7 +129,7 @@ fun FluentSlider(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(22.dp)
-                    .background(colors.surfaceContainer, CircleShape)
+                    .background(thumbRim, CircleShape)
                     .border(1.dp, inactive, CircleShape),
             ) {
                 Box(Modifier.size(12.dp).background(active, CircleShape))

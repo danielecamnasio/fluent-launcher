@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.luminance
 object FluentColors {
     /** Default Fluent accent, used when the user has not picked one. */
     val DefaultAccent = Color(0xFF0078D4)
+    val DefaultDarkAccent = Color(0xFF62C4ED)
 
     object Light {
         val MicaBase = Color(0xFFF3F3F3)
@@ -53,16 +54,16 @@ object FluentColors {
     object Dark {
         val MicaBase = Color(0xFF202020)
         val MicaAlt = Color(0xFF0A0A0A)
-        val AcrylicBase = Color(0xFF2C2C2C)
+        val AcrylicBase = Color(0xFF303030)
         val LayerFill = Color(0xFF282828)
         val Card = Color(0xFF2B2B2B)
         val CardSecondary = Color(0xFF323232)
         val SubtleFill = Color(0x0FFFFFFF)
         val StrokeCard = Color(0x19000000)
-        val StrokeControl = Color(0x12FFFFFF)
+        val StrokeControl = Color(0x24FFFFFF)
         val StrokeDivider = Color(0x15FFFFFF)
         val TextPrimary = Color(0xFFFFFFFF)
-        val TextSecondary = Color(0xC5FFFFFF)
+        val TextSecondary = Color(0xD0FFFFFF)
         val TextTertiary = Color(0x87FFFFFF)
         val TextDisabled = Color(0x5DFFFFFF)
         val Critical = Color(0xFFFF99A4)
@@ -75,8 +76,9 @@ object FluentColors {
      * Light theme uses "Accent Dark 1" for fills, dark theme uses "Accent Light 2".
      */
     fun accentForTheme(accent: Color, dark: Boolean): Color {
+        if (dark && accent == DefaultAccent) return DefaultDarkAccent
         val target = if (dark) Color.White else Color.Black
-        var shade = lerp(accent.copy(alpha = 1f), target, if (dark) 0.30f else 0.06f)
+        var shade = lerp(accent.copy(alpha = 1f), target, if (dark) 0.36f else 0.06f)
         repeat(24) {
             val luminance = shade.luminance()
             val contrast = if (dark) (luminance + 0.05f) / 0.05f else 1.05f / (luminance + 0.05f)
