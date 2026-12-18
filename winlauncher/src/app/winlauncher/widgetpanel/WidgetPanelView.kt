@@ -19,8 +19,8 @@ package app.winlauncher.widgetpanel
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetProviderInfo
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -265,11 +265,9 @@ class WidgetPanelView(
 
     private fun dimensionDp(pixels: Int): Int = ceil(pixels / resources.displayMetrics.density).toInt()
 
-    private fun naturalWidth(info: AppWidgetProviderInfo): Int =
-        dimensionDp(info.minWidth).coerceIn(1, availableWidthDp())
+    private fun naturalWidth(info: AppWidgetProviderInfo): Int = dimensionDp(info.minWidth).coerceIn(1, availableWidthDp())
 
-    private fun naturalHeight(info: AppWidgetProviderInfo): Int =
-        dimensionDp(info.minHeight).coerceIn(WidgetPanelStore.MIN_HEIGHT_DP, WidgetPanelStore.MAX_HEIGHT_DP)
+    private fun naturalHeight(info: AppWidgetProviderInfo): Int = dimensionDp(info.minHeight).coerceIn(WidgetPanelStore.MIN_HEIGHT_DP, WidgetPanelStore.MAX_HEIGHT_DP)
 
     private data class SizeRanges(val width: IntRange, val height: IntRange)
 

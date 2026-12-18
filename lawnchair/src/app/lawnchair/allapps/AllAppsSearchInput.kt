@@ -20,13 +20,16 @@ import android.view.ViewTreeObserver.OnGlobalFocusChangeListener
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.ViewCompat
@@ -53,9 +56,10 @@ import app.lawnchair.qsb.providers.PixelSearch
 import app.lawnchair.qsb.rememberAllAppsQsbState
 import app.lawnchair.search.LawnchairRecentSuggestionProvider
 import app.lawnchair.search.algorithms.LawnchairSearchAlgorithm
-import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.util.ProvideLifecycleState
+import app.winlauncher.fluent.fluentSearchBackground
+import app.winlauncher.fluent.fluentSearchUnderline
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener
 import com.android.launcher3.Insettable
@@ -70,7 +74,6 @@ import com.android.launcher3.allapps.SearchUiManager
 import com.android.launcher3.allapps.search.AllAppsSearchBarController
 import com.android.launcher3.search.SearchCallback
 import com.android.launcher3.util.Themes
-import com.android.systemui.shared.system.BlurUtils
 import java.util.Locale
 import kotlin.math.max
 import kotlinx.coroutines.launch
@@ -108,7 +111,6 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
     private var queryEmpty by mutableStateOf(true)
 
     private var bgAlphaState by mutableFloatStateOf(1f)
-    private val supportBlur = BlurUtils.supportsBlursOnWindows()
     private val bgAlphaAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 300
         interpolator = DecelerateInterpolator()
@@ -184,27 +186,6 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     showLens = lensIntent != null,
                 )
 
-                val backgroundColor = if (supportBlur) {
-                    ColorTokens.SearchboxHighlightBlur.resolveColor(context)
-                } else {
-                    ColorTokens.SearchboxHighlight.resolveColor(context)
-                }
-
-                val backgroundAlpha by animateIntAsState(
-                    100,
-                )
-
-                // Ignore other theme attributes to preserve existing behavior
-                val style = buildQsbStyle(
-                    context = context,
-                    themed = themedQsb,
-                    backgroundColor = backgroundColor,
-                    backgroundAlpha = backgroundAlpha,
-                    cornerRadius = 1f, // Win Launcher capsule search field
-                    strokeColor = null,
-                    strokeWidth = 0f,
-                )
-
                 val actions = QsbActions(
                     onQsbClick = {
                         if (input.text.isNullOrEmpty()) {
@@ -242,10 +223,21 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
 
                 LawnchairTheme {
                     ProvideLifecycleState {
+                        val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                        val style = buildQsbStyle(
+                            context = context,
+                            themed = themedQsb,
+                            backgroundColor = fluentSearchBackground(dark).toArgb(),
+                            backgroundAlpha = 100,
+                            cornerRadius = 1f,
+                            strokeColor = null,
+                            strokeWidth = 0f,
+                        )
                         LawnQsbUi(
                             state = state,
                             style = style,
                             actions = actions,
+                            modifier = Modifier.fluentSearchUnderline(dark),
                         )
                     }
                 }
@@ -275,11 +267,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
 
         input.onFocusChangeListener = { _, hasFocus ->
             if (hasFocus) {
-                if (prefs2.searchAlgorithm.firstCached() != LawnchairSearchAlgorithm.APP_SEARCH) {
-                    input.setHint(R.string.all_apps_device_search_hint)
-                } else {
-                    input.setHint(R.string.all_apps_search_bar_hint)
-                }
+                input.setHint("")
 
                 if (isDirectFocus) {
                     if (input.text.toString().isEmpty()) {

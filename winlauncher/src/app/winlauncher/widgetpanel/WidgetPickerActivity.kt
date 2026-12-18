@@ -50,7 +50,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.winlauncher.fluent.FluentRadius
+import app.winlauncher.fluent.FluentSearchField
 import com.android.launcher3.R
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import kotlinx.coroutines.Dispatchers
@@ -243,15 +243,10 @@ private fun PickerScreen(
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
-        OutlinedTextField(
+        FluentSearchField(
             value = query,
             onValueChange = { query = it },
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.wl_widget_picker_search)) },
-            shape = RoundedCornerShape(FluentRadius.Control),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         Spacer(Modifier.height(8.dp))
 
