@@ -88,7 +88,7 @@ class WidgetPanelView(
     // Dim the wallpaper behind the widget feed.
     private val scrimTop = if (isDark) 0x8C000000.toInt() else 0x8CF3F3F3.toInt()
     private val scrimBottom = if (isDark) 0xD9000000.toInt() else 0xD9F3F3F3.toInt()
-    private val cardColor = if (isDark) 0xEB1C1C1C.toInt() else 0xF5FFFFFF.toInt()
+    private val cardColor = if (isDark) 0xF52B2B2B.toInt() else 0xF5FFFFFF.toInt()
     private val cardStroke = if (isDark) 0x14FFFFFF else 0x0F000000
 
     private val baseFont: Typeface? = runCatching {
@@ -133,7 +133,7 @@ class WidgetPanelView(
         header.addView(
             ImageView(context).apply {
                 setImageResource(R.drawable.wl_ic_person)
-                imageTintList = ColorStateList.valueOf(Color.WHITE)
+                imageTintList = ColorStateList.valueOf(if (isDark) Color.BLACK else Color.WHITE)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 background = GradientDrawable().apply {

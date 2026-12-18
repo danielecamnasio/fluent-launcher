@@ -365,7 +365,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             mBottomSheetBackgroundColorBlurFallback = ColorTokens.BottomSheetBackgroundColorBlurFallback.resolveColor(getContext());
         }
 
-        mBottomSheetBackgroundColorLegacy = ColorTokens.SurfaceDimColor.resolveColor(getContext());
+        mBottomSheetBackgroundColorLegacy = ColorTokens.AllAppsSurfaceColor.resolveColor(getContext());
 
         // LC-Note: Update our allapps cached colour
         updateBottomSheetBackgroundColor();

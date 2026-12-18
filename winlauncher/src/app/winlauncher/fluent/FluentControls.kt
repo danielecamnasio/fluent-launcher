@@ -39,8 +39,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
@@ -57,7 +57,13 @@ fun FluentSwitch(
     val colors = MaterialTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val dark = colors.surface.luminance() < 0.5f
-    val track = if (checked) colors.primary else if (dark) colors.surface else colors.surfaceContainerHigh
+    val track = if (checked) {
+        colors.primary
+    } else if (dark) {
+        colors.surface
+    } else {
+        colors.surfaceContainerHigh
+    }
     val outline = if (checked) colors.primary else colors.onSurfaceVariant
     val thumb = if (checked) colors.onPrimary else colors.onSurfaceVariant
     Box(
@@ -112,15 +118,17 @@ fun FluentSlider(
     } else {
         0f
     }
-    val sliderState = remember(valueRange, steps) {
-        SliderState(value = value, steps = steps, valueRange = valueRange)
+    val sliderState = remember(steps) {
+        SliderState(value = fraction, steps = steps)
     }
     SideEffect {
-        sliderState.value = value
+        sliderState.value = fraction
     }
     Slider(
         state = sliderState,
-        onValueChange = onValueChange,
+        onValueChange = { position ->
+            onValueChange(valueRange.start + position * (valueRange.endInclusive - valueRange.start))
+        },
         modifier = modifier,
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,

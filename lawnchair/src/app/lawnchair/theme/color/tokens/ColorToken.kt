@@ -2,12 +2,16 @@ package app.lawnchair.theme.color.tokens
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences2.firstCached
 import app.lawnchair.theme.ResourceToken
 import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.theme.UiColorMode
 import app.lawnchair.theme.color.AndroidColor
 import app.lawnchair.theme.toAndroidColor
+import app.winlauncher.fluent.FluentColors
 import com.android.launcher3.R
 import com.android.launcher3.util.Themes
 import com.androidinternal.graphics.cam.Cam
@@ -27,6 +31,15 @@ sealed interface ColorToken : ResourceToken<Color> {
             Log.e("ColorToken", "failed to resolve color", t)
             android.graphics.Color.WHITE
         }
+    }
+}
+
+object FluentAccentColorToken : ColorToken {
+    override fun resolve(context: Context, scheme: ColorScheme, uiColorMode: UiColorMode): Color {
+        val option = PreferenceManager2.getInstance(context).accentColor.firstCached()
+        val raw = option.colorPreferenceEntry.lightColor(context)
+        val accent = if (raw != 0) androidx.compose.ui.graphics.Color(raw) else FluentColors.DefaultAccent
+        return AndroidColor(FluentColors.accentForTheme(accent, uiColorMode.isDarkTheme).toArgb())
     }
 }
 

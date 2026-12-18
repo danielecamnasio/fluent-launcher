@@ -77,7 +77,7 @@ object ColorTokens {
 
     @JvmField val SurfaceBrightColor = DayNightColorToken(Neutral2_600.setLStar(98.0), Neutral2_600.setLStar(24.0))
 
-    @JvmField val ColorAccent = DayNightColorToken(Accent1_600, Accent1_100)
+    @JvmField val ColorAccent = FluentAccentColorToken
 
     // Win Launcher: Fluent (WinUI 3) neutral surfaces. Mica base = F3F3F3 / 202020,
     // Acrylic/flyout = F9F9F9 / 2C2C2C, card = FFFFFF / 2B2B2B.
@@ -100,13 +100,15 @@ object ColorTokens {
 
     @JvmField val TextColorSecondary = DayNightColorToken(StaticColorToken(0xde000000), Neutral2_200)
 
-    @JvmField val AllAppsHeaderProtectionColor = DayNightColorToken(SurfaceContainerHighest, SurfaceContainerLow)
+    @JvmField val AllAppsHeaderProtectionColor = DayNightColorToken(FluentFlyoutLight, FluentFlyoutDark)
+
+    @JvmField val AllAppsSurfaceColor = DayNightColorToken(FluentMicaLight, FluentMicaDark)
 
     @JvmField val AllAppsScrimColor = StaticColorToken(0x404040).setAlpha(.40f)
 
-    @JvmField val AllAppsTabBackground = DayNightColorToken(Neutral1_100, Neutral1_800.setLStar(22.0))
+    @JvmField val AllAppsTabBackground = DayNightColorToken(FluentLayerLight, FluentFlyoutDark)
 
-    @JvmField val AllAppsTabBackgroundSelected = DayNightColorToken(Accent1_600, Accent1_200)
+    @JvmField val AllAppsTabBackgroundSelected = ColorAccent
 
     @JvmField val FocusHighlight = DayNightColorToken(Neutral1_0, Neutral1_700)
 
@@ -150,7 +152,7 @@ object ColorTokens {
 
     @JvmField val FolderIconBorderColor = StaticColorToken(0xFFF5F5F5) // Material Grey 100
 
-    @JvmField val FolderPaginationColor = DayNightColorToken(Accent1_600, Accent1_200)
+    @JvmField val FolderPaginationColor = ColorAccent
 
     @JvmField val FolderPreviewColor = DayNightColorToken(Accent2_200, Neutral1_900.setLStar(12.0))
 
@@ -188,7 +190,7 @@ object ColorTokens {
 
     @JvmField val WidgetListRowColor = DayNightColorToken(Neutral1_10, Neutral2_800)
 
-    @JvmField val PrimaryButton = DayNightColorToken(Accent1_600, Accent1_200)
+    @JvmField val PrimaryButton = ColorAccent
 
     @JvmField val WidgetAddButtonBackgroundColor = PrimaryButton
 
@@ -202,16 +204,16 @@ object ColorTokens {
     @JvmField val PredictedPlateColor = Accent1_300
 
     // Material 3 Expressive
-    @JvmField val ExpressiveAllApps = DayNightColorToken(Accent1_100, Accent1_800).setAlpha(0.5f)
+    @JvmField val ExpressiveAllApps = AllAppsSurfaceColor.setAlpha(0.5f)
 
-    @JvmField val BottomSheetBackgroundColorBlurFallback = DayNightColorToken(Accent2_200, Accent2_800)
+    @JvmField val BottomSheetBackgroundColorBlurFallback = AllAppsSurfaceColor
 
     @JvmField val shade_panel_fg_color = DayNightColorToken(
-        Accent1_100.setAlpha(0.32f),
-        Accent1_800.setAlpha(0.32f),
+        FluentFlyoutLight.setAlpha(0.70f),
+        FluentFlyoutDark.setAlpha(0.70f),
     )
 
-    @JvmField val shade_panel_bg_color = Surface.setAlpha(0.32f)
+    @JvmField val shade_panel_bg_color = AllAppsSurfaceColor.setAlpha(0.32f)
 
     @JvmField val pageIndicatorDotColor = DayNightColorToken(
         Accent1_600,
