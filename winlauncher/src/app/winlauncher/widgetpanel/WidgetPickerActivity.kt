@@ -58,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -237,8 +238,9 @@ private fun PickerScreen(
 ) {
     var widgets by remember { mutableStateOf<List<WidgetEntry>?>(null) }
     var query by remember { mutableStateOf("") }
+    val currentLoadWidgets by rememberUpdatedState(loadWidgets)
     LaunchedEffect(Unit) {
-        widgets = withContext(Dispatchers.IO) { loadWidgets() }
+        widgets = withContext(Dispatchers.IO) { currentLoadWidgets() }
     }
 
     Column(modifier = modifier.fillMaxSize().statusBarsPadding()) {
