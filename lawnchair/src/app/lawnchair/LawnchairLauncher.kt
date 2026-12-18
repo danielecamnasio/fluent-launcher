@@ -53,6 +53,7 @@ import app.lawnchair.ui.popup.LawnchairShortcut
 import app.lawnchair.util.getThemedIconPacksInstalled
 import app.lawnchair.util.unsafeLazy
 import app.lawnchair.views.LawnchairFloatingSurfaceView
+import app.winlauncher.DefaultWallpaper
 import app.winlauncher.widgetpanel.WidgetPanelOverlay
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.BaseActivity
@@ -164,6 +165,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
         super.onCreate(savedInstanceState)
+        DefaultWallpaper.applyOnce(this)
 
         prefs.launcherTheme.subscribeChanges(this, ::updateTheme)
         preferenceManager2.enableFeed.get().distinctUntilChanged().onEach { enable ->

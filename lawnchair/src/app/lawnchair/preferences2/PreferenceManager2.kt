@@ -34,6 +34,7 @@ import app.lawnchair.font.FontCache
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.handlers.SleepMode
 import app.lawnchair.gestures.type.GestureType
+import app.lawnchair.hotseat.DisabledHotseat
 import app.lawnchair.hotseat.HotseatMode
 import app.lawnchair.icons.CustomAdaptiveIconDrawable
 import app.lawnchair.icons.shape.IconShape
@@ -145,7 +146,8 @@ class PreferenceManager2 @Inject constructor(
     val hotseatMode = preference(
         key = stringPreferencesKey("hotseat_mode"),
         defaultValue = HotseatMode.fromString(context.getString(R.string.config_default_hotseat_mode)),
-        parse = { HotseatMode.fromString(it) },
+        // Win Launcher: the dock never shows a search bar, whatever was stored before.
+        parse = { DisabledHotseat },
         save = { it.toString() },
     )
 

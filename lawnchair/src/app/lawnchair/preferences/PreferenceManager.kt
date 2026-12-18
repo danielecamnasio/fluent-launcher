@@ -70,7 +70,7 @@ class PreferenceManager @Inject constructor(
         Unit
     }
 
-    val iconPackPackage = StringPref("pref_iconPackPackage", "", reloadIcons)
+    val iconPackPackage = StringPref("pref_iconPackPackage", WIN_LAUNCHER_DEFAULT_ICON_PACK, reloadIcons)
     val themedIconPackPackage = StringPref("pref_themedIconPackPackage", "", reloadIcons)
     val allowRotation = BoolPref("pref_allowRotation", false)
 
@@ -291,3 +291,9 @@ data class LayoutConfig(
      */
     val hotseatColumnsUnfolded: Int = hotseatColumns,
 )
+
+/**
+ * Win Launcher: Daniele's "Fluent Icons" pack is used by default when it is installed.
+ * The icons are not bundled in the launcher, they stay in the pack's own app.
+ */
+const val WIN_LAUNCHER_DEFAULT_ICON_PACK = "it.fluenticons.pack"

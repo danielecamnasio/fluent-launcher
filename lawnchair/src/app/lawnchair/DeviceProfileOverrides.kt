@@ -80,7 +80,8 @@ class DeviceProfileOverrides @Inject constructor(
         val dbFile get() = "launcher_${numRows}_${numColumns}_$numHotseatColumns.db"
 
         constructor(prefs: PreferenceManager) : this(
-            numHotseatColumns = prefs.hotseatColumns.get(),
+            // Win Launcher: the dock always holds 4 icons.
+            numHotseatColumns = FIXED_DOCK_ICONS,
             numRows = prefs.workspaceRows.get(),
             numColumns = prefs.workspaceColumns.get(),
         )
@@ -132,8 +133,9 @@ class DeviceProfileOverrides @Inject constructor(
 
             enableTaskbarOnPhone = prefs2.enableTaskbarOnPhone.firstCached(),
 
-            numHotseatRows = prefs.hotseatRows.get().coerceIn(1, 2),
-            numDockPages = prefs.dockPages.get().coerceIn(1, 5),
+            // Win Launcher: fixed dock, one row and one page.
+            numHotseatRows = 1,
+            numDockPages = 1,
 
             foldableShownHotseatIcons = if (deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY) {
                 val folded = prefs.hotseatColumns.get()
@@ -233,3 +235,6 @@ class DeviceProfileOverrides @Inject constructor(
         val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getDPO)
     }
 }
+
+/** Win Launcher: number of icons in the (fixed) dock. */
+const val FIXED_DOCK_ICONS = 4

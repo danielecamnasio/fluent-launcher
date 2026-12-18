@@ -204,6 +204,13 @@ public class Hotseat extends FrameLayout implements Insettable {
     }
 
     private void setUpBackground() {
+        // Win Launcher: fixed Fluent acrylic dock background.
+        setBackground(new app.winlauncher.fluent.FluentDockBackground(this,
+                com.android.launcher3.util.Themes.getAttrBoolean(getContext(), R.attr.isMainColorDark)));
+    }
+
+    @SuppressWarnings("unused")
+    private void setUpLawnchairBackground() {
         if(!preferenceManager.getHotseatBG().get()) return;
 
         var bgColor = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getHotseatBackgroundColor());
