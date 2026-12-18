@@ -115,6 +115,14 @@
             tools:node="remove" />
 
         <activity
+            android:name="app.winlauncher.widgetpanel.WidgetPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="@string/wl_widget_picker_title"
+            android:theme="@style/Theme.Lawnchair" />
+
+        <activity
             android:name="app.lawnchair.ui.ApplyIconPackActivity"
             android:exported="true"
             android:theme="@style/Theme.Transparent">

@@ -29,13 +29,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.LawnchairApp
 import app.lawnchair.data.iconoverride.IconOverrideRepository
-import app.lawnchair.nexuslauncher.OverlayCallbackImpl
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.FeedPreference
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
@@ -144,18 +142,13 @@ fun HomeScreenPreferences(
                 },
             )
         }
-        val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
-        val enableFeedAdapter = prefs2.enableFeed.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
+        // Win Launcher: the left page is the built-in widget panel.
+        PreferenceGroup(heading = stringResource(id = R.string.wl_widget_panel_title)) {
             SwitchPreference(
-                adapter = enableFeedAdapter,
-                label = stringResource(id = R.string.minus_one_enable),
-                description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
-                enabled = feedAvailable,
+                adapter = prefs2.enableFeed.getAdapter(),
+                label = stringResource(id = R.string.wl_widget_panel_pref),
+                description = stringResource(id = R.string.wl_widget_panel_pref_desc),
             )
-            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value) {
-                FeedPreference()
-            }
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {
             HomeScreenTextColorPreference()
