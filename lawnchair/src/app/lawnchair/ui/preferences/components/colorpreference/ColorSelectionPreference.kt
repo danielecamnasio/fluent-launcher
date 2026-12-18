@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -52,7 +52,7 @@ fun ColorSelection(
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context)
     val navController = LocalNavController.current
     val selectedColor = remember { mutableIntStateOf(appliedColor.forCustomPicker(context)) }
-    val selectedColorApplied = remember {
+    val selectedColorApplied = remember(appliedColor) {
         derivedStateOf {
             appliedColor is ColorOption.CustomColor && appliedColor.color == selectedColor.intValue
         }
@@ -93,7 +93,7 @@ fun ColorSelection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(all = 16.dp),
-                    shapes = ButtonDefaults.shapes(),
+                    shape = MaterialTheme.shapes.small,
                 ) {
                     Text(text = stringResource(id = R.string.action_apply))
                 }

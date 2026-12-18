@@ -14,8 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.components.controls.getSteps
 import app.lawnchair.ui.preferences.components.controls.snapSliderValue
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
+import app.winlauncher.fluent.FluentSlider
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
@@ -79,7 +78,7 @@ fun RgbColorSlider(
                         .clip(CircleShape)
                         .background(colorStart),
                 )
-                Slider(
+                FluentSlider(
                     value = value.toFloat(),
                     onValueChange = {
                         mMSDLPlayerWrapper.playToken(MSDLToken.DRAG_INDICATOR_CONTINUOUS)
@@ -88,7 +87,7 @@ fun RgbColorSlider(
                     valueRange = rgbRange,
                     steps = getSteps(rgbRange, step),
                     modifier = Modifier
-                        .height(24.dp)
+                        .height(44.dp)
                         .weight(1f)
                         .padding(horizontal = 3.dp),
                 )
@@ -179,7 +178,7 @@ fun HsbColorSlider(
                             .background(brush = Brush.horizontalGradient(brushColors)),
                     )
                 }
-                Slider(
+                FluentSlider(
                     value = value,
                     onValueChange = {
                         mMSDLPlayerWrapper.playToken(MSDLToken.DRAG_INDICATOR_CONTINUOUS)
@@ -188,9 +187,8 @@ fun HsbColorSlider(
                     onValueChangeFinished = { },
                     valueRange = range,
                     steps = getSteps(range, step),
-                    colors = SliderDefaults.colors(),
                     modifier = Modifier
-                        .height(24.dp)
+                        .height(44.dp)
                         .fillMaxWidth(),
                 )
             }

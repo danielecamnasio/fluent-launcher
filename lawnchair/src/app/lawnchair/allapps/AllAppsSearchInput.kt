@@ -237,7 +237,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                             state = state,
                             style = style,
                             actions = actions,
-                            modifier = Modifier.fluentSearchUnderline(dark),
+                            modifier = Modifier.fluentSearchUnderline(dark, if (isFocused) MaterialTheme.colorScheme.primary else null),
                         )
                     }
                 }

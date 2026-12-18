@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,6 +46,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import app.winlauncher.fluent.FluentSlider
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.util.MSDLPlayerWrapper
@@ -175,7 +175,7 @@ private fun SliderPreference(
         },
         modifier = modifier,
         description = {
-            Slider(
+            FluentSlider(
                 value = sliderValue,
                 onValueChange = { newValue ->
                     sliderValue = newValue
@@ -215,7 +215,7 @@ private fun SliderPreference(
                 steps = getSteps(valueRange, step),
                 modifier = Modifier
                     .padding(top = 2.dp, bottom = 8.dp)
-                    .height(24.dp),
+                    .height(44.dp),
                 enabled = enabled,
             )
         },

@@ -21,6 +21,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.theme.toComposeColorScheme
 import app.lawnchair.ui.preferences.components.ThemeChoice
 import app.lawnchair.wallpaper.WallpaperManagerCompat
+import app.winlauncher.fluent.FluentColors
 import app.winlauncher.fluent.FluentShapes
 import app.winlauncher.fluent.FluentTypography
 import app.winlauncher.fluent.toFluent
@@ -60,10 +64,17 @@ fun LawnchairTheme(
         colorScheme = colorScheme,
         // Win Launcher: Fluent (WinUI 3) type ramp, 4/8dp corners and calmer motion.
         typography = FluentTypography,
-        content = content,
         shapes = FluentShapes,
         motionScheme = MotionScheme.standard(),
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalTextSelectionColors provides TextSelectionColors(
+                handleColor = colorScheme.primary,
+                backgroundColor = colorScheme.primary.copy(alpha = 0.30f),
+            ),
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -107,14 +118,14 @@ fun getColorScheme(darkTheme: Boolean): ColorScheme {
 
     val materialScheme = colorScheme.toComposeColorScheme(isDark = darkTheme)
     val rawAccent = remember(accentColor) { accentColor.colorPreferenceEntry.lightColor(context) }
-    val accent = if (rawAccent != 0) androidx.compose.ui.graphics.Color(rawAccent) else materialScheme.primary
+    val accent = if (rawAccent != 0) androidx.compose.ui.graphics.Color(rawAccent) else FluentColors.DefaultAccent
     return materialScheme.toFluent(dark = darkTheme, accent = accent)
 }
 
 private fun getPreviewColorScheme(darkTheme: Boolean) = if (darkTheme) {
-    darkColorScheme()
+    darkColorScheme().toFluent(dark = true, accent = FluentColors.DefaultAccent)
 } else {
-    expressiveLightColorScheme()
+    expressiveLightColorScheme().toFluent(dark = false, accent = FluentColors.DefaultAccent)
 }
 
 val isSelectedThemeDark: Boolean

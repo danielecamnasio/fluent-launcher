@@ -7,6 +7,7 @@ val staticColors: List<ColorPreferenceEntry<ColorOption>> = sequenceOf(
     ColorOption.CustomColor(0xFFF20D69),
     ColorOption.CustomColor(0xFF7452FF),
     ColorOption.CustomColor(0xFF2C41C9),
+    ColorOption.CustomColor(0xFF0078D4),
     ColorOption.LawnchairBlue,
     ColorOption.CustomColor(0xFF00BAD6),
     ColorOption.CustomColor(0xFF00A399),

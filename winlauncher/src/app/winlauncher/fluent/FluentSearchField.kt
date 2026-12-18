@@ -30,10 +30,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -48,16 +53,16 @@ import com.android.launcher3.R
 
 fun fluentSearchBackground(dark: Boolean): Color = if (dark) Color(0xFF353535) else Color(0xFFF0F0F0)
 
-fun Modifier.fluentSearchUnderline(dark: Boolean): Modifier = drawWithContent {
+fun Modifier.fluentSearchUnderline(dark: Boolean, focusAccent: Color? = null): Modifier = drawWithContent {
     drawContent()
     val inset = 16.dp.toPx()
     if (size.width > inset * 2) {
         val y = size.height - 1.dp.toPx()
         drawLine(
-            color = if (dark) Color.White.copy(alpha = 0.28f) else Color.Black.copy(alpha = 0.24f),
+            color = focusAccent ?: if (dark) Color.White.copy(alpha = 0.28f) else Color.Black.copy(alpha = 0.24f),
             start = Offset(inset, y),
             end = Offset(size.width - inset, y),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = (if (focusAccent != null) 2.dp else 1.dp).toPx(),
             cap = StrokeCap.Round,
         )
     }
@@ -72,6 +77,7 @@ fun FluentSearchField(
     val colors = MaterialTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
     val searchLabel = stringResource(R.string.label_search)
+    var focused by remember { mutableStateOf(false) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -79,7 +85,7 @@ fun FluentSearchField(
             .height(44.dp)
             .clip(RoundedCornerShape(50))
             .background(fluentSearchBackground(dark))
-            .fluentSearchUnderline(dark)
+            .fluentSearchUnderline(dark, if (focused) colors.primary else null)
             .padding(horizontal = 14.dp),
     ) {
         Icon(
@@ -97,6 +103,7 @@ fun FluentSearchField(
             cursorBrush = SolidColor(colors.primary),
             modifier = Modifier
                 .weight(1f)
+                .onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = searchLabel },
         )
         if (value.isNotEmpty()) {

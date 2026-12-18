@@ -20,6 +20,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Neutral colour tokens modelled on the public WinUI 3 / Fluent 2 design guidance.
@@ -73,10 +74,16 @@ object FluentColors {
      * Fluent derives lighter and darker accent shades from a single accent colour.
      * Light theme uses "Accent Dark 1" for fills, dark theme uses "Accent Light 2".
      */
-    fun accentForTheme(accent: Color, dark: Boolean): Color = if (dark) {
-        lerp(accent, Color.White, 0.45f)
-    } else {
-        lerp(accent, Color.Black, 0.12f)
+    fun accentForTheme(accent: Color, dark: Boolean): Color {
+        val target = if (dark) Color.White else Color.Black
+        var shade = lerp(accent.copy(alpha = 1f), target, if (dark) 0.30f else 0.06f)
+        repeat(24) {
+            val luminance = shade.luminance()
+            val contrast = if (dark) (luminance + 0.05f) / 0.05f else 1.05f / (luminance + 0.05f)
+            if (contrast >= 4.5f) return shade
+            shade = lerp(shade, target, 0.10f)
+        }
+        return shade
     }
 
     /** Text colour shown on top of an accent fill. */
@@ -101,8 +108,12 @@ fun ColorScheme.toFluent(dark: Boolean, accent: Color = primary): ColorScheme {
             inversePrimary = FluentColors.accentForTheme(accent, false),
             secondary = accentShade,
             onSecondary = onAccent,
+            tertiary = accentShade,
+            onTertiary = onAccent,
             secondaryContainer = n.SubtleFill.compositeOver(n.Card),
             onSecondaryContainer = n.TextPrimary,
+            tertiaryContainer = n.SubtleFill.compositeOver(n.Card),
+            onTertiaryContainer = n.TextPrimary,
             background = n.MicaBase,
             onBackground = n.TextPrimary,
             surface = n.MicaBase,
@@ -134,8 +145,12 @@ fun ColorScheme.toFluent(dark: Boolean, accent: Color = primary): ColorScheme {
             inversePrimary = FluentColors.accentForTheme(accent, true),
             secondary = accentShade,
             onSecondary = onAccent,
+            tertiary = accentShade,
+            onTertiary = onAccent,
             secondaryContainer = n.SubtleFill.compositeOver(n.Card),
             onSecondaryContainer = n.TextPrimary,
+            tertiaryContainer = n.SubtleFill.compositeOver(n.Card),
+            onTertiaryContainer = n.TextPrimary,
             background = n.MicaBase,
             onBackground = n.TextPrimary,
             surface = n.MicaBase,

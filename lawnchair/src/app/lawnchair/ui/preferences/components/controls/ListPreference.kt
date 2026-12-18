@@ -17,14 +17,22 @@
 package app.lawnchair.ui.preferences.components.controls
 
 import android.R as AndroidR
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -98,7 +106,7 @@ fun <T> ListPreference(
                         buttons = {
                             OutlinedButton(
                                 onClick = { bottomSheetHandler.hide() },
-                                shapes = ButtonDefaults.shapes(),
+                                shape = MaterialTheme.shapes.small,
                             ) {
                                 Text(text = stringResource(id = AndroidR.string.cancel))
                             }
@@ -120,15 +128,27 @@ fun <T> ListPreference(
                                         }
                                     },
                                     startWidget = {
-                                        RadioButton(
-                                            selected = item.value == value,
-                                            onClick = null,
-                                            enabled = item.enabled,
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                Modifier
+                                                    .width(3.dp)
+                                                    .height(22.dp)
+                                                    .background(
+                                                        if (item.value == value) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                                        RoundedCornerShape(2.dp),
+                                                    ),
+                                            )
+                                            Spacer(Modifier.width(10.dp))
+                                            RadioButton(
+                                                selected = item.value == value,
+                                                onClick = null,
+                                                enabled = item.enabled,
+                                            )
+                                        }
                                     },
                                     endWidget = item.endWidget,
                                     colors = ListItemDefaults.colors(
-                                        containerColor = Color.Transparent,
+                                        containerColor = if (item.value == value) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
                                         disabledContainerColor = Color.Transparent,
                                     ),
                                 )
