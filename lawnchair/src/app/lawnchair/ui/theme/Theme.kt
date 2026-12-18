@@ -45,6 +45,9 @@ import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.theme.toComposeColorScheme
 import app.lawnchair.ui.preferences.components.ThemeChoice
 import app.lawnchair.wallpaper.WallpaperManagerCompat
+import app.winlauncher.fluent.FluentShapes
+import app.winlauncher.fluent.FluentTypography
+import app.winlauncher.fluent.toFluent
 import com.android.launcher3.Utilities
 
 @Composable
@@ -55,10 +58,11 @@ fun LawnchairTheme(
     val colorScheme = getColorScheme(darkTheme = darkTheme)
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        // Win Launcher: Fluent (WinUI 3) type ramp, 4/8dp corners and calmer motion.
+        typography = FluentTypography,
         content = content,
-        shapes = Shapes,
-        motionScheme = MotionScheme.expressive(),
+        shapes = FluentShapes,
+        motionScheme = MotionScheme.standard(),
     )
 }
 
@@ -101,7 +105,10 @@ fun getColorScheme(darkTheme: Boolean): ColorScheme {
         ThemeProvider.INSTANCE.get(context).colorScheme
     }
 
-    return colorScheme.toComposeColorScheme(isDark = darkTheme)
+    val materialScheme = colorScheme.toComposeColorScheme(isDark = darkTheme)
+    val rawAccent = remember(accentColor) { accentColor.colorPreferenceEntry.lightColor(context) }
+    val accent = if (rawAccent != 0) androidx.compose.ui.graphics.Color(rawAccent) else materialScheme.primary
+    return materialScheme.toFluent(dark = darkTheme, accent = accent)
 }
 
 private fun getPreviewColorScheme(darkTheme: Boolean) = if (darkTheme) {

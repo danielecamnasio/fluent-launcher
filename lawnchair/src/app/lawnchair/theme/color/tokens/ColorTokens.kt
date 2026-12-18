@@ -79,9 +79,18 @@ object ColorTokens {
 
     @JvmField val ColorAccent = DayNightColorToken(Accent1_600, Accent1_100)
 
-    @JvmField val ColorBackground = DayNightColorToken(Neutral1_50, Neutral1_900)
+    // Win Launcher: Fluent (WinUI 3) neutral surfaces. Mica base = F3F3F3 / 202020,
+    // Acrylic/flyout = F9F9F9 / 2C2C2C, card = FFFFFF / 2B2B2B.
+    val FluentMicaLight = StaticColorToken(0xFFF3F3F3)
+    val FluentMicaDark = StaticColorToken(0xFF202020)
+    val FluentFlyoutLight = StaticColorToken(0xFFF9F9F9)
+    val FluentFlyoutDark = StaticColorToken(0xFF2C2C2C)
+    val FluentLayerLight = StaticColorToken(0xFFEBEBEB)
+    val FluentLayerDark = StaticColorToken(0xFF1C1C1C)
 
-    @JvmField val ColorBackgroundFloating = DayNightColorToken(Neutral2_50, Neutral2_900)
+    @JvmField val ColorBackground = DayNightColorToken(FluentMicaLight, FluentMicaDark)
+
+    @JvmField val ColorBackgroundFloating = DayNightColorToken(FluentFlyoutLight, FluentFlyoutDark)
 
     @JvmField val ColorPrimary = DayNightColorToken(Neutral1_50, Neutral1_900)
 
@@ -137,7 +146,7 @@ object ColorTokens {
 
     @JvmField val DotColor = Accent3_200
 
-    @JvmField val FolderBackgroundColor = DayNightColorToken(Neutral1_50.setLStar(94.0), Neutral2_900.setLStar(12.0))
+    @JvmField val FolderBackgroundColor = DayNightColorToken(FluentFlyoutLight, FluentFlyoutDark)
 
     @JvmField val FolderIconBorderColor = StaticColorToken(0xFFF5F5F5) // Material Grey 100
 
@@ -145,17 +154,17 @@ object ColorTokens {
 
     @JvmField val FolderPreviewColor = DayNightColorToken(Accent2_200, Neutral1_900.setLStar(12.0))
 
-    @JvmField val PopupColorPrimary = DayNightColorToken(Accent2_50, Neutral2_800)
+    @JvmField val PopupColorPrimary = DayNightColorToken(FluentFlyoutLight, FluentFlyoutDark)
 
-    @JvmField val PopupColorSecondary = DayNightColorToken(Neutral2_100, Neutral1_900)
+    @JvmField val PopupColorSecondary = DayNightColorToken(FluentMicaLight, FluentMicaDark)
 
     @JvmField val PopupColorTertiary = DayNightColorToken(Neutral2_300, Neutral2_700)
 
-    @JvmField val PopupShadeFirst = DayNightColorToken(PopupColorPrimary.setLStar(98.0), PopupColorPrimary.setLStar(20.0))
+    @JvmField val PopupShadeFirst = DayNightColorToken(FluentFlyoutLight, FluentFlyoutDark)
 
-    @JvmField val PopupShadeSecond = DayNightColorToken(PopupColorPrimary.setLStar(95.0), PopupColorPrimary.setLStar(15.0))
+    @JvmField val PopupShadeSecond = DayNightColorToken(FluentMicaLight, StaticColorToken(0xFF282828))
 
-    @JvmField val PopupShadeThird = DayNightColorToken(PopupColorPrimary.setLStar(90.0), PopupColorPrimary.setLStar(10.0))
+    @JvmField val PopupShadeThird = DayNightColorToken(FluentLayerLight, FluentLayerDark)
 
     @JvmField val PopupArrow = PopupShadeFirst
 

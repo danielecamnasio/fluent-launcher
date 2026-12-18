@@ -76,48 +76,34 @@ class FontCache @Inject constructor(
                 .toList()
         }
 
+    // Win Launcher: the launcher UI uses Open Sans (SIL OFL 1.1) as the closest freely
+    // redistributable match for the Fluent / WinUI typeface.
     val uiRegular = ResourceFont(
         context,
-        R.font.googlesansflex_variable,
-        "Google Sans Flex " + context.getString(R.string.font_weight_medium),
-        mapOf(
-            FontAxes.WEIGHT to FontWeight.Normal.weight.toFloat(),
-            FontAxes.ROUNDNESS to 100f,
-            FontAxes.GRADE to 100f,
-        ),
+        R.font.opensans_variable,
+        "Open Sans",
+        mapOf(FontAxes.WEIGHT to FontWeight.Normal.weight.toFloat()),
     )
 
     val uiMedium = ResourceFont(
         context,
-        R.font.googlesansflex_variable,
-        "Google Sans Flex " + context.getString(R.string.font_weight_medium),
-        mapOf(
-            FontAxes.WEIGHT to FontWeight.Medium.weight.toFloat(),
-            FontAxes.ROUNDNESS to 100f,
-            FontAxes.GRADE to 0f,
-        ),
+        R.font.opensans_variable,
+        "Open Sans " + context.getString(R.string.font_weight_medium),
+        mapOf(FontAxes.WEIGHT to FontWeight.SemiBold.weight.toFloat()),
     )
 
     val uiText = ResourceFont(
         context,
-        R.font.googlesansflex_variable,
-        "Google Sans Flex " + context.getString(R.string.font_weight_medium),
-        mapOf(
-            FontAxes.WEIGHT to FontWeight.Normal.weight.toFloat(),
-            FontAxes.ROUNDNESS to 100f,
-            FontAxes.GRADE to 0f,
-        ),
+        R.font.opensans_variable,
+        "Open Sans",
+        mapOf(FontAxes.WEIGHT to FontWeight.Normal.weight.toFloat()),
     )
 
     val uiTextMedium = ResourceFont(
         context,
-        R.font.googlesansflex_variable,
-        "Google Sans Flex " + context.getString(R.string.font_weight_medium),
-        mapOf(
-            FontAxes.WEIGHT to FontWeight.Medium.weight.toFloat(),
-            FontAxes.ROUNDNESS to 100f,
-            FontAxes.GRADE to 100f,
-        ),
+        R.font.opensans_variable,
+        "Open Sans " + context.getString(R.string.font_weight_medium),
+        mapOf(FontAxes.WEIGHT to FontWeight.SemiBold.weight.toFloat()),
     )
 
     /**
