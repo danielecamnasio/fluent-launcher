@@ -113,8 +113,8 @@ class PreferenceManager @Inject constructor(
         else -> LayoutConfig(4, 4, 7)
     }
 
-    val hotseatColumns = IntPref("pref_hotseatColumns", calculatedGridSpec.hotseatColumns, reloadGrid)
-    val hotseatColumnsUnfolded = IntPref("pref_hotseatColumnsUnfolded", calculatedGridSpec.hotseatColumnsUnfolded, reloadGrid)
+    val hotseatColumns = IntPref("pref_hotseatColumns", 4, reloadGrid)
+    val hotseatColumnsUnfolded = IntPref("pref_hotseatColumnsUnfolded", 4, reloadGrid)
     val hotseatRows = IntPref("pref_hotseatRows", 1, reloadGrid)
     val dockPages = IntPref("pref_dockPages", 1, reloadGrid)
     val workspaceColumns = IntPref("pref_workspaceColumns", calculatedGridSpec.workspaceColumns)

@@ -44,7 +44,7 @@ import app.lawnchair.util.LawnchairUtilsKt;
 public class AllAppsState extends LauncherState {
 
     private static final int STATE_FLAGS =
-            FLAG_WORKSPACE_INACCESSIBLE | FLAG_CLOSE_POPUPS | FLAG_HOTSEAT_INACCESSIBLE;
+            FLAG_WORKSPACE_INACCESSIBLE | FLAG_CLOSE_POPUPS;
     private static final long BACK_CUJ_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(5);
 
 
@@ -122,16 +122,7 @@ public class AllAppsState extends LauncherState {
 
     @Override
     public ScaleAndTranslation getHotseatScaleAndTranslation(Launcher launcher) {
-        if (launcher.getDeviceProfile().shouldShowAllAppsOnSheet()) {
-            return getWorkspaceScaleAndTranslation(launcher);
-        } else {
-            ScaleAndTranslation overviewScaleAndTranslation = LauncherState.OVERVIEW
-                    .getWorkspaceScaleAndTranslation(launcher);
-            return new ScaleAndTranslation(
-                    launcher.getDeviceProfile().workspaceContentScale,
-                    overviewScaleAndTranslation.translationX,
-                    overviewScaleAndTranslation.translationY);
-        }
+        return new ScaleAndTranslation(1f, NO_OFFSET, NO_OFFSET);
     }
 
     @Override
@@ -172,11 +163,7 @@ public class AllAppsState extends LauncherState {
 
     @Override
     public int getVisibleElements(Launcher launcher) {
-        int elements = ALL_APPS_CONTENT | FLOATING_SEARCH_BAR;
-        if (isWorkspaceVisible(launcher.getDeviceProfile())) {
-            elements |= HOTSEAT_ICONS;
-        }
-        return elements;
+        return ALL_APPS_CONTENT | FLOATING_SEARCH_BAR | HOTSEAT_ICONS;
     }
 
     private static boolean isWorkspaceVisible(DeviceProfile deviceProfile) {

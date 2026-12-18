@@ -18,65 +18,35 @@ package app.winlauncher.fluent
 
 import android.graphics.Canvas
 import android.graphics.ColorFilter
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.view.View
 
-/**
- * Acrylic-like dock background: a translucent, tinted rounded bar that hugs the dock icons
- * (it follows the view's padding, so it never sits behind the navigation bar), with the
- * thin light top edge used by Fluent acrylic surfaces.
- */
+/** A continuous neutral task strip, independent of the wallpaper. */
 class FluentDockBackground(private val view: View, dark: Boolean) : Drawable() {
 
-    private val density = view.resources.displayMetrics.density
-    private val radius = 12f * density
-    private val marginH = 10f * density
-    private val marginV = 6f * density
     private val rect = RectF()
-
+    private val density = view.resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = if (dark) 0xC0262626.toInt() else 0xC0F5F5F5.toInt()
+        color = if (dark) 0xFF101010.toInt() else 0xFFFAFAFA.toInt()
     }
-    private val luminosity = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val luminosityTop = if (dark) 0x14FFFFFF else 0x33FFFFFF
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = density.coerceAtLeast(1f)
-        color = if (dark) 0x1FFFFFFF else 0x14000000
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = if (dark) 0x22FFFFFF else 0x22000000
+        strokeWidth = density
     }
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        rect.set(
-            (b.left + view.paddingLeft - marginH).coerceAtLeast(b.left + marginH),
-            (b.top + view.paddingTop - marginV).coerceAtLeast(b.top.toFloat()),
-            (b.right - view.paddingRight + marginH).coerceAtMost(b.right - marginH),
-            (b.bottom - view.paddingBottom + marginV).coerceAtMost(b.bottom.toFloat()),
-        )
-        if (rect.width() <= 0 || rect.height() <= 0) return
-        canvas.drawRoundRect(rect, radius, radius, fill)
-        luminosity.shader = LinearGradient(
-            0f,
-            rect.top,
-            0f,
-            rect.bottom,
-            luminosityTop,
-            0x00FFFFFF,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRoundRect(rect, radius, radius, luminosity)
-        val half = stroke.strokeWidth / 2
-        rect.inset(half, half)
-        canvas.drawRoundRect(rect, radius, radius, stroke)
+        rect.set(b)
+        canvas.drawRect(rect, fill)
+        canvas.drawLine(rect.left, rect.top + density / 2f, rect.right, rect.top + density / 2f, edge)
     }
 
     override fun setAlpha(alpha: Int) {
         fill.alpha = alpha
+        edge.alpha = (alpha * 34 / 255)
         invalidateSelf()
     }
 

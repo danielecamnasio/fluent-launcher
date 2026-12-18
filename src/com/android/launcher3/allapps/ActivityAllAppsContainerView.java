@@ -1472,10 +1472,18 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
     private void applyAdapterSideAndBottomPaddings(DeviceProfile grid) {
         int bottomPadding = Math.max(mInsets.bottom, mNavBarScrimHeight);
+        if (!grid.isVerticalBarLayout()) {
+            bottomPadding = Math.max(bottomPadding, grid.hotseatBarSizePx);
+        }
+        final int reservedBottom = bottomPadding;
         mAH.forEach(adapterHolder -> {
-            adapterHolder.mPadding.bottom = bottomPadding;
+            adapterHolder.mPadding.bottom = reservedBottom;
             adapterHolder.mPadding.left = grid.allAppsPadding.left;
             adapterHolder.mPadding.right = grid.allAppsPadding.right;
+            if (grid.isVerticalBarLayout()) {
+                if (grid.isSeascape()) adapterHolder.mPadding.left += grid.hotseatBarSizePx;
+                else adapterHolder.mPadding.right += grid.hotseatBarSizePx;
+            }
             adapterHolder.applyPadding();
         });
     }

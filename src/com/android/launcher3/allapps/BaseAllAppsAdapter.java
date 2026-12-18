@@ -28,6 +28,9 @@ import static com.android.launcher3.allapps.UserProfileManager.STATE_ENABLED;
 import android.content.Context;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Gravity;
+import android.graphics.Typeface;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.View.OnFocusChangeListener;
@@ -74,6 +77,7 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
 
     // LC-Feature: Folder support in All Apps, can be any ID
     public static final int VIEW_TYPE_FOLDER = 1 << 10;
+    public static final int VIEW_TYPE_WL_SECTION = 1 << 28;
 
     // Common view type masks
     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_ALL_APPS_DIVIDER;
@@ -106,6 +110,15 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
         /** Common properties */
         // The type of this item
         public final int viewType;
+        public CharSequence sectionLabel;
+        public Runnable sectionAction;
+
+        public static AdapterItem asSection(CharSequence label, Runnable action) {
+            AdapterItem item = new AdapterItem(VIEW_TYPE_WL_SECTION);
+            item.sectionLabel = label;
+            item.sectionAction = action;
+            return item;
+        }
 
         // The row that this item shows up on
         public int rowIndex;
@@ -160,7 +173,7 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
          * as well. Returning true will prevent redrawing of thee item.
          */
         public boolean isContentSame(AdapterItem other) {
-            return itemInfo == null && other.itemInfo == null;
+            return viewType != VIEW_TYPE_WL_SECTION && itemInfo == null && other.itemInfo == null;
         }
 
         @Nullable
@@ -231,6 +244,19 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         switch (viewType) {
+            case VIEW_TYPE_WL_SECTION: {
+                TextView label = new TextView(mActivityContext);
+                float density = mActivityContext.getResources().getDisplayMetrics().density;
+                label.setLayoutParams(new RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.round(44 * density)));
+                label.setPaddingRelative(Math.round(12 * density), 0,
+                        Math.round(12 * density), 0);
+                label.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                label.setAccessibilityHeading(true);
+                return new ViewHolder(label);
+            }
             case VIEW_TYPE_ICON:
                 int layout = mActivityContext.getDeviceProfile().inv.enableTwoLinesInAllApps
                         ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;
@@ -280,6 +306,15 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
     public void onBindViewHolder(ViewHolder holder, int position) {
         holder.itemView.setVisibility(View.VISIBLE);
         switch (holder.getItemViewType()) {
+            case VIEW_TYPE_WL_SECTION: {
+                AdapterItem item = mApps.getAdapterItems().get(position);
+                TextView label = (TextView) holder.itemView;
+                label.setText(item.sectionLabel);
+                label.setOnClickListener(item.sectionAction == null ? null : v -> item.sectionAction.run());
+                label.setClickable(item.sectionAction != null);
+                label.setFocusable(item.sectionAction != null);
+                break;
+            }
             case VIEW_TYPE_ICON: {
                 AdapterItem adapterItem = mApps.getAdapterItems().get(position);
                 BubbleTextView icon = (BubbleTextView) holder.itemView;

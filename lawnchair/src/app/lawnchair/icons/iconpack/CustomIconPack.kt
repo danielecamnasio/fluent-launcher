@@ -43,7 +43,16 @@ class CustomIconPack(context: Context, packPackageName: String) : IconPack(conte
         startLoad()
     }
 
-    override fun getIcon(componentName: ComponentName) = componentMap[componentName]
+    override fun getIcon(componentName: ComponentName): IconEntry? {
+        componentMap[componentName]?.let { return it }
+        // Bundled Fluent icons also cover activity aliases of the same installed package.
+        if (packPackageName != context.packageName) return null
+        return componentMap.entries
+            .filter { it.key.packageName == componentName.packageName }
+            .map { it.value }
+            .distinctBy { it.name }
+            .singleOrNull()
+    }
     override fun getCalendar(componentName: ComponentName) = calendarMap[componentName]
     override fun getClock(entry: IconEntry) = clockMetas[entry]
 

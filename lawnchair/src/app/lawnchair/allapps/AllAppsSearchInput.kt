@@ -165,7 +165,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     getSearchProvider(context, searchProviderPref)
                 }
                 val themedQsb by prefs2.themedHotseatQsb.asState()
-                val shouldShowIcons by prefs2.matchHotseatQsbStyle.asState()
+                val shouldShowIcons = false
 
                 val supportsLens = searchProvider == Google || searchProvider == PixelSearch
                 val voiceIntent = remember(searchProvider, context) {
@@ -191,7 +191,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                 }
 
                 val backgroundAlpha by animateIntAsState(
-                    if (isFocused || !queryEmpty) 0 else 100,
+                    100,
                 )
 
                 // Ignore other theme attributes to preserve existing behavior
@@ -200,7 +200,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     themed = themedQsb,
                     backgroundColor = backgroundColor,
                     backgroundAlpha = backgroundAlpha,
-                    cornerRadius = 1f, // Win Launcher: pill search box, as in Microsoft Launcher
+                    cornerRadius = 1f, // Win Launcher capsule search field
                     strokeColor = null,
                     strokeWidth = 0f,
                 )

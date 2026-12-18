@@ -317,7 +317,9 @@ class PreferenceManager2 @Inject constructor(
 
     val isHotseatEnabled = preference(
         key = booleanPreferencesKey(name = "pref_show_hotseat"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_show_hotseat),
+        defaultValue = true,
+        parse = { true },
+        save = { it },
     )
 
     val hotseatQsbProvider = preference(
@@ -460,7 +462,9 @@ class PreferenceManager2 @Inject constructor(
 
     val hideAppDrawerSearchBar = preference(
         key = booleanPreferencesKey(name = "hide_app_drawer_search_bar"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_hide_app_drawer_search_bar),
+        defaultValue = false,
+        parse = { false },
+        save = { it },
         onSet = { reloadHelper.recreate() },
     )
 

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - beta
       - 'claude/**'
     paths-ignore:
       - '**.md'

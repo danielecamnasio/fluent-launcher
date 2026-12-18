@@ -58,4 +58,7 @@
     <string name="wl_kw_recents">recenti panoramica attività</string>
     <string name="wl_kw_backup">backup ripristino esporta importa</string>
     <string name="wl_kw_about">versione licenze crediti informazioni</string>
+    <string name="wl_pinned_apps">Preferite · Modifica</string>
+    <string name="wl_edit_pinned_apps">Scegli le app preferite</string>
+    <string name="wl_all_installed_apps">Tutte le app</string>
 </resources>

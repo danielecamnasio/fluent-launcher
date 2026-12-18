@@ -55,4 +55,8 @@
   <item component="ComponentInfo{org.telegram.messenger/org.telegram.messenger.DefaultIcon}" drawable="fluent_telegram" />
   <item component="ComponentInfo{org.telegram.messenger/org.telegram.messenger.LaunchActivity}" drawable="fluent_telegram" />
   <item component="ComponentInfo{org.telegram.messenger/org.telegram.ui.LaunchActivity}" drawable="fluent_telegram" />
+  <item component="ComponentInfo{it.fluenticons.pack/it.fluenticons.pack.MainActivity}" drawable="fluent_app" />
+  <item component="ComponentInfo{com.azure.authenticator/com.azure.authenticator.AuthenticatorActivity}" drawable="fluent_authenticator" />
+  <item component="ComponentInfo{com.google.android.apps.maps/com.google.android.maps.MapsActivity}" drawable="fluent_maps" />
+  <item component="ComponentInfo{com.microsoft.microsoftsolitairecollection/com.microsoft.microsoftsolitairecollection.MainActivity}" drawable="fluent_solitaire" />
 </resources>

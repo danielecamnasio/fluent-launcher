@@ -11,8 +11,8 @@ Lawnchair è in [`docs/LAWNCHAIR_README.md`](docs/LAWNCHAIR_README.md).
 > Win Launcher è un progetto indipendente: non è affiliato, approvato o
 > sponsorizzato da Microsoft né dal team di Lawnchair. "Windows", "WinUI" e
 > "Fluent" sono marchi dei rispettivi proprietari e qui sono usati solo per
-> descrivere lo stile grafico. Il progetto non contiene codice, icone o risorse
-> provenienti da app Microsoft.
+> descrivere lo stile grafico. Il progetto non contiene codice proveniente da app Microsoft;
+> le icone FluentIcons sono fornite dal progetto e integrate come risorse opzionali rispetto alle app non mappate.
 
 ## Cosa c'è già
 
@@ -25,6 +25,15 @@ Lawnchair è in [`docs/LAWNCHAIR_README.md`](docs/LAWNCHAIR_README.md).
   impostazioni.
 - **Supporto icon pack** (ereditato da Lawnchair, compatibile con i pack per
   Nova/ADW/Apex): Impostazioni → Generale → Stile icone.
+
+## Beta: griglia alfabetica e barra fissa
+
+- Scorri verso l'alto dalla Home per aprire il drawer.
+- Usa **Preferite · Modifica** per scegliere le app fissate, salvate localmente.
+- Le app personali installate vengono raggruppate per iniziale, con una riga nuova per ciascuna lettera.
+- Il dock usa quattro posti in una singola pagina, modificabili trascinando le app. Rimane visibile anche nel drawer.
+- La ricerca a capsula rimane attiva in alto. Le impostazioni del dock non sono più esposte nel menu.
+- FluentIcons è integrato: le icone non mappate usano l'icona Android.
 
 ## Compilare
 

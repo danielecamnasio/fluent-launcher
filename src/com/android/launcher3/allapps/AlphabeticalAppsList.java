@@ -30,6 +30,8 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_PRIVATE_SPACE_USER_INSTALLED_APPS_COUNT;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.app.AlertDialog;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ImageSpan;
@@ -49,6 +51,9 @@ import com.android.launcher3.views.ActivityContext;
 
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -343,7 +348,8 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
                 item.rowIndex = 0;
                 if (BaseAllAppsAdapter.isDividerViewType(item.viewType)
                         || BaseAllAppsAdapter.isPrivateSpaceHeaderView(item.viewType)
-                        || BaseAllAppsAdapter.isPrivateSpaceSysAppsDividerView(item.viewType)) {
+                        || BaseAllAppsAdapter.isPrivateSpaceSysAppsDividerView(item.viewType)
+                        || item.viewType == BaseAllAppsAdapter.VIEW_TYPE_WL_SECTION) {
                     numAppsInSection = 0;
                 } else if (BaseAllAppsAdapter.isIconViewType(item.viewType)) {
                     if (numAppsInSection % mNumAppsPerRowAllApps == 0) {
@@ -480,37 +486,93 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
         return position;
     }
 
-    protected int addAppsWithSections(List<AppInfo> appList, int startPosition) {
-        String lastSectionName = null;
-        boolean hasPrivateApps = false;
-        int position = startPosition;
-        if (mPrivateProviderManager != null) {
-            hasPrivateApps = appList.stream().
-                    allMatch(mPrivateProviderManager.getItemInfoMatcher());
+    private static final String WL_PINNED_PREFS = "winlauncher_drawer";
+    private static final String WL_PINNED_KEY = "pinned_components";
+
+    private SharedPreferences pinnedPreferences() {
+        return mActivityContext.getSharedPreferences(WL_PINNED_PREFS, Context.MODE_PRIVATE);
+    }
+
+    private Set<String> pinnedKeys() {
+        return new HashSet<>(pinnedPreferences().getStringSet(
+                WL_PINNED_KEY, Collections.emptySet()));
+    }
+
+    private void editPinnedApps(List<AppInfo> eligibleApps) {
+        Set<String> selected = pinnedKeys();
+        CharSequence[] labels = new CharSequence[eligibleApps.size()];
+        boolean[] checked = new boolean[eligibleApps.size()];
+        for (int i = 0; i < eligibleApps.size(); i++) {
+            AppInfo app = eligibleApps.get(i);
+            labels[i] = app.title;
+            checked[i] = selected.contains(app.toComponentKey().toString());
         }
-        Log.d(TAG, "Adding apps with sections. HasPrivateApps: " + hasPrivateApps);
+        new AlertDialog.Builder(mActivityContext)
+                .setTitle(R.string.wl_edit_pinned_apps)
+                .setMultiChoiceItems(labels, checked, (dialog, index, enabled) -> {
+                    String key = eligibleApps.get(index).toComponentKey().toString();
+                    if (enabled) selected.add(key);
+                    else selected.remove(key);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    pinnedPreferences().edit().putStringSet(WL_PINNED_KEY, selected).apply();
+                    updateAdapterItems();
+                })
+                .show();
+    }
+
+    protected int addAppsWithSections(List<AppInfo> appList, int startPosition) {
+        if (appList.isEmpty()) return startPosition;
+        String lastSectionName = null;
+        int position = startPosition;
+        boolean hasPrivateApps = mPrivateProviderManager != null
+                && appList.stream().allMatch(mPrivateProviderManager.getItemInfoMatcher());
+        boolean isPersonal = !hasPrivateApps && !isWorkAppsList()
+                && !isWorkOrPrivateSpace(appList);
+
+        // Only use the already-filtered personal list. Never disclose hidden or private apps here.
+        if (isPersonal) {
+            List<AppInfo> eligible = new ArrayList<>(appList);
+            mAdapterItems.add(AdapterItem.asSection(
+                    mActivityContext.getText(R.string.wl_pinned_apps),
+                    () -> editPinnedApps(eligible)));
+            position++;
+            Set<String> keys = pinnedKeys();
+            for (AppInfo info : eligible) {
+                if (keys.contains(info.toComponentKey().toString())) {
+                    mAdapterItems.add(AdapterItem.asApp(info));
+                    position++;
+                }
+            }
+            mAdapterItems.add(AdapterItem.asSection(
+                    mActivityContext.getText(R.string.wl_all_installed_apps), null));
+            position++;
+        }
+
         for (int i = 0; i < appList.size(); i++) {
             AppInfo info = appList.get(i);
-            // Apply decorator to private apps.
+            String sectionName = info.sectionName;
+            if (!Objects.equals(sectionName, lastSectionName)) {
+                lastSectionName = sectionName;
+                boolean usePrivateAppScrollerBadge =
+                        !Flags.letterFastScroller() && hasPrivateApps;
+                mFastScrollerSections.add(new FastScrollSectionInfo(
+                        usePrivateAppScrollerBadge ? mPrivateProfileAppScrollerBadge : sectionName,
+                        position));
+                // A section row spans the whole grid, so every new letter starts a fresh row.
+                // Keep the original decorated layout of private apps.
+                if (!hasPrivateApps) {
+                    mAdapterItems.add(AdapterItem.asSection(sectionName, null));
+                    position++;
+                }
+            }
             if (hasPrivateApps) {
                 mAdapterItems.add(AdapterItem.asAppWithDecorationInfo(info,
                         new SectionDecorationInfo(mActivityContext,
                                 getRoundRegions(i, appList.size()))));
             } else {
                 mAdapterItems.add(AdapterItem.asApp(info));
-            }
-
-            String sectionName = info.sectionName;
-            // Create a new section if the section names do not match
-            if (!sectionName.equals(lastSectionName)) {
-                Log.d(TAG, "addAppsWithSections: adding sectionName: " + sectionName
-                    + " with appInfoTitle: " + info.title);
-                lastSectionName = sectionName;
-                boolean usePrivateAppScrollerBadge = !Flags.letterFastScroller() && hasPrivateApps;
-                FastScrollSectionInfo sectionInfo = new FastScrollSectionInfo(
-                        usePrivateAppScrollerBadge ?
-                                mPrivateProfileAppScrollerBadge : sectionName, position);
-                mFastScrollerSections.add(sectionInfo);
             }
             position++;
         }
