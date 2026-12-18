@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026, Win Launcher contributors
+  ~ Licensed under the Apache License, Version 2.0
+  -->
+<resources>
+    <string name="wl_widget_panel_title">Widget</string>
+    <string name="wl_widget_panel_add">Aggiungi widget</string>
+    <string name="wl_widget_panel_edit">Modifica</string>
+    <string name="wl_widget_panel_done">Fine</string>
+    <string name="wl_widget_panel_empty">Qui compaiono i tuoi widget. Tocca \"Aggiungi widget\" per sceglierne uno dalle tue app.</string>
+    <string name="wl_widget_panel_move_up">Sposta su</string>
+    <string name="wl_widget_panel_move_down">Sposta giù</string>
+    <string name="wl_widget_panel_smaller">Riduci</string>
+    <string name="wl_widget_panel_larger">Ingrandisci</string>
+    <string name="wl_widget_panel_remove">Rimuovi</string>
+    <string name="wl_widget_panel_unavailable">Questo widget non è più disponibile</string>
+    <string name="wl_widget_picker_title">Aggiungi un widget</string>
+    <string name="wl_widget_picker_search">Cerca widget</string>
+    <string name="wl_widget_picker_empty">Nessun widget trovato</string>
+    <string name="wl_widget_picker_size">%1$d × %2$d</string>
+    <string name="wl_widget_picker_failed">Non è stato possibile aggiungere il widget</string>
+    <string name="wl_widget_panel_pref">Pannello widget</string>
+    <string name="wl_widget_panel_pref_desc">Scorri verso destra dalla prima pagina della home per vedere i tuoi widget</string>
+</resources>
