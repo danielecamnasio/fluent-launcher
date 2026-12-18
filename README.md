@@ -21,6 +21,8 @@ Lawnchair è in [`docs/LAWNCHAIR_README.md`](docs/LAWNCHAIR_README.md).
 - **Tema Fluent**: palette WinUI 3 (accento blu di default, superfici chiare e
   scure in stile Mica), angoli da 4/8 dp, tipografia Fluent (Open Sans al posto
   di Segoe UI, che non è ridistribuibile), dock con sfondo Acrylic.
+- **Icone di sistema Fluent UI System Icons** (licenza MIT) nei menu e nelle
+  impostazioni.
 - **Supporto icon pack** (ereditato da Lawnchair, compatibile con i pack per
   Nova/ADW/Apex): Impostazioni → Generale → Stile icone.
 
@@ -51,4 +53,5 @@ git merge upstream/16-dev
 Tutto il progetto è distribuito con licenza **Apache 2.0**, la stessa di
 Lawnchair e AOSP (vedi [`LICENSE.txt`](LICENSE.txt) e [`NOTICE`](NOTICE)). Il font Open Sans è
 distribuito con licenza SIL Open Font License 1.1
-(vedi [`licenses/OFL-OpenSans.txt`](licenses/OFL-OpenSans.txt)).
+(vedi [`licenses/OFL-OpenSans.txt`](licenses/OFL-OpenSans.txt)); le Fluent UI System
+Icons con licenza MIT (vedi [`licenses/MIT-FluentUISystemIcons.txt`](licenses/MIT-FluentUISystemIcons.txt)).

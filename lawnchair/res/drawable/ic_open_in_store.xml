@@ -1,10 +1,13 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fluent UI System Icons: "shopping bag" (MIT, https://github.com/microsoft/fluentui-system-icons) -->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="20dp"
     android:height="20dp"
-    android:viewportWidth="960"
-    android:viewportHeight="960"
-    android:tint="@color/materialColorOnSurface">
+    android:tint="@color/materialColorOnSurface"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M442,680L608,574Q626,562 626,540Q626,518 608,506L442,400Q422,387 401,398Q380,409 380,433L380,647Q380,671 401,682Q422,693 442,680ZM160,840Q127,840 103.5,816.5Q80,793 80,760L80,280Q80,263 91.5,251.5Q103,240 120,240L320,240L320,160Q320,127 343.5,103.5Q367,80 400,80L560,80Q593,80 616.5,103.5Q640,127 640,160L640,240L840,240Q857,240 868.5,251.5Q880,263 880,280L880,760Q880,793 856.5,816.5Q833,840 800,840L160,840ZM160,760L800,760Q800,760 800,760Q800,760 800,760L800,320L160,320L160,760Q160,760 160,760Q160,760 160,760ZM400,240L560,240L560,160Q560,160 560,160Q560,160 560,160L400,160Q400,160 400,160Q400,160 400,160L400,240ZM160,760Q160,760 160,760Q160,760 160,760L160,320L160,320L160,760Q160,760 160,760Q160,760 160,760L160,760Z"/>
+        android:pathData="M7 7V5c0-1.657 1.343-3 3-3 0.768 0 1.47 0.289 2 0.764C12.53 2.289 13.232 2 14 2c1.657 0 3 1.343 3 3v2h1.5C19.328 7 20 7.672 20 8.5v10.005C20 20.435 18.435 22 16.505 22H8c-2.21 0-4-1.79-4-4V8.5C4 7.672 4.672 7 5.5 7H7zm6.635 13.5c-0.394-0.566-0.625-1.253-0.625-1.995V8.5H5.5V18c0 1.38 1.12 2.5 2.5 2.5h5.635zM11.5 7V5c0-0.828-0.672-1.5-1.5-1.5S8.5 4.172 8.5 5v2h3zM13 7h2.5V5c0-0.828-0.672-1.5-1.5-1.5-0.465 0-0.88 0.212-1.156 0.544C12.945 4.344 13 4.666 13 5v2zm1.51 11.505c0 1.102 0.893 1.995 1.995 1.995s1.995-0.893 1.995-1.995V8.5h-3.99v10.005z" />
 </vector>

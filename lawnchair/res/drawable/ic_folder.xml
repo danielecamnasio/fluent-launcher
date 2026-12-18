@@ -1,7 +1,13 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:tint="#000000" android:viewportHeight="960" android:viewportWidth="960" android:width="24dp">
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fluent UI System Icons: "folder" (MIT, https://github.com/microsoft/fluentui-system-icons) -->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:height="24dp"
+    android:tint="#000000"
+    android:width="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M160,800Q127,800 103.5,776.5Q80,753 80,720L80,240Q80,207 103.5,183.5Q127,160 160,160L367,160Q383,160 397.5,166Q412,172 423,183L480,240L800,240Q833,240 856.5,263.5Q880,287 880,320L880,720Q880,753 856.5,776.5Q833,800 800,800L160,800ZM160,720L800,720Q800,720 800,720Q800,720 800,720L800,320Q800,320 800,320Q800,320 800,320L447,320L367,240Q367,240 367,240Q367,240 367,240L160,240Q160,240 160,240Q160,240 160,240L160,720Q160,720 160,720Q160,720 160,720ZM160,720Q160,720 160,720Q160,720 160,720L160,240Q160,240 160,240Q160,240 160,240L160,240Q160,240 160,240Q160,240 160,240L160,320L160,320Q160,320 160,320Q160,320 160,320L160,720Q160,720 160,720Q160,720 160,720Z" />
-
+        android:pathData="M3.5 6.25V8h4.629c0.199 0 0.39-0.079 0.53-0.22l1.53-1.53-1.53-1.53C8.519 4.579 8.328 4.5 8.129 4.5H5.25C4.284 4.5 3.5 5.284 3.5 6.25zm-1.5 0C2 4.455 3.455 3 5.25 3h2.879c0.596 0 1.169 0.237 1.59 0.659L11.562 5.5h7.189C20.545 5.5 22 6.955 22 8.75v9c0 1.795-1.455 3.25-3.25 3.25H5.25C3.455 21 2 19.545 2 17.75V6.25zM3.5 9.5v8.25c0 0.966 0.784 1.75 1.75 1.75h13.5c0.966 0 1.75-0.784 1.75-1.75v-9C20.5 7.784 19.716 7 18.75 7h-7.19L9.72 8.841C9.298 9.263 8.725 9.5 8.129 9.5H3.5z" />
 </vector>

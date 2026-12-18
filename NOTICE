@@ -22,6 +22,10 @@ Third-party assets:
 - Open Sans (winlauncher/res/font/opensans_variable.ttf)
   Copyright 2020 The Open Sans Project Authors
   Licensed under the SIL Open Font License, Version 1.1 (licenses/OFL-OpenSans.txt).
+- Fluent UI System Icons (system and settings icons, vector path data;
+  files are marked with a comment naming the icon)
+  Copyright (c) 2020 Microsoft Corporation
+  Licensed under the MIT License (licenses/MIT-FluentUISystemIcons.txt).
 
 "Lawnchair" is a name of the Lawnchair project. "Windows", "WinUI" and
 "Fluent" are trademarks of Microsoft Corporation. Win Launcher is not
