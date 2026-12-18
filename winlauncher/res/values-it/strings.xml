@@ -58,7 +58,12 @@
     <string name="wl_kw_recents">recenti panoramica attività</string>
     <string name="wl_kw_backup">backup ripristino esporta importa</string>
     <string name="wl_kw_about">versione licenze crediti informazioni</string>
-    <string name="wl_pinned_apps">Preferite · Modifica</string>
+    <string name="wl_pinned_apps">Preferiti</string>
     <string name="wl_edit_pinned_apps">Scegli le app preferite</string>
     <string name="wl_all_installed_apps">Tutte le app</string>
+    <string name="wl_add_to_pinned">Aggiungi ai preferiti</string>
+    <string name="wl_remove_from_pinned">Rimuovi dai preferiti</string>
+    <string name="wl_widget_resize">Ridimensiona widget</string>
+    <string name="wl_widget_width">Larghezza</string>
+    <string name="wl_widget_height">Altezza</string>
 </resources>

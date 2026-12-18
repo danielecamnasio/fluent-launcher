@@ -31,7 +31,6 @@ import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCH
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.app.AlertDialog;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ImageSpan;
@@ -498,28 +497,26 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
                 WL_PINNED_KEY, Collections.emptySet()));
     }
 
-    private void editPinnedApps(List<AppInfo> eligibleApps) {
+    /** Only entries in the filtered personal profile may become drawer favorites. */
+    public boolean canPinApp(AppInfo app) {
+        return android.os.Process.myUserHandle().equals(app.user)
+                && !isWorkAppsList()
+                && !isWorkOrPrivateSpace(Collections.singletonList(app))
+                && mApps.stream().anyMatch(info ->
+                        info.toComponentKey().equals(app.toComponentKey()));
+    }
+
+    public boolean isPinnedApp(AppInfo app) {
+        return pinnedKeys().contains(app.toComponentKey().toString());
+    }
+
+    public void togglePinnedApp(AppInfo app) {
+        if (!canPinApp(app)) return;
         Set<String> selected = pinnedKeys();
-        CharSequence[] labels = new CharSequence[eligibleApps.size()];
-        boolean[] checked = new boolean[eligibleApps.size()];
-        for (int i = 0; i < eligibleApps.size(); i++) {
-            AppInfo app = eligibleApps.get(i);
-            labels[i] = app.title;
-            checked[i] = selected.contains(app.toComponentKey().toString());
-        }
-        new AlertDialog.Builder(mActivityContext)
-                .setTitle(R.string.wl_edit_pinned_apps)
-                .setMultiChoiceItems(labels, checked, (dialog, index, enabled) -> {
-                    String key = eligibleApps.get(index).toComponentKey().toString();
-                    if (enabled) selected.add(key);
-                    else selected.remove(key);
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    pinnedPreferences().edit().putStringSet(WL_PINNED_KEY, selected).apply();
-                    updateAdapterItems();
-                })
-                .show();
+        String key = app.toComponentKey().toString();
+        if (!selected.remove(key)) selected.add(key);
+        pinnedPreferences().edit().putStringSet(WL_PINNED_KEY, selected).apply();
+        updateAdapterItems();
     }
 
     protected int addAppsWithSections(List<AppInfo> appList, int startPosition) {
@@ -535,8 +532,7 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
         if (isPersonal) {
             List<AppInfo> eligible = new ArrayList<>(appList);
             mAdapterItems.add(AdapterItem.asSection(
-                    mActivityContext.getText(R.string.wl_pinned_apps),
-                    () -> editPinnedApps(eligible)));
+                    mActivityContext.getText(R.string.wl_pinned_apps), null));
             position++;
             Set<String> keys = pinnedKeys();
             for (AppInfo info : eligible) {

@@ -20,8 +20,8 @@ import android.appwidget.AppWidgetHost
 import android.content.Context
 import android.content.SharedPreferences
 
-/** A widget shown in the panel: its app widget id and the height chosen by the user. */
-data class PanelWidget(val id: Int, val heightDp: Int)
+/** A widget shown in the panel with independent dimensions, in dp. */
+data class PanelWidget(val id: Int, val heightDp: Int, val widthDp: Int = 0)
 
 /**
  * Keeps the ordered list of widgets of the widget panel. Widgets are bound to their own
@@ -48,18 +48,19 @@ class WidgetPanelStore private constructor(context: Context) {
             val parts = entry.split(':')
             val id = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
             val height = parts.getOrNull(1)?.toIntOrNull() ?: DEFAULT_HEIGHT_DP
-            PanelWidget(id, height.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP))
+            val width = parts.getOrNull(2)?.toIntOrNull() ?: 0
+            PanelWidget(id, height.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP), width.coerceIn(0, MAX_WIDTH_DP))
         }
 
     private fun save(widgets: List<PanelWidget>) {
         prefs.edit()
-            .putString(KEY_WIDGETS, widgets.joinToString(",") { "${it.id}:${it.heightDp}" })
+            .putString(KEY_WIDGETS, widgets.joinToString(",") { "${it.id}:${it.heightDp}:${it.widthDp}" })
             .apply()
     }
 
-    fun add(id: Int, heightDp: Int) {
+    fun add(id: Int, heightDp: Int, widthDp: Int) {
         val widgets = load().filter { it.id != id }
-        save(widgets + PanelWidget(id, heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP)))
+        save(widgets + PanelWidget(id, heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP), widthDp.coerceIn(0, MAX_WIDTH_DP)))
     }
 
     fun remove(id: Int) {
@@ -77,11 +78,14 @@ class WidgetPanelStore private constructor(context: Context) {
         save(widgets)
     }
 
-    fun resize(id: Int, deltaDp: Int) {
+    fun resize(id: Int, widthDp: Int, heightDp: Int) {
         save(
             load().map {
                 if (it.id == id) {
-                    it.copy(heightDp = (it.heightDp + deltaDp).coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP))
+                    it.copy(
+                        heightDp = heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP),
+                        widthDp = widthDp.coerceIn(MIN_WIDTH_DP, MAX_WIDTH_DP),
+                    )
                 } else {
                     it
                 }
@@ -99,10 +103,11 @@ class WidgetPanelStore private constructor(context: Context) {
 
     companion object {
         const val HOST_ID = 2026
-        const val MIN_HEIGHT_DP = 80
-        const val MAX_HEIGHT_DP = 640
+        const val MIN_HEIGHT_DP = 48
+        const val MAX_HEIGHT_DP = 1200
+        const val MIN_WIDTH_DP = 48
+        const val MAX_WIDTH_DP = 1600
         const val DEFAULT_HEIGHT_DP = 180
-        const val RESIZE_STEP_DP = 40
 
         private const val PREFS_NAME = "wl_widget_panel"
         private const val KEY_WIDGETS = "widgets"

@@ -42,7 +42,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: win-launcher-debug
+          name: fluent-launcher-debug
           path: build/outputs/apk/**/*.apk
 
   check-style:

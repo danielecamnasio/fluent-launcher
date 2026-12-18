@@ -487,7 +487,9 @@ class PreferenceManager2 @Inject constructor(
 
     val showSuggestedAppsInDrawer = preference(
         key = booleanPreferencesKey(name = "show_suggested_apps_at_drawer_top"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_show_suggested_apps_at_drawer_top),
+        defaultValue = false,
+        parse = { false },
+        save = { it },
         onSet = { reloadHelper.recreate() },
     )
 
@@ -705,7 +707,9 @@ class PreferenceManager2 @Inject constructor(
 
     val enableSmartspace = preference(
         key = booleanPreferencesKey(name = "enable_smartspace"),
-        defaultValue = context.resources.getBoolean(R.bool.config_default_enable_smartspace),
+        defaultValue = false,
+        parse = { false },
+        save = { it },
         onSet = { reloadHelper.restart() },
     )
 

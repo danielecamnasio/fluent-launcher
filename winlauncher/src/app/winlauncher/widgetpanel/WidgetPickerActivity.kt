@@ -82,8 +82,6 @@ private class WidgetEntry(
     val appLabel: String,
     val appIcon: Drawable?,
     val preview: Drawable?,
-    val spanX: Int,
-    val spanY: Int,
 )
 
 /**
@@ -128,28 +126,16 @@ class WidgetPickerActivity : ComponentActivity() {
             .mapNotNull { info ->
                 runCatching {
                     val appInfo = pm.getApplicationInfo(info.provider.packageName, 0)
-                    val (spanX, spanY) = spanOf(info)
                     WidgetEntry(
                         info = info,
                         label = info.loadLabel(pm) ?: info.provider.className,
                         appLabel = pm.getApplicationLabel(appInfo).toString(),
                         appIcon = pm.getApplicationIcon(appInfo),
                         preview = info.loadPreviewImage(this, density) ?: info.loadIcon(this, density),
-                        spanX = spanX,
-                        spanY = spanY,
                     )
                 }.getOrNull()
             }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, WidgetEntry::appLabel).thenBy(WidgetEntry::label))
-    }
-
-    private fun spanOf(info: AppWidgetProviderInfo): Pair<Int, Int> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
-            return info.targetCellWidth to info.targetCellHeight
-        }
-        val density = resources.displayMetrics.density
-        fun cells(px: Int) = (((px / density) + 30) / 70).toInt().coerceAtLeast(1)
-        return cells(info.minWidth) to cells(info.minHeight)
     }
 
     private fun onWidgetPicked(info: AppWidgetProviderInfo) {
@@ -188,8 +174,9 @@ class WidgetPickerActivity : ComponentActivity() {
 
     private fun commit(info: AppWidgetProviderInfo) {
         val density = resources.displayMetrics.density
-        val heightDp = (info.minHeight / density).toInt().coerceAtLeast(WidgetPanelStore.MIN_HEIGHT_DP + 40)
-        store.add(pendingId, heightDp)
+        val heightDp = kotlin.math.ceil(info.minHeight / density).toInt().coerceAtLeast(WidgetPanelStore.MIN_HEIGHT_DP)
+        val widthDp = kotlin.math.ceil(info.minWidth / density).toInt().coerceAtLeast(WidgetPanelStore.MIN_WIDTH_DP)
+        store.add(pendingId, heightDp, widthDp)
         pendingId = AppWidgetManager.INVALID_APPWIDGET_ID
         finish()
     }
@@ -341,11 +328,6 @@ private fun WidgetCard(entry: WidgetEntry, onClick: () -> Unit, modifier: Modifi
                 Spacer(Modifier.height(8.dp))
             }
             Text(entry.label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(R.string.wl_widget_picker_size, entry.spanX, entry.spanY),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

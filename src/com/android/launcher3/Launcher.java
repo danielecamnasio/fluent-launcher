@@ -1138,6 +1138,9 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onStateSetStart(LauncherState state) {
         super.onStateSetStart(state);
+        if (state == ALL_APPS || state == NORMAL) {
+            keepFluentDockVisible();
+        }
         if (mDeferOverlayCallbacks) {
             scheduleDeferredCheck();
         }
@@ -1188,6 +1191,9 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     public void onStateSetEnd(LauncherState state) {
         super.onStateSetEnd(state);
+        if (state == ALL_APPS || state == NORMAL) {
+            keepFluentDockVisible();
+        }
         getAppWidgetHolder().setStateIsNormal(state == LauncherState.NORMAL);
         getWorkspace().setClipChildren(!state.hasFlag(FLAG_MULTI_PAGE));
 
@@ -1368,7 +1374,9 @@ public class Launcher extends StatefulActivity<LauncherState>
         mWorkspace.getPageIndicator().setPaintColor(Themes.getAttrBoolean(
                 this, R.attr.isWorkspaceDarkText) ? Color.BLACK : Color.WHITE);
 
-        mDepthBlurTargets = List.of(mWorkspace, mHotseat);
+        // The dock is a foreground surface, not part of the blurred wallpaper/workspace.
+        mDepthBlurTargets = List.of(mWorkspace);
+        mHotseat.bringToFront();
     }
 
     /**
@@ -2747,7 +2755,26 @@ public class Launcher extends StatefulActivity<LauncherState>
      * @param progress Transition progress from 0 to 1; where 0 => home and 1 => all apps.
      */
     public void onAllAppsTransition(float progress) {
-        // No-Op
+        if (progress > 0f && (isInState(ALL_APPS) || isInState(NORMAL))) {
+            keepFluentDockVisible();
+        }
+    }
+
+    /** Keep the existing, editable hotseat above the drawer throughout its swipe. */
+    private void keepFluentDockVisible() {
+        if (mHotseat == null || mAppsView == null || mScrimView == null) return;
+        // Match the drawer's elevation. Its sibling order puts the dock on top, while
+        // later-added context menus and drag views still draw above both.
+        mHotseat.setZ(Math.max(mHotseat.getElevation(),
+                Math.max(mAppsView.getZ(), mScrimView.getZ())));
+        mHotseat.setVisibility(View.VISIBLE);
+        mHotseat.setAlpha(1f);
+        mHotseat.setTranslationY(0f);
+        // Taskbar alignment can hide the icon container independently of the dock.
+        if (!mDeviceProfile.isTaskbarPresent) {
+            mHotseat.setIconsAlpha(1f, Hotseat.ALPHA_CHANNEL_TASKBAR_ALIGNMENT);
+            mHotseat.setIconsAlpha(1f, Hotseat.ALPHA_CHANNEL_TASKBAR_STASH);
+        }
     }
 
     /** @return list of View targets to be blurred based on changes to depth. */

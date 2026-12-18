@@ -17,7 +17,9 @@
 package app.winlauncher.widgetpanel
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetProviderInfo
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.ColorStateList
@@ -44,6 +46,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextClock
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
@@ -51,6 +54,7 @@ import com.android.launcher3.Insettable
 import com.android.launcher3.R
 import java.util.Calendar
 import kotlin.math.abs
+import kotlin.math.ceil
 
 /**
  * The widget panel shown left of the first home screen page: a Fluent styled, vertically
@@ -81,12 +85,11 @@ class WidgetPanelView(
     private val textPrimary = if (isDark) Color.WHITE else 0xE4000000.toInt()
     private val textSecondary = if (isDark) 0xC5FFFFFF.toInt() else 0x9E000000.toInt()
 
-    // Like the reference: wallpaper dimmed behind the feed, nearly opaque cards on top of it.
+    // Dim the wallpaper behind the widget feed.
     private val scrimTop = if (isDark) 0x8C000000.toInt() else 0x8CF3F3F3.toInt()
     private val scrimBottom = if (isDark) 0xD9000000.toInt() else 0xD9F3F3F3.toInt()
     private val cardColor = if (isDark) 0xEB1C1C1C.toInt() else 0xF5FFFFFF.toInt()
     private val cardStroke = if (isDark) 0x14FFFFFF else 0x0F000000
-    private val dividerColor = if (isDark) 0x1FFFFFFF else 0x14000000
 
     private val baseFont: Typeface? = runCatching {
         ResourcesCompat.getFont(context, R.font.opensans_variable)
@@ -166,6 +169,9 @@ class WidgetPanelView(
         header.addView(iconButton(R.drawable.wl_ic_settings, R.string.wl_widget_panel_settings) { callbacks.onOpenSettings() })
         content.addView(header)
         content.addView(list)
+        list.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) post { rebuildList() }
+        }
         updateGreeting()
         rebuildList()
     }
@@ -212,32 +218,13 @@ class WidgetPanelView(
         val alive = widgets.map { it.id }.toSet()
         hostViews.keys.filter { it !in alive }.forEach { hostViews.remove(it) }
 
-        if (widgets.isEmpty()) {
-            list.addView(sectionHeader(context.getString(R.string.wl_widget_panel_title), null))
-            list.addView(
-                card().apply {
-                    addView(
-                        TextView(context).apply {
-                            setText(R.string.wl_widget_panel_empty)
-                            textSize = 14f
-                            applyFont(400)
-                            setTextColor(textSecondary)
-                            setPadding(dp(16), dp(20), dp(16), dp(20))
-                        },
-                    )
-                },
-                cardParams(),
-            )
-        }
-
         widgets.forEachIndexed { index, widget ->
             val info = appWidgetManager.getAppWidgetInfo(widget.id)
             val title = info?.loadLabel(context.packageManager)
                 ?: context.getString(R.string.wl_widget_panel_title)
-            list.addView(sectionHeader(title) { anchor -> showWidgetMenu(anchor, widget, index, widgets.size) })
-            val card = card()
+            list.addView(sectionHeader(title) { anchor -> showWidgetMenu(anchor, widget, index, widgets.size, info) })
             if (info == null) {
-                card.addView(
+                list.addView(
                     TextView(context).apply {
                         setText(R.string.wl_widget_panel_unavailable)
                         textSize = 14f
@@ -252,18 +239,80 @@ class WidgetPanelView(
                 }
                 (hostView.parent as? ViewGroup)?.removeView(hostView)
                 hostView.setPadding(0, 0, 0, 0)
-                card.addView(hostView, LayoutParams(LayoutParams.MATCH_PARENT, dp(widget.heightDp)))
-                updateWidgetSize(hostView, widget.heightDp)
+                val ranges = sizeRanges(info)
+                val widthDp = widget.widthDp.takeIf { it > 0 } ?: naturalWidth(info)
+                val actualWidth = widthDp.coerceIn(ranges.width)
+                val actualHeight = widget.heightDp.coerceIn(ranges.height)
+                // No card, fixed cell, outline, or mask: render each widget at its own size.
+                list.addView(
+                    hostView,
+                    LinearLayout.LayoutParams(dp(actualWidth), dp(actualHeight)).apply {
+                        gravity = Gravity.START
+                        bottomMargin = dp(8)
+                    },
+                )
+                updateWidgetSize(hostView, actualWidth, actualHeight)
             }
-            list.addView(card, cardParams())
         }
 
         list.addView(addWidgetCard(), cardParams())
     }
 
-    private fun updateWidgetSize(hostView: AppWidgetHostView, heightDp: Int) {
-        val density = resources.displayMetrics.density
-        val widthDp = ((resources.displayMetrics.widthPixels - dp(16)) / density).toInt()
+    private fun availableWidthDp(): Int {
+        val pixels = list.width.takeIf { it > 0 } ?: (resources.displayMetrics.widthPixels - dp(16))
+        return (pixels / resources.displayMetrics.density).toInt().coerceAtLeast(1)
+    }
+
+    private fun dimensionDp(pixels: Int): Int = ceil(pixels / resources.displayMetrics.density).toInt()
+
+    private fun naturalWidth(info: AppWidgetProviderInfo): Int =
+        dimensionDp(info.minWidth).coerceIn(1, availableWidthDp())
+
+    private fun naturalHeight(info: AppWidgetProviderInfo): Int =
+        dimensionDp(info.minHeight).coerceIn(WidgetPanelStore.MIN_HEIGHT_DP, WidgetPanelStore.MAX_HEIGHT_DP)
+
+    private data class SizeRanges(val width: IntRange, val height: IntRange)
+
+    private fun sizeRanges(info: AppWidgetProviderInfo): SizeRanges {
+        val widthLimit = availableWidthDp()
+        val fixedWidth = naturalWidth(info)
+        val fixedHeight = naturalHeight(info)
+        val horizontal = info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0
+        val vertical = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+
+        val minWidth = if (horizontal) {
+            dimensionDp(info.minResizeWidth.takeIf { it > 0 } ?: info.minWidth).coerceIn(1, widthLimit)
+        } else {
+            fixedWidth
+        }
+        val minHeight = if (vertical) {
+            dimensionDp(info.minResizeHeight.takeIf { it > 0 } ?: info.minHeight)
+                .coerceIn(WidgetPanelStore.MIN_HEIGHT_DP, WidgetPanelStore.MAX_HEIGHT_DP)
+        } else {
+            fixedHeight
+        }
+        val maxWidth = if (horizontal) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.maxResizeWidth > 0) {
+                dimensionDp(info.maxResizeWidth).coerceIn(minWidth, widthLimit)
+            } else {
+                widthLimit
+            }
+        } else {
+            fixedWidth
+        }
+        val maxHeight = if (vertical) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && info.maxResizeHeight > 0) {
+                dimensionDp(info.maxResizeHeight).coerceIn(minHeight, WidgetPanelStore.MAX_HEIGHT_DP)
+            } else {
+                WidgetPanelStore.MAX_HEIGHT_DP
+            }
+        } else {
+            fixedHeight
+        }
+        return SizeRanges(minWidth..maxWidth, minHeight..maxHeight)
+    }
+
+    private fun updateWidgetSize(hostView: AppWidgetHostView, widthDp: Int, heightDp: Int) {
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 hostView.updateAppWidgetSize(
@@ -277,7 +326,53 @@ class WidgetPanelView(
         }
     }
 
-    /** A card title above the card, with the "..." menu on the right, as in the reference feed. */
+    private fun showResizeDialog(widget: PanelWidget, info: AppWidgetProviderInfo) {
+        val ranges = sizeRanges(info)
+        val widthDp = (widget.widthDp.takeIf { it > 0 } ?: naturalWidth(info)).coerceIn(ranges.width)
+        val heightDp = widget.heightDp.coerceIn(ranges.height)
+        val themed = ContextThemeWrapper(
+            context,
+            if (isDark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light,
+        )
+        val controls = LinearLayout(themed).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+        }
+        fun dimensionControl(labelRes: Int, range: IntRange, initial: Int): SeekBar {
+            val label = TextView(themed)
+            val labelText = context.getString(labelRes)
+            label.text = "$labelText: $initial dp"
+            controls.addView(label)
+            return SeekBar(themed).apply {
+                max = range.last - range.first
+                progress = initial - range.first
+                isEnabled = max > 0
+                contentDescription = labelText
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                        label.text = "$labelText: ${range.first + progress} dp"
+                    }
+
+                    override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
+                    override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+                })
+                controls.addView(this)
+            }
+        }
+        val width = dimensionControl(R.string.wl_widget_width, ranges.width, widthDp)
+        val height = dimensionControl(R.string.wl_widget_height, ranges.height, heightDp)
+        AlertDialog.Builder(themed)
+            .setTitle(R.string.wl_widget_resize)
+            .setView(controls)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                store.resize(widget.id, ranges.width.first + width.progress, ranges.height.first + height.progress)
+            }
+            .show()
+    }
+
+    /** A widget label and its contextual controls. */
     private fun sectionHeader(title: CharSequence, onMore: ((View) -> Unit)?): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -304,7 +399,7 @@ class WidgetPanelView(
         return row
     }
 
-    private fun showWidgetMenu(anchor: View, widget: PanelWidget, index: Int, count: Int) {
+    private fun showWidgetMenu(anchor: View, widget: PanelWidget, index: Int, count: Int, info: AppWidgetProviderInfo?) {
         val themed = ContextThemeWrapper(
             context,
             if (isDark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light,
@@ -312,17 +407,15 @@ class WidgetPanelView(
         PopupMenu(themed, anchor, Gravity.END).apply {
             menu.add(0, MENU_UP, 0, R.string.wl_widget_panel_move_up).isEnabled = index > 0
             menu.add(0, MENU_DOWN, 1, R.string.wl_widget_panel_move_down).isEnabled = index < count - 1
-            menu.add(0, MENU_LARGER, 2, R.string.wl_widget_panel_larger).isEnabled =
-                widget.heightDp < WidgetPanelStore.MAX_HEIGHT_DP
-            menu.add(0, MENU_SMALLER, 3, R.string.wl_widget_panel_smaller).isEnabled =
-                widget.heightDp > WidgetPanelStore.MIN_HEIGHT_DP
-            menu.add(0, MENU_REMOVE, 4, R.string.wl_widget_panel_remove)
+            val ranges = info?.let { sizeRanges(it) }
+            menu.add(0, MENU_RESIZE, 2, R.string.wl_widget_resize).isEnabled =
+                ranges != null && (ranges.width.first < ranges.width.last || ranges.height.first < ranges.height.last)
+            menu.add(0, MENU_REMOVE, 3, R.string.wl_widget_panel_remove)
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     MENU_UP -> store.move(widget.id, -1)
                     MENU_DOWN -> store.move(widget.id, 1)
-                    MENU_LARGER -> store.resize(widget.id, WidgetPanelStore.RESIZE_STEP_DP)
-                    MENU_SMALLER -> store.resize(widget.id, -WidgetPanelStore.RESIZE_STEP_DP)
+                    MENU_RESIZE -> info?.let { showResizeDialog(widget, it) }
                     MENU_REMOVE -> store.remove(widget.id)
                 }
                 true
@@ -367,15 +460,6 @@ class WidgetPanelView(
             setPadding(0, dp(12), 0, 0)
             addView(row, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
-    }
-
-    private fun card() = FrameLayout(context).apply {
-        background = GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
-            setColor(cardColor)
-            setStroke(dp(1).coerceAtLeast(1), cardStroke)
-        }
-        clipToOutline = true
     }
 
     private fun cardParams() = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -452,8 +536,7 @@ class WidgetPanelView(
         private const val FLING_VELOCITY = 1000f
         private const val MENU_UP = 1
         private const val MENU_DOWN = 2
-        private const val MENU_LARGER = 3
-        private const val MENU_SMALLER = 4
-        private const val MENU_REMOVE = 5
+        private const val MENU_RESIZE = 3
+        private const val MENU_REMOVE = 4
     }
 }

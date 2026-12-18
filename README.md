@@ -1,4 +1,4 @@
-# Win Launcher
+# Fluent Launcher
 
 Launcher per Android con grafica ispirata a **WinUI 3 / Fluent Design**
 (Mica, Acrylic, angoli arrotondati, colore d'accento, tipografia pulita) e un
@@ -8,7 +8,7 @@ Il progetto è un fork di [Lawnchair](https://github.com/LawnchairLauncher/lawnc
 (branch `16-dev`, basato su Launcher3 di Android 16). Il README originale di
 Lawnchair è in [`docs/LAWNCHAIR_README.md`](docs/LAWNCHAIR_README.md).
 
-> Win Launcher è un progetto indipendente: non è affiliato, approvato o
+> Fluent Launcher è un progetto indipendente: non è affiliato, approvato o
 > sponsorizzato da Microsoft né dal team di Lawnchair. "Windows", "WinUI" e
 > "Fluent" sono marchi dei rispettivi proprietari e qui sono usati solo per
 > descrivere lo stile grafico. Il progetto non contiene codice proveniente da app Microsoft;
@@ -29,7 +29,7 @@ Lawnchair è in [`docs/LAWNCHAIR_README.md`](docs/LAWNCHAIR_README.md).
 ## Beta: griglia alfabetica e barra fissa
 
 - Scorri verso l'alto dalla Home per aprire il drawer.
-- Usa **Preferite · Modifica** per scegliere le app fissate, salvate localmente.
+- Tieni premuta un'app nel drawer per aggiungerla o rimuoverla dalle preferite.
 - Le app personali installate vengono raggruppate per iniziale, con una riga nuova per ciascuna lettera.
 - Il dock usa quattro posti in una singola pagina, modificabili trascinando le app. Rimane visibile anche nel drawer.
 - La ricerca a capsula rimane attiva in alto. Le impostazioni del dock non sono più esposte nel menu.
@@ -47,7 +47,7 @@ cd win-launcher
 
 L'APK finisce in `build/outputs/apk/lawnWithQuickstepGithub/debug/`.
 Ogni push e pull request compila anche l'APK debug con GitHub Actions
-(scheda *Actions* → artefatto `win-launcher-debug`).
+(scheda *Actions* → artefatto `fluent-launcher-debug`).
 
 ## Aggiornamenti da Lawnchair
 

@@ -58,7 +58,12 @@
     <string name="wl_kw_recents">recents overview tasks</string>
     <string name="wl_kw_backup">backup restore export import</string>
     <string name="wl_kw_about">version licenses credits</string>
-    <string name="wl_pinned_apps">Pinned apps · Edit</string>
+    <string name="wl_pinned_apps">Pinned apps</string>
     <string name="wl_edit_pinned_apps">Choose pinned apps</string>
     <string name="wl_all_installed_apps">All apps</string>
+    <string name="wl_add_to_pinned">Add to favorites</string>
+    <string name="wl_remove_from_pinned">Remove from favorites</string>
+    <string name="wl_widget_resize">Resize widget</string>
+    <string name="wl_widget_width">Width</string>
+    <string name="wl_widget_height">Height</string>
 </resources>

@@ -185,6 +185,27 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
         }
     }
 
+    public static final Factory<com.android.launcher3.Launcher> WL_TOGGLE_PINNED =
+            (launcher, itemInfo, originalView) -> {
+                if (!(itemInfo instanceof com.android.launcher3.model.data.AppInfo app)
+                        || launcher.getAppsView() == null) {
+                    return null;
+                }
+                var list = launcher.getAppsView().getPersonalAppList();
+                if (!list.canPinApp(app)) return null;
+                boolean pinned = list.isPinnedApp(app);
+                return new SystemShortcut<com.android.launcher3.Launcher>(
+                        pinned ? R.drawable.ic_remove_no_shadow : R.drawable.wl_ic_add,
+                        pinned ? R.string.wl_remove_from_pinned : R.string.wl_add_to_pinned,
+                        launcher, itemInfo, originalView) {
+                    @Override
+                    public void onClick(View view) {
+                        AbstractFloatingView.closeAllOpenViews(mTarget);
+                        list.togglePinnedApp(app);
+                    }
+                };
+            };
+
     public static final Factory<ActivityContext> APP_INFO = AppInfo::new;
 
     public static class AppInfo<T extends ActivityContext> extends SystemShortcut<T> {

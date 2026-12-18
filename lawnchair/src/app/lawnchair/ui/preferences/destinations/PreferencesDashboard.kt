@@ -70,7 +70,6 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
-import app.lawnchair.preferences2.firstCached
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.components.AnnouncementPreference
@@ -94,7 +93,6 @@ import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
-import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.ui.preferences.navigation.Themes
 import app.lawnchair.ui.util.addIf
 import app.lawnchair.util.isDefaultLauncher
@@ -141,7 +139,6 @@ fun PreferencesDashboard(
         }
 
         val deckLayout = prefs2.deckLayout.getAdapter()
-        val isSmartspaceEnabled = prefs2.enableSmartspace.firstCached()
         var query by rememberSaveable { mutableStateOf("") }
 
         // Win Launcher: one flat list, as in Microsoft Launcher, with a search field on top.
@@ -207,14 +204,6 @@ fun PreferencesDashboard(
                 iconResource = R.drawable.ic_widget,
                 keywords = stringResource(R.string.wl_kw_panel),
                 onClick = { onNavigate(HomeScreen) },
-            ),
-            SettingsEntry(
-                label = stringResource(R.string.smartspace_widget),
-                description = stringResource(R.string.smartspace_widget_description),
-                iconResource = if (isSmartspaceEnabled) R.drawable.ic_smartspace else R.drawable.ic_smartspace_off,
-                keywords = stringResource(R.string.wl_kw_smartspace),
-                selected = currentRoute is Smartspace,
-                onClick = { onNavigate(Smartspace) },
             ),
             SettingsEntry(
                 label = stringResource(R.string.search_bar_label),
