@@ -20,6 +20,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import app.winlauncher.fluent.FluentCategoryColors
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
@@ -61,15 +63,19 @@ fun PreferenceCategory(
             ),
         description = description?.let { { Text(text = description) } },
         startWidget = {
+            // Win Launcher: coloured round badge, like the settings list of Microsoft Launcher.
+            val badgeColor = FluentCategoryColors.forKey(iconResource)
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(badgeColor.copy(alpha = 0.18f), CircleShape),
             ) {
                 Icon(
                     painter = painterResource(id = iconResource),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                    tint = badgeColor,
                 )
             }
         },

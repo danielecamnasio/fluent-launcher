@@ -22,4 +22,5 @@
     <string name="wl_widget_picker_failed">The widget could not be added</string>
     <string name="wl_widget_panel_pref">Widget panel</string>
     <string name="wl_widget_panel_pref_desc">Swipe right from the first home screen page to see your widgets</string>
+    <string name="wl_builtin_icon_pack">Fluent Icons (built-in)</string>
 </resources>

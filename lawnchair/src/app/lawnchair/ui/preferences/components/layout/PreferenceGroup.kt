@@ -72,14 +72,15 @@ fun PreferenceGroupHeading(
             verticalArrangement = Arrangement.Center,
             modifier = modifier
                 .height(48.dp)
-                .padding(horizontal = 32.dp)
+                .padding(horizontal = 20.dp)
                 .fillMaxWidth(),
         ) {
             Text(
                 text = heading,
-                style = MaterialTheme.typography.titleSmall,
+                // Win Launcher: Fluent section header (Body Strong, plain text colour)
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { this.heading() },
             )
         }

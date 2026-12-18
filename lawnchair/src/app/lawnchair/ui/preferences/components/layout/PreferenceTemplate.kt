@@ -31,6 +31,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 
 /***
  * A template used to create most preference-related components in the Preference UI.
@@ -48,8 +50,9 @@ fun PreferenceTemplate(
     shapes: ListItemShapes = ListItemDefaults.shapes(),
     onClick: (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.segmentedColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        // Win Launcher: flat rows on the Mica background, like Microsoft Launcher / Windows settings.
+        containerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
         supportingContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
     interactionSource: MutableInteractionSource? = null,
@@ -102,7 +105,7 @@ fun PreferenceTemplate(
 @Composable
 fun ProvideTitleTextStyle(content: @Composable () -> Unit) {
     CompositionLocalProvider(
-        LocalTextStyle provides MaterialTheme.typography.titleMedium,
+        LocalTextStyle provides MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         content = content,
     )
 }

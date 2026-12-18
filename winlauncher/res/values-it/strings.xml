@@ -22,4 +22,5 @@
     <string name="wl_widget_picker_failed">Non è stato possibile aggiungere il widget</string>
     <string name="wl_widget_panel_pref">Pannello widget</string>
     <string name="wl_widget_panel_pref_desc">Scorri verso destra dalla prima pagina della home per vedere i tuoi widget</string>
+    <string name="wl_builtin_icon_pack">Fluent Icons (integrato)</string>
 </resources>

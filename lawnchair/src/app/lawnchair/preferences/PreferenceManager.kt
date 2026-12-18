@@ -293,7 +293,7 @@ data class LayoutConfig(
 )
 
 /**
- * Win Launcher: Daniele's "Fluent Icons" pack is used by default when it is installed.
- * The icons are not bundled in the launcher, they stay in the pack's own app.
+ * Win Launcher: default icons are the "Fluent Icons" pack by Daniele Camnasio, embedded in the
+ * launcher itself (winlauncher/res/xml/appfilter.xml and winlauncher/res/drawable-nodpi/fluent_*).
  */
-const val WIN_LAUNCHER_DEFAULT_ICON_PACK = "it.fluenticons.pack"
+val WIN_LAUNCHER_DEFAULT_ICON_PACK: String = com.android.launcher3.BuildConfig.APPLICATION_ID

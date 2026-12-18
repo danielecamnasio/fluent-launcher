@@ -30,3 +30,7 @@ Third-party assets:
 "Lawnchair" is a name of the Lawnchair project. "Windows", "WinUI" and
 "Fluent" are trademarks of Microsoft Corporation. Win Launcher is not
 affiliated with, endorsed or sponsored by either of them.
+
+Fluent Icons pack (winlauncher/res/drawable-nodpi/fluent_*.png, winlauncher/res/xml/appfilter.xml)
+Made by Daniele Camnasio and included as the default icon set with the author's permission.
+Some icons depict third-party product logos; those logos and trademarks belong to their owners.

@@ -64,7 +64,13 @@ class PreferenceViewModel(private val app: Application) :
             packageName = "",
             icon = lawnchairIcon,
         )
-        val withSystemIcons = listOf(defaultIconPack) + iconPacks.sortedBy { it.name }
+        val builtInFluentIcons = IconPackInfo(
+            name = app.getString(R.string.wl_builtin_icon_pack),
+            packageName = app.packageName,
+            icon = lawnchairIcon,
+        )
+        val withSystemIcons = listOf(builtInFluentIcons, defaultIconPack) +
+            iconPacks.filter { it.packageName != app.packageName }.sortedBy { it.name }
         emit(withSystemIcons)
     }
         .flowOn(Dispatchers.Default)
