@@ -200,7 +200,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     themed = themedQsb,
                     backgroundColor = backgroundColor,
                     backgroundAlpha = backgroundAlpha,
-                    cornerRadius = 0.16f, // Win Launcher: Fluent 4dp text box corners
+                    cornerRadius = 1f, // Win Launcher: pill search box, as in Microsoft Launcher
                     strokeColor = null,
                     strokeWidth = 0f,
                 )

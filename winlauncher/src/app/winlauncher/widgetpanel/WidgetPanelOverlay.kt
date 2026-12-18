@@ -22,9 +22,11 @@ import android.animation.ValueAnimator
 import android.content.Intent
 import android.view.View
 import android.view.animation.PathInterpolator
+import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.theme.getAccentColor
 import com.android.launcher3.InsettableFrameLayout
 import com.android.launcher3.Launcher
+import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.util.Themes
 import com.android.systemui.plugins.shared.LauncherOverlayManager
@@ -140,6 +142,18 @@ class WidgetPanelOverlay(private val launcher: Launcher) :
             Intent(launcher, WidgetPickerActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
+    }
+
+    override fun onOpenSearch() {
+        hideOverlay(false)
+        val searchUiManager = launcher.appsView.searchUiManager
+        searchUiManager.setDirectFocus(true)
+        searchUiManager.editText?.showKeyboard()
+        launcher.stateManager.goToState(LauncherState.ALL_APPS, true)
+    }
+
+    override fun onOpenSettings() {
+        launcher.startActivity(Intent(launcher, PreferenceActivity::class.java))
     }
     // endregion
 

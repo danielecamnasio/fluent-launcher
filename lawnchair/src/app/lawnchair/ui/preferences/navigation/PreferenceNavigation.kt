@@ -57,6 +57,7 @@ import app.lawnchair.ui.preferences.destinations.SmartspacePreferences
 import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
+import app.winlauncher.settings.ThemesPreferences
 import com.android.launcher3.util.ComponentKey
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut
@@ -227,6 +228,9 @@ fun PreferenceNavigation(
             IconPickerPreference(packageName = args.packageName)
         }
 
+        composable<Themes>(
+            deepLinks = getDeepLink(Themes),
+        ) { ThemesPreferences() }
         composable<ExperimentalFeatures>(
             deepLinks = getDeepLink(ExperimentalFeatures),
         ) { ExperimentalFeaturesPreferences() }

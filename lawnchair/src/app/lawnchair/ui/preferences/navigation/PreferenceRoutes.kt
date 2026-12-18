@@ -98,6 +98,11 @@ data object About : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object Themes : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/themes"
+}
+
+@Serializable
 data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/experimental-features"
 }
