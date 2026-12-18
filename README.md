@@ -48,7 +48,7 @@ git merge upstream/16-dev
 
 ## Licenza
 
-Il codice di Lawnchair e di AOSP è distribuito con licenza Apache 2.0
-(vedi [`LICENSE.txt`](LICENSE.txt) e [`NOTICE`](NOTICE)). Il font Open Sans è
+Tutto il progetto è distribuito con licenza **Apache 2.0**, la stessa di
+Lawnchair e AOSP (vedi [`LICENSE.txt`](LICENSE.txt) e [`NOTICE`](NOTICE)). Il font Open Sans è
 distribuito con licenza SIL Open Font License 1.1
-(vedi [`lawnchair/res/font/OFL_OpenSans.txt`]).
+(vedi [`licenses/OFL-OpenSans.txt`](licenses/OFL-OpenSans.txt)).

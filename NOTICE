@@ -1,0 +1,28 @@
+Win Launcher
+Copyright 2026 Win Launcher contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+
+This product is a modified version of Lawnchair
+(https://github.com/LawnchairLauncher/lawnchair, branch 16-dev),
+Copyright (c) Lawnchair, licensed under the Apache License, Version 2.0.
+Lawnchair is in turn based on Launcher3 from the Android Open Source Project,
+Copyright (c) The Android Open Source Project, licensed under the Apache
+License, Version 2.0.
+
+Main changes made by Win Launcher (see the git history for the full list):
+- Rebranded as "Win Launcher" with its own application id (app.winlauncher)
+  and its own launcher icon; Lawnchair names, logos and store metadata removed.
+- Fluent / WinUI 3 inspired theme: neutral Mica/Acrylic surfaces, accent
+  colour handling, 4/8 dp corner radii, Fluent type ramp (winlauncher/ module).
+- Different default settings (icon shape, dock background, drawer opacity).
+- Lawnchair online services (announcements, nightly updater) disabled by default.
+
+Third-party assets:
+- Open Sans (winlauncher/res/font/opensans_variable.ttf)
+  Copyright 2020 The Open Sans Project Authors
+  Licensed under the SIL Open Font License, Version 1.1 (licenses/OFL-OpenSans.txt).
+
+"Lawnchair" is a name of the Lawnchair project. "Windows", "WinUI" and
+"Fluent" are trademarks of Microsoft Corporation. Win Launcher is not
+affiliated with, endorsed or sponsored by either of them.
