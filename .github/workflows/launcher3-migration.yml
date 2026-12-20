@@ -1,0 +1,80 @@
+name: Launcher3 migration
+
+on:
+  push:
+    branches:
+      - launcher3-base
+    paths:
+      - '.github/workflows/launcher3-migration.yml'
+      - 'migration/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launcher3-migration
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    if: github.ref == 'refs/heads/launcher3-base'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source_commit: ${{ steps.import.outputs.source_commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: launcher3-base
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: jasonkung0211/launcher3
+          ref: 0fe886d27dd987b895b54b7cc920c59a34433803
+          path: .launcher3-upstream
+          persist-credentials: false
+      - name: Import licensed source and apply build migration
+        id: import
+        run: |
+          set -euo pipefail
+          if [ ! -f migration/launcher3/NOTICE ]; then
+            mkdir -p migration/launcher3
+            git -C .launcher3-upstream archive HEAD | tar -xf - -C migration/launcher3
+            python3 migration/prepare_launcher3.py migration/launcher3
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- migration/launcher3
+            git commit -m "Import Launcher3 upstream and prepare Android 16 build"
+            git push origin HEAD:refs/heads/launcher3-base
+          fi
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: import-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.import-source.outputs.source_commit }}
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build migration APK
+        working-directory: migration/launcher3
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fluent-launcher3-migration-debug
+          path: migration/launcher3/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
