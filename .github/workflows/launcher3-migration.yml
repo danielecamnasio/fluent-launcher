@@ -94,36 +94,44 @@ jobs:
           name: fluent-launcher3-migration-debug
           path: migration/launcher3/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-      - name: Verify installation on Android 16 emulator
+      - name: Verify installation on Android 17 (API 37)
         shell: bash
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
-          sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64"
+          sdkmanager --list --channel=3 > "$RUNNER_TEMP/fluent-sdk-list.txt"
+          image=""
+          for candidate in "system-images;android-37;google_apis;x86_64" "system-images;android-37;default;x86_64" "system-images;android-CinnamonBun;google_apis;x86_64"; do
+            if grep -Fq "$candidate" "$RUNNER_TEMP/fluent-sdk-list.txt"; then
+              image="$candidate"
+              break
+            fi
+          done
+          if [[ -z "$image" ]]; then
+            echo "Android 17 emulator image is unavailable"
+            grep "system-images;android-37" "$RUNNER_TEMP/fluent-sdk-list.txt" || true
+            exit 1
+          fi
+          sdkmanager --install --channel=3 "emulator" "$image"
           export ANDROID_USER_HOME="$RUNNER_TEMP/fluent-android"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | avdmanager create avd --force --name fluent-install --package "system-images;android-36;google_apis;x86_64" --path "$ANDROID_AVD_HOME/fluent-install.avd"
+          avd_path="$ANDROID_AVD_HOME/fluent-install.avd"
+          echo no | avdmanager create avd --force --name fluent-install --package "$image" --path "$avd_path"
+          test -f "$avd_path/config.ini"
+          if [[ ! -f "$ANDROID_AVD_HOME/fluent-install.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\n' "$avd_path" > "$ANDROID_AVD_HOME/fluent-install.ini"
+          fi
           ls -la "$ANDROID_AVD_HOME"
-          "$ANDROID_HOME/emulator/emulator" -list-avds
-          test -f "$ANDROID_AVD_HOME/fluent-install.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx fluent-install
           "$ANDROID_HOME/emulator/emulator" -avd fluent-install -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/fluent-emulator.log 2>&1 &
-          trap 'adb emu kill || true; tail -n 80 /tmp/fluent-emulator.log || true' EXIT
           emulator_pid=$!
+          trap 'adb emu kill || true; tail -n 80 /tmp/fluent-emulator.log || true' EXIT
           for i in $(seq 1 60); do
             kill -0 "$emulator_pid" 2>/dev/null || { echo "Emulator exited before boot"; exit 1; }
-            if adb devices | grep -Eq '^emulator-[0-9]+[[:space:]]+device
-          for i in $(seq 1 90); do
-            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
-            sleep 3
-          done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
-          apk=$(find migration/launcher3/build/outputs/apk/debug -name '*.apk' -print -quit)
-          adb install "$apk"
-          adb shell pm path app.fluentlauncher.migration | grep -F 'package:'
-; then break; fi
+            if adb devices | grep -Eq '^emulator-[0-9]+[[:space:]]+device$'; then break; fi
             sleep 3
           done
           adb devices
@@ -133,6 +141,17 @@ jobs:
             sleep 3
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.release
+          adb shell getprop ro.build.version.sdk
           apk=$(find migration/launcher3/build/outputs/apk/debug -name '*.apk' -print -quit)
           adb install "$apk"
           adb shell pm path app.fluentlauncher.migration | grep -F 'package:'
+          adb logcat -c
+          adb shell am start -W -n app.fluentlauncher.migration/com.jasonkung.launcher3.Launcher
+          sleep 5
+          adb shell pidof app.fluentlauncher.migration
+          adb logcat -d -b crash > "$RUNNER_TEMP/fluent-crash.txt"
+          cat "$RUNNER_TEMP/fluent-crash.txt"
+          if grep -Fq 'Process: app.fluentlauncher.migration' "$RUNNER_TEMP/fluent-crash.txt"; then
+            exit 1
+          fi
