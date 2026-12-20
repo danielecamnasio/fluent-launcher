@@ -48,12 +48,18 @@ tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
 (root / "upstream-build.gradle.txt").write_text((root / "build.gradle").read_text(), encoding="utf-8")
 (root / "settings.gradle").write_text("""pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories {
+        google()
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
         mavenCentral()
         maven { url = uri('https://jitpack.io') }
     }
