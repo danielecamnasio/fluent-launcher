@@ -75,8 +75,42 @@ jobs:
       - name: Build migration APK
         working-directory: migration/launcher3
         run: gradle --no-daemon --max-workers=2 assembleDebug
+      - name: Verify APK signature and permission ownership
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find migration/launcher3/build/outputs/apk/debug -name '*.apk' -print -quit)
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | head -n 8 || true
+          permissions=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$apk")
+          echo "$permissions"
+          if echo "$permissions" | grep -E "^permission: " | grep -v "app.fluentlauncher.migration.permission."; then
+            echo "APK declares a permission outside its own namespace"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: fluent-launcher3-migration-debug
           path: migration/launcher3/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Verify installation on Android 16 emulator
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name fluent-install --package "system-images;android-36;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -avd fluent-install -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/fluent-emulator.log 2>&1 &
+          trap 'adb emu kill || true; tail -n 80 /tmp/fluent-emulator.log || true' EXIT
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 90); do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          apk=$(find migration/launcher3/build/outputs/apk/debug -name '*.apk' -print -quit)
+          adb install "$apk"
+          adb shell pm path app.fluentlauncher.migration | grep -F 'package:'

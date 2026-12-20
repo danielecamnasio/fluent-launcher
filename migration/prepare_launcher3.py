@@ -19,6 +19,7 @@ for path in root.rglob("*"):
         continue
     text = path.read_text(encoding="utf-8")
     new_text = text.replace(original + ".permission.", package + ".permission.")
+    new_text = new_text.replace("com.android.launcher.permission.INSTALL_SHORTCUT", package + ".permission.INSTALL_SHORTCUT")
     new_text = new_text.replace(original + ".settings", package + ".settings")
     new_text = new_text.replace('"' + original + '"', '"' + package + '"') if path.suffix == ".java" else new_text
     if path.name == "strings.xml":
@@ -30,6 +31,9 @@ manifest = root / "AndroidManifest.xml"
 tree = ET.parse(manifest, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
 node = tree.getroot()
 node.attrib.pop("package", None)
+for permission in node.findall("permission"):
+    if permission.get(android + "name") == package + ".permission.INSTALL_SHORTCUT":
+        permission.set(android + "protectionLevel", "signature")
 for sdk in node.findall("uses-sdk"):
     node.remove(sdk)
 app = node.find("application")
@@ -79,8 +83,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 1
-        versionName '0.1-migration'
+        versionCode 2
+        versionName '0.2-migration'
         vectorDrawables.useSupportLibrary = true
     }
 
