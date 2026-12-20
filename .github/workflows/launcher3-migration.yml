@@ -102,10 +102,32 @@ jobs:
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
           sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64"
-          echo no | avdmanager create avd --force --name fluent-install --package "system-images;android-36;google_apis;x86_64"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/fluent-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name fluent-install --package "system-images;android-36;google_apis;x86_64" --path "$ANDROID_AVD_HOME/fluent-install.avd"
+          ls -la "$ANDROID_AVD_HOME"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          test -f "$ANDROID_AVD_HOME/fluent-install.ini"
           "$ANDROID_HOME/emulator/emulator" -avd fluent-install -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/fluent-emulator.log 2>&1 &
           trap 'adb emu kill || true; tail -n 80 /tmp/fluent-emulator.log || true' EXIT
-          timeout 300 adb wait-for-device
+          emulator_pid=$!
+          for i in $(seq 1 60); do
+            kill -0 "$emulator_pid" 2>/dev/null || { echo "Emulator exited before boot"; exit 1; }
+            if adb devices | grep -Eq '^emulator-[0-9]+[[:space:]]+device
+          for i in $(seq 1 90); do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          apk=$(find migration/launcher3/build/outputs/apk/debug -name '*.apk' -print -quit)
+          adb install "$apk"
+          adb shell pm path app.fluentlauncher.migration | grep -F 'package:'
+; then break; fi
+            sleep 3
+          done
+          adb devices
+          timeout 30 adb wait-for-device
           for i in $(seq 1 90); do
             if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
             sleep 3
