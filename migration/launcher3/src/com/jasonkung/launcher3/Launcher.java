@@ -3747,6 +3747,51 @@ public class Launcher extends Activity
     /**
      * Shows the apps view.
      */
+    private float drawerDownX, drawerDownY;
+    private boolean drawerSwipeCandidate, drawerSwipeConsumed;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            drawerSwipeConsumed = false;
+            drawerDownX = event.getX();
+            drawerDownY = event.getY();
+            drawerSwipeCandidate = mState == State.WORKSPACE && mWorkspace != null
+                    && mDragController != null && !mWorkspace.isInOverviewMode()
+                    && !mWorkspace.isSwitchingState() && !isOnCustomContent()
+                    && mWorkspace.getOpenFolder() == null && !mDragController.isDragging()
+                    && drawerDownY >= getWindow().getDecorView().getHeight() * 0.60f;
+        } else if (drawerSwipeConsumed) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                drawerSwipeConsumed = false;
+            }
+            return true;
+        } else if (action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_CANCEL
+                || action == MotionEvent.ACTION_UP) {
+            drawerSwipeCandidate = false;
+        } else if (action == MotionEvent.ACTION_MOVE && drawerSwipeCandidate) {
+            float dy = drawerDownY - event.getY();
+            float dx = Math.abs(event.getX() - drawerDownX);
+            float density = getResources().getDisplayMetrics().density;
+            if (dx > 28 * density && dx > Math.abs(dy)) drawerSwipeCandidate = false;
+            if (drawerSwipeCandidate && dy > 56 * density && dy > dx * 1.5f
+                    && mState == State.WORKSPACE && !mWorkspace.isSwitchingState()
+                    && !mDragController.isDragging() && !mWorkspace.isInOverviewMode()
+                    && mWorkspace.getOpenFolder() == null) {
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                drawerSwipeCandidate = false;
+                drawerSwipeConsumed = true;
+                showAppsView(true, true, false, false);
+                return true;
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
     void showAppsView(boolean animated, boolean resetListToTop, boolean updatePredictedApps,
             boolean focusSearchBar) {
         if (resetListToTop) {

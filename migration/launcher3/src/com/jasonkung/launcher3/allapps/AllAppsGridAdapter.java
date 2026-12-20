@@ -514,7 +514,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         switch (viewType) {
             case SECTION_BREAK_VIEW_TYPE:
-                return new ViewHolder(new View(parent.getContext()));
+                return new ViewHolder(mLayoutInflater.inflate(R.layout.fluent_app_section, parent, false));
             case ICON_VIEW_TYPE: {
                 BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
                         R.layout.all_apps_icon, parent, false);
@@ -561,6 +561,14 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         switch (holder.getItemViewType()) {
+            case SECTION_BREAK_VIEW_TYPE:
+                AlphabeticalAppsList.AdapterItem section = mApps.getAdapterItems().get(position);
+                TextView heading = (TextView) holder.mContent;
+                String label = section.sectionInfo != null && section.sectionInfo.firstAppItem != null
+                        ? section.sectionInfo.firstAppItem.sectionName : "";
+                heading.setText(label);
+                if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
+                break;
             case ICON_VIEW_TYPE: {
                 AppInfo info = mApps.getAdapterItems().get(position).appInfo;
                 BubbleTextView icon = (BubbleTextView) holder.mContent;

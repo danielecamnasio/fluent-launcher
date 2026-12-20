@@ -1,0 +1,5 @@
+<resources>
+    <color name="fluent_drawer_surface">#EDF5F6F8</color>
+    <color name="fluent_drawer_text">#FF20272E</color>
+    <color name="fluent_drawer_search">#FFE4E8EC</color>
+</resources>

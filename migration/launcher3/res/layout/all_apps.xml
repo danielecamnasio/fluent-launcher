@@ -23,7 +23,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    launcher:revealBackground="@drawable/quantum_panel_shape">
+    launcher:revealBackground="@drawable/fluent_drawer_panel">
 
     <View
         android:id="@+id/reveal_view"
@@ -54,6 +54,7 @@
             android:layout_height="match_parent"
             android:layout_gravity="center_horizontal|top"
             android:clipToPadding="false"
+            android:scrollbars="vertical"
             android:focusable="true"
             android:layout_marginTop="@dimen/all_apps_search_bar_height"
             android:descendantFocusability="afterDescendants" />
@@ -73,8 +74,10 @@
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
                 android:focusableInTouchMode="true"
-                android:gravity="center"
-                android:hint="@string/all_apps_search_bar_hint"
+                android:gravity="start|center_vertical"
+                android:contentDescription="@string/all_apps_search_bar_hint"
+                android:drawableStart="@drawable/ic_search_grey"
+                android:drawablePadding="12dp"
                 android:inputType="textNoSuggestions|textCapWords"
                 android:imeOptions="actionSearch|flagNoExtractUi"
                 android:maxLines="1"
@@ -82,8 +85,8 @@
                 android:layout_marginLeft="@dimen/container_fastscroll_thumb_max_width"
                 android:layout_marginRight="@dimen/container_fastscroll_thumb_max_width"
                 android:singleLine="true"
-                android:textColor="#ff4c4c4c"
-                android:textColorHint="@android:color/darker_gray"
+                android:textColor="@color/fluent_drawer_text"
+                android:textColorHint="@color/fluent_drawer_text"
                 android:textSize="18sp" />
         </LinearLayout>
 

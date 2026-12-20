@@ -191,7 +191,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
      * Sets the current set of predicted apps.
      */
     public void setPredictedApps(List<ComponentKey> apps) {
-        mApps.setPredictedApps(apps);
+        mApps.cleanPredictedApps();
     }
 
     public void cleanPredictedApps() {
@@ -264,13 +264,6 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         mSearchBarController.reset();
         mAppsRecyclerView.reset();
     }
-    private SpannableStringBuilder getSearchHint(){
-        ImageSpan imageHint = new ImageSpan(getContext(), R.drawable.ic_search_grey);
-        SpannableStringBuilder spannableString =
-                        new SpannableStringBuilder(" "+getContext().getResources().getString(R.string.all_apps_search_bar_hint));
-        spannableString.setSpan(imageHint, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return spannableString;
-    }
 
     @Override
     protected void onFinishInflate() {
@@ -289,13 +282,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
 
         mSearchContainer = findViewById(R.id.search_container);
         mSearchInput = (ExtendedEditText) findViewById(R.id.search_box_input);
-        mSearchInput.setHint(getSearchHint());
-        mSearchInput.setOnFocusChangeListener(new OnFocusChangeListener() {
-            @Override
-            public void onFocusChange(View view, boolean b) {
-                mSearchInput.setHint(b && view instanceof ExtendedEditText ? "": getSearchHint());
-            }
-        });
+        mSearchInput.setHint("");
         mElevationController = Utilities.ATLEAST_LOLLIPOP
                 ? new HeaderElevationController.ControllerVL(mSearchContainer)
                 : new HeaderElevationController.ControllerV16(mSearchContainer);
@@ -309,9 +296,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         mAppsRecyclerView.addOnScrollListener(mElevationController);
         mAppsRecyclerView.setElevationController(mElevationController);
 
-        if (mItemDecoration != null) {
-            mAppsRecyclerView.addItemDecoration(mItemDecoration);
-        }
+        // Section headings are now individual accessible list rows.
 
         // Precalculate the prediction icon and normal icon sizes
         LayoutInflater layoutInflater = LayoutInflater.from(getContext());
@@ -353,28 +338,14 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                     - 2 * mAppsRecyclerView.getMaxScrollbarWidth();
         DeviceProfile grid = mLauncher.getDeviceProfile();
         grid.updateAppsViewNumCols(getResources(), availableWidth);
-        if (mNumAppsPerRow != grid.allAppsNumCols ||
-                mNumPredictedAppsPerRow != grid.allAppsNumPredictiveCols) {
-            mNumAppsPerRow = grid.allAppsNumCols;
-            mNumPredictedAppsPerRow = grid.allAppsNumPredictiveCols;
-
-            // If there is a start margin to draw section names, determine how we are going to merge
-            // app sections
-            boolean mergeSectionsFully = mSectionNamesMargin == 0 || !grid.isPhone;
-            AlphabeticalAppsList.MergeAlgorithm mergeAlgorithm = mergeSectionsFully ?
-                    new FullMergeAlgorithm() :
-                    new SimpleSectionMergeAlgorithm((int) Math.ceil(mNumAppsPerRow / 2f),
-                            MIN_ROWS_IN_MERGED_SECTION_PHONE, MAX_NUM_MERGES_PHONE);
-
-            mAppsRecyclerView.setNumAppsPerRow(grid, mNumAppsPerRow);
-            mAdapter.setNumAppsPerRow(mNumAppsPerRow);
-            mApps.setNumAppsPerRow(mNumAppsPerRow, mNumPredictedAppsPerRow, mergeAlgorithm);
-
-            if (mNumAppsPerRow > 0) {
-                int iconSize = availableWidth / mNumAppsPerRow;
-                int iconSpacing = (iconSize - grid.allAppsIconSizePx) / 2;
-                mSearchInput.setPaddingRelative(iconSpacing, 0, iconSpacing, 0);
-            }
+        if (mNumAppsPerRow != 1 || mNumPredictedAppsPerRow != 1) {
+            mNumAppsPerRow = 1;
+            mNumPredictedAppsPerRow = 1;
+            mAppsRecyclerView.setNumAppsPerRow(grid, 1);
+            mAdapter.setNumAppsPerRow(1);
+            mApps.setNumAppsPerRow(1, 1, null);
+            int inset = (int) (18 * getResources().getDisplayMetrics().density);
+            mSearchInput.setPaddingRelative(inset, 0, inset, 0);
         }
 
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);

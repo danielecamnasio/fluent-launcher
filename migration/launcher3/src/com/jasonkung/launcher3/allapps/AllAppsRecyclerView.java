@@ -257,81 +257,8 @@ public class AllAppsRecyclerView extends BaseRecyclerView
      */
     @Override
     public void onUpdateScrollbar(int dy) {
-        List<AlphabeticalAppsList.AdapterItem> items = mApps.getAdapterItems();
-
-        // Skip early if there are no items or we haven't been measured
-        if (items.isEmpty() || mNumAppsPerRow == 0) {
-            mScrollbar.setThumbOffset(-1, -1);
-            return;
-        }
-
-        // Find the index and height of the first visible row (all rows have the same height)
-        int rowCount = mApps.getNumAppRows();
-        getCurScrollState(mScrollPosState, -1);
-        if (mScrollPosState.rowIndex < 0) {
-            mScrollbar.setThumbOffset(-1, -1);
-            return;
-        }
-
-        // Only show the scrollbar if there is height to be scrolled
-        int availableScrollBarHeight = getAvailableScrollBarHeight();
-        int availableScrollHeight = getAvailableScrollHeight(mApps.getNumAppRows());
-        if (availableScrollHeight <= 0) {
-            mScrollbar.setThumbOffset(-1, -1);
-            return;
-        }
-
-        // Calculate the current scroll position, the scrollY of the recycler view accounts for the
-        // view padding, while the scrollBarY is drawn right up to the background padding (ignoring
-        // padding)
-        int scrollY = getScrollTop(mScrollPosState);
-        int scrollBarY = mBackgroundPadding.top +
-                (int) (((float) scrollY / availableScrollHeight) * availableScrollBarHeight);
-
-        if (mScrollbar.isThumbDetached()) {
-            int scrollBarX;
-            if (Utilities.isRtl(getResources())) {
-                scrollBarX = mBackgroundPadding.left;
-            } else {
-                scrollBarX = getWidth() - mBackgroundPadding.right - mScrollbar.getThumbWidth();
-            }
-
-            if (mScrollbar.isDraggingThumb()) {
-                // If the thumb is detached, then just update the thumb to the current
-                // touch position
-                mScrollbar.setThumbOffset(scrollBarX, (int) mScrollbar.getLastTouchY());
-            } else {
-                int thumbScrollY = mScrollbar.getThumbOffset().y;
-                int diffScrollY = scrollBarY - thumbScrollY;
-                if (diffScrollY * dy > 0f) {
-                    // User is scrolling in the same direction the thumb needs to catch up to the
-                    // current scroll position.  We do this by mapping the difference in movement
-                    // from the original scroll bar position to the difference in movement necessary
-                    // in the detached thumb position to ensure that both speed towards the same
-                    // position at either end of the list.
-                    if (dy < 0) {
-                        int offset = (int) ((dy * thumbScrollY) / (float) scrollBarY);
-                        thumbScrollY += Math.max(offset, diffScrollY);
-                    } else {
-                        int offset = (int) ((dy * (availableScrollBarHeight - thumbScrollY)) /
-                                (float) (availableScrollBarHeight - scrollBarY));
-                        thumbScrollY += Math.min(offset, diffScrollY);
-                    }
-                    thumbScrollY = Math.max(0, Math.min(availableScrollBarHeight, thumbScrollY));
-                    mScrollbar.setThumbOffset(scrollBarX, thumbScrollY);
-                    if (scrollBarY == thumbScrollY) {
-                        mScrollbar.reattachThumbToScroll();
-                    }
-                } else {
-                    // User is scrolling in an opposite direction to the direction that the thumb
-                    // needs to catch up to the scroll position.  Do nothing except for updating
-                    // the scroll bar x to match the thumb width.
-                    mScrollbar.setThumbOffset(scrollBarX, thumbScrollY);
-                }
-            }
-        } else {
-            synchronizeScrollBarThumbOffsetToViewScroll(mScrollPosState, rowCount);
-        }
+        // Use the RecyclerView scrollbar, which accounts for variable-height section headings.
+        mScrollbar.setThumbOffset(-1, -1);
     }
 
     /**

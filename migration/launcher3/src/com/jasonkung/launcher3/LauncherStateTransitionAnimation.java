@@ -200,7 +200,7 @@ public class LauncherStateTransitionAnimation {
             final boolean animated, final PrivateTransitionCallbacks pCb) {
         final AnimatorSet animation = LauncherAnimUtils.createAnimatorSet();
         final Resources res = mLauncher.getResources();
-        final boolean material = Utilities.ATLEAST_LOLLIPOP;
+        final boolean material = Utilities.ATLEAST_LOLLIPOP && !(toView instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView);
         final int revealDuration = res.getInteger(R.integer.config_overlayRevealTime);
         final int itemsAlphaStagger = res.getInteger(R.integer.config_overlayItemsAlphaStagger);
 
@@ -251,7 +251,7 @@ public class LauncherStateTransitionAnimation {
                 revealViewToXDrift = buttonViewToPanelDelta[0];
             } else {
                 revealViewToAlpha = 0f;
-                revealViewToYDrift = 2 * height / 3;
+                revealViewToYDrift = height;
                 revealViewToXDrift = 0;
             }
 
@@ -488,7 +488,7 @@ public class LauncherStateTransitionAnimation {
             final PrivateTransitionCallbacks pCb) {
         final AnimatorSet animation = LauncherAnimUtils.createAnimatorSet();
         final Resources res = mLauncher.getResources();
-        final boolean material = Utilities.ATLEAST_LOLLIPOP;
+        final boolean material = Utilities.ATLEAST_LOLLIPOP && !(fromView instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView);
         final int revealDuration = res.getInteger(R.integer.config_overlayRevealTime);
         final int itemsAlphaStagger =
                 res.getInteger(R.integer.config_overlayItemsAlphaStagger);
@@ -545,7 +545,7 @@ public class LauncherStateTransitionAnimation {
                     revealViewToYDrift = buttonViewToPanelDelta[1];
                     revealViewToXDrift = buttonViewToPanelDelta[0];
                 } else {
-                    revealViewToYDrift = 2 * height / 3;
+                    revealViewToYDrift = height;
                     revealViewToXDrift = 0;
                 }
 
