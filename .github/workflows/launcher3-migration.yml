@@ -69,8 +69,9 @@ jobs:
         with:
           gradle-version: '8.13'
       - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+          log-accepted-android-sdk-licenses: false
       - name: Build migration APK
         working-directory: migration/launcher3
         run: gradle --no-daemon assembleDebug
