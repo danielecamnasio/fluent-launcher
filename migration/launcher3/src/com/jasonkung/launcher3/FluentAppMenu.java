@@ -41,6 +41,11 @@ public final class FluentAppMenu {
 
     public static void show(final Context context, View anchor, String title, Bitmap icon,
                             String packageName, List<Action> actions) {
+        show(context, anchor, title, icon, packageName, actions, false);
+    }
+
+    public static void show(final Context context, View anchor, String title, Bitmap icon,
+                            String packageName, List<Action> actions, boolean cancelPill) {
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
@@ -50,7 +55,8 @@ public final class FluentAppMenu {
         panel.setBackground(bg);
         panel.setElevation(dp(context, 12));
 
-        final PopupWindow popup = new PopupWindow(panel, dp(context, 264),
+        final int widthDp = cancelPill ? 232 : 264;
+        final PopupWindow popup = new PopupWindow(panel, dp(context, widthDp),
                 LinearLayout.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setOutsideTouchable(true);
@@ -106,15 +112,32 @@ public final class FluentAppMenu {
         for (final Action a : actions) {
             addRow(context, panel, a.label, a.iconRes, a.run, popup);
         }
+        if (cancelPill) {
+            TextView cancel = new TextView(context);
+            cancel.setText("Annulla");
+            cancel.setTextColor(Color.WHITE);
+            cancel.setTextSize(16);
+            cancel.setGravity(Gravity.CENTER);
+            cancel.setTypeface(context.getResources().getFont(R.font.selawik));
+            GradientDrawable pill = new GradientDrawable();
+            pill.setColor(0xFF0067C0);
+            pill.setCornerRadius(dp(context, 22));
+            cancel.setBackground(pill);
+            cancel.setOnClickListener(v -> popup.dismiss());
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 44));
+            clp.setMargins(dp(context, 10), dp(context, 8), dp(context, 10), dp(context, 4));
+            panel.addView(cancel, clp);
+        }
 
         int[] loc = new int[2];
         anchor.getLocationOnScreen(loc);
         int screenW = context.getResources().getDisplayMetrics().widthPixels;
         int screenH = context.getResources().getDisplayMetrics().heightPixels;
-        panel.measure(View.MeasureSpec.makeMeasureSpec(dp(context, 264), View.MeasureSpec.EXACTLY),
+        panel.measure(View.MeasureSpec.makeMeasureSpec(dp(context, widthDp), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int x = Math.max(dp(context, 8),
-                Math.min(loc[0], screenW - dp(context, 264) - dp(context, 8)));
+                Math.min(loc[0], screenW - dp(context, widthDp) - dp(context, 8)));
         int y = loc[1] + anchor.getHeight() + dp(context, 6);
         if (y + panel.getMeasuredHeight() > screenH - dp(context, 24)) {
             y = Math.max(dp(context, 24), loc[1] - panel.getMeasuredHeight() - dp(context, 6));

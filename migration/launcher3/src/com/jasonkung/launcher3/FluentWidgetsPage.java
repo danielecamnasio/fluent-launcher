@@ -341,7 +341,16 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 FrameLayout frame = new FrameLayout(launcher);
                 frame.addView(widget, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
                 widget.setPadding(0, 0, 0, 0);
-                widget.setOnLongClickListener(v -> { editWidget(entry, info); return true; });
+                widget.setOnLongClickListener(v -> { editWidget(entry, info, widget); return true; });
+                TextView handle = label("↕", 16);
+                handle.setTextColor(Color.WHITE);
+                handle.setGravity(Gravity.CENTER);
+                handle.setBackground(shape(0xCC0067C0, 16));
+                handle.setOnClickListener(v -> editWidget(entry, info, handle));
+                FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(dp(36), dp(32));
+                hlp.gravity = Gravity.BOTTOM | Gravity.END;
+                hlp.setMargins(0, 0, dp(8), dp(8));
+                frame.addView(handle, hlp);
                 addRow(widgets, frame, dp(entry.height), 10);
                 frame.post(() -> {
                     int width = Math.max(1, Math.round(frame.getWidth() / getResources().getDisplayMetrics().density));
@@ -605,7 +614,11 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         AppWidgetProviderInfo info = manager.getAppWidgetInfo(pending);
         if (info == null) { cancelPending(); return; }
         int min = Math.max(80, (int) Math.ceil(info.minHeight / getResources().getDisplayMetrics().density));
-        entries.add(new Entry(pending, Math.max(min, 120)));
+        int def = Math.max(min, 120);
+        if (android.os.Build.VERSION.SDK_INT >= 31 && info.targetCellHeight > 0) {
+            def = Math.max(min, info.targetCellHeight * 80);
+        }
+        entries.add(new Entry(pending, def));
         pending = -1;
         persist();
         renderWidgets();
@@ -636,22 +649,34 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         if (requestCode == BIND) configureOrAdd(); else finishAdd();
         return true;
     }
-    private void editWidget(Entry entry, AppWidgetProviderInfo info) {
-        String[] options = {getContext().getString(R.string.fluent_taller), getContext().getString(R.string.fluent_shorter), getContext().getString(R.string.fluent_remove)};
-        AlertDialog dialog = new AlertDialog.Builder(launcher, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(info.loadLabel(launcher.getPackageManager()))
-                .setItems(options, (d, index) -> {
-                    int min = Math.max(64, (int) Math.ceil(Math.max(info.minResizeHeight, 1) / getResources().getDisplayMetrics().density));
-                    if (index == 0) entry.height = Math.min(800, entry.height + 48);
-                    else if (index == 1) entry.height = Math.max(min, entry.height - 48);
-                    else { entries.remove(entry); host.deleteAppWidgetId(entry.id); }
-                    persist();
-                    renderWidgets();
-                })
-                .setNegativeButton(android.R.string.cancel, null).create();
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(R.drawable.fluent_dialog_bg);
-        }
+    private void editWidget(Entry entry, AppWidgetProviderInfo info, View anchor) {
+        int min = Math.max(64, (int) Math.ceil(Math.max(info.minResizeHeight, 1)
+                / getResources().getDisplayMetrics().density));
+        java.util.List<FluentAppMenu.Action> actions = new java.util.ArrayList<>();
+        actions.add(new FluentAppMenu.Action(
+                getContext().getString(R.string.fluent_taller), R.drawable.fluent_ui_add, () -> {
+            entry.height = Math.min(800, entry.height + 48);
+            persist(); renderWidgets();
+        }));
+        actions.add(new FluentAppMenu.Action(
+                getContext().getString(R.string.fluent_shorter), R.drawable.fluent_ui_dismiss, () -> {
+            entry.height = Math.max(min, entry.height - 48);
+            persist(); renderWidgets();
+        }));
+        actions.add(new FluentAppMenu.Action(
+                getContext().getString(R.string.fluent_remove), R.drawable.fluent_ui_delete, () -> {
+            entries.remove(entry); host.deleteAppWidgetId(entry.id);
+            persist(); renderWidgets();
+        }));
+        android.graphics.Bitmap bmp = null;
+        try {
+            android.graphics.drawable.Drawable d = info.loadIcon(launcher, 0);
+            if (d instanceof android.graphics.drawable.BitmapDrawable) {
+                bmp = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
+            }
+        } catch (Exception ignored) {}
+        FluentAppMenu.show(launcher, anchor,
+                String.valueOf(info.loadLabel(launcher.getPackageManager())), bmp,
+                info.provider.getPackageName(), actions, true);
     }
 }
