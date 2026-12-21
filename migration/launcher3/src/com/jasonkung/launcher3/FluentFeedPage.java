@@ -149,6 +149,10 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             settings.setSupportMultipleWindows(false);
             settings.setJavaScriptCanOpenWindowsAutomatically(false);
             settings.setSafeBrowsingEnabled(true);
+            // MSN follows the launcher theme: force dark in dark mode, light otherwise.
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                settings.setForceDark(dark ? WebSettings.FORCE_DARK_ON : WebSettings.FORCE_DARK_OFF);
+            }
             CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
             view.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
