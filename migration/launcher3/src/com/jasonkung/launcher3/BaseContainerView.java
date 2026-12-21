@@ -120,8 +120,10 @@ public abstract class BaseContainerView extends FrameLayout implements Insettabl
         );
 
         if (this instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView) {
-            padding.top = mInsets.top;
-            padding.bottom = mInsets.bottom + ((Launcher) getContext()).getDeviceProfile().getFluentDockHeight();
+            // Full-height drawer: panel reaches the top and bottom screen edges,
+            // covering the dock; only the list content respects the insets.
+            padding.top = 0;
+            padding.bottom = 0;
         }
 
         // The container padding changed, notify the container.
@@ -143,7 +145,11 @@ public abstract class BaseContainerView extends FrameLayout implements Insettabl
 
         // We let the content have a intent background, but still have full width.
         // This allows the scroll bar to be used responsive outside the background bounds as well.
-        mContent.setPadding(0, 0, 0, 0);
+        if (this instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView) {
+            mContent.setPadding(0, mInsets.top, 0, mInsets.bottom);
+        } else {
+            mContent.setPadding(0, 0, 0, 0);
+        }
 
         Rect bgPadding = new Rect();
         background.getPadding(bgPadding);

@@ -64,6 +64,11 @@
             android:id="@+id/overview_panel"
             android:visibility="gone" />
 
+        <include layout="@layout/hotseat"
+            android:id="@+id/hotseat"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="end" />
         <include layout="@layout/widgets_view"
             android:id="@+id/widgets_view"
             android:layout_width="match_parent"
@@ -75,11 +80,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="invisible" />
-        <include layout="@layout/hotseat"
-            android:id="@+id/hotseat"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="end" />
     </com.jasonkung.launcher3.dragndrop.DragLayer>
 
 </com.jasonkung.launcher3.LauncherRootView>
