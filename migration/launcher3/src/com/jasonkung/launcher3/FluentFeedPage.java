@@ -29,6 +29,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private final Launcher launcher;
     private final FluentWidgetsPage overview;
     private final FrameLayout newsPanel;
+    private final LinearLayout settingsPanel;
     private final LinearLayout overviewTab, newsTab, settingsTab;
     private final LinearLayout bar;
     private final boolean dark;
@@ -60,6 +61,9 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         newsPanel = new FrameLayout(launcher);
         newsPanel.setVisibility(GONE);
         content.addView(newsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        settingsPanel = buildSettingsPanel();
+        settingsPanel.setVisibility(GONE);
+        content.addView(settingsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         bar = new LinearLayout(launcher);
         bar.setOrientation(HORIZONTAL);
@@ -111,7 +115,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(36), dp(3));
         ip.topMargin = dp(4);
         tab.addView(indicator, ip);
-        tab.setOnClickListener(v -> { if (tabIndex == 1) showNews(); else if (tabIndex == 0) showOverview(); /* Settings: placeholder for now */ });
+        tab.setOnClickListener(v -> { if (tabIndex == 1) showNews(); else if (tabIndex == 2) showSettings(); else showOverview(); });
         return tab;
     }
     private void updateTab(LinearLayout tab, boolean active) {
@@ -122,21 +126,74 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         ((TextView)tab.getChildAt(1)).setTextColor(active ? accent : foreground);
     }
 
+    private LinearLayout buildSettingsPanel() {
+        LinearLayout panel = new LinearLayout(launcher);
+        panel.setOrientation(VERTICAL);
+        panel.setPadding(dp(20), dp(24), dp(20), dp(20));
+        TextView title = new TextView(launcher);
+        title.setText(R.string.fluent_tab_settings);
+        title.setTextSize(28);
+        title.setTextColor(foreground);
+        title.setTypeface(getResources().getFont(R.font.selawik));
+        panel.addView(title);
+        LinearLayout row = new LinearLayout(launcher);
+        row.setOrientation(HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        row.setBackground(material(true, false, 12));
+        TextView label = new TextView(launcher);
+        label.setText(R.string.fluent_dark_theme);
+        label.setTextSize(17);
+        label.setTextColor(foreground);
+        label.setTypeface(getResources().getFont(R.font.selawik));
+        row.addView(label, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        android.widget.Switch toggle = new android.widget.Switch(launcher);
+        toggle.setChecked(dark);
+        toggle.setOnCheckedChangeListener((v, checked) -> {
+            android.app.UiModeManager ui = (android.app.UiModeManager)
+                    launcher.getSystemService(android.content.Context.UI_MODE_SERVICE);
+            if (ui != null) {
+                ui.setApplicationNightMode(checked
+                        ? android.app.UiModeManager.MODE_NIGHT_YES
+                        : android.app.UiModeManager.MODE_NIGHT_NO);
+            }
+        });
+        row.addView(toggle);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(20);
+        panel.addView(row, lp);
+        return panel;
+    }
+    private void showSettings() {
+        showingNews = false;
+        if (web != null) web.onPause();
+        overview.setVisibility(GONE);
+        newsPanel.setVisibility(GONE);
+        settingsPanel.setVisibility(VISIBLE);
+        updateTab(overviewTab, false);
+        updateTab(newsTab, false);
+        updateTab(settingsTab, true);
+    }
     private void showOverview() {
         showingNews = false;
         if (web != null) web.onPause();
         newsPanel.setVisibility(GONE);
+        settingsPanel.setVisibility(GONE);
         overview.setVisibility(VISIBLE);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
+        updateTab(settingsTab, false);
         overview.refreshGreeting();
     }
     private void showNews() {
         showingNews = true;
         overview.setVisibility(GONE);
+        settingsPanel.setVisibility(GONE);
         newsPanel.setVisibility(VISIBLE);
         updateTab(overviewTab, false);
         updateTab(newsTab, true);
+        updateTab(settingsTab, false);
         if (web == null && !failed) initNews();
         if (web != null) web.onResume();
     }
