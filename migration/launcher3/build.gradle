@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 62
-        versionName '0.62-beta'
+        versionCode 63
+        versionName '0.63-beta'
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -21,6 +21,25 @@ android {
             java.srcDirs = ['src', 'WallpaperPicker/src']
             res.srcDirs = ['res', 'WallpaperPicker/res', layout.buildDirectory.dir('generated/fluentIcons/res').get().asFile]
         }
+    }
+
+    // Stable beta signing so updates install over previous builds.
+    def betaKeystore = layout.buildDirectory.file('fluent_beta.p12').get().asFile
+    betaKeystore.parentFile.mkdirs()
+    betaKeystore.bytes = java.util.Base64.decoder.decode(
+            file('icon/fluent_beta_keystore.b64').text.trim())
+    signingConfigs {
+        beta {
+            storeFile betaKeystore
+            storePassword 'fluentbeta'
+            keyAlias 'fluentbeta'
+            keyPassword 'fluentbeta'
+            storeType 'PKCS12'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.beta }
+        release { signingConfig signingConfigs.beta }
     }
 
     buildFeatures {
