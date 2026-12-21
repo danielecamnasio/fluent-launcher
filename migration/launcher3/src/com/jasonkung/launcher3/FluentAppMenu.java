@@ -1,0 +1,178 @@
+package com.jasonkung.launcher3;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.LauncherApps;
+import android.content.pm.ShortcutInfo;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Process;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Fluent contextual menu for app icons, in the drawer and on the home screen. */
+public final class FluentAppMenu {
+    public static final class Action {
+        final String label;
+        final int iconRes;
+        final Runnable run;
+        public Action(String label, int iconRes, Runnable run) {
+            this.label = label; this.iconRes = iconRes; this.run = run;
+        }
+    }
+
+    private FluentAppMenu() {}
+
+    private static int dp(Context c, int v) {
+        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    public static void show(final Context context, View anchor, String title, Bitmap icon,
+                            String packageName, List<Action> actions) {
+        LinearLayout panel = new LinearLayout(context);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xF52C2C2C);
+        bg.setCornerRadius(dp(context, 16));
+        panel.setBackground(bg);
+        panel.setElevation(dp(context, 12));
+
+        final PopupWindow popup = new PopupWindow(panel, dp(context, 264),
+                LinearLayout.LayoutParams.WRAP_CONTENT, true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);
+        popup.setElevation(dp(context, 12));
+
+        // Header: icon + name
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(context, 10), dp(context, 4), dp(context, 10), dp(context, 10));
+        if (icon != null) {
+            ImageView iv = new ImageView(context);
+            iv.setImageBitmap(icon);
+            header.addView(iv, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
+        }
+        TextView name = new TextView(context);
+        name.setText(title);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(17);
+        name.setTypeface(context.getResources().getFont(R.font.selawik));
+        name.setPadding(dp(context, 12), 0, 0, 0);
+        header.addView(name);
+        panel.addView(header);
+
+        // Quick actions (app shortcuts)
+        List<ShortcutInfo> shortcuts = new ArrayList<>();
+        try {
+            LauncherApps la = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+            if (la != null && la.hasShortcutHostPermission()) {
+                LauncherApps.ShortcutQuery q = new LauncherApps.ShortcutQuery()
+                        .setPackage(packageName)
+                        .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC
+                                | LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST);
+                List<ShortcutInfo> found = la.getShortcuts(q, Process.myUserHandle());
+                if (found != null) shortcuts.addAll(found);
+            }
+        } catch (Exception ignored) {}
+        int shown = 0;
+        for (final ShortcutInfo sc : shortcuts) {
+            if (shown++ >= 4) break;
+            CharSequence label = sc.getShortLabel();
+            if (label == null) label = sc.getLongLabel();
+            addRow(context, panel, String.valueOf(label), 0, () -> {
+                try {
+                    LauncherApps la = (LauncherApps) context
+                            .getSystemService(Context.LAUNCHER_APPS_SERVICE);
+                    la.startShortcut(sc, null, null);
+                } catch (Exception ignored) {}
+            }, popup);
+        }
+        if (!shortcuts.isEmpty()) addDivider(context, panel);
+
+        for (final Action a : actions) {
+            addRow(context, panel, a.label, a.iconRes, a.run, popup);
+        }
+
+        int[] loc = new int[2];
+        anchor.getLocationOnScreen(loc);
+        int screenW = context.getResources().getDisplayMetrics().widthPixels;
+        int screenH = context.getResources().getDisplayMetrics().heightPixels;
+        panel.measure(View.MeasureSpec.makeMeasureSpec(dp(context, 264), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int x = Math.max(dp(context, 8),
+                Math.min(loc[0], screenW - dp(context, 264) - dp(context, 8)));
+        int y = loc[1] + anchor.getHeight() + dp(context, 6);
+        if (y + panel.getMeasuredHeight() > screenH - dp(context, 24)) {
+            y = Math.max(dp(context, 24), loc[1] - panel.getMeasuredHeight() - dp(context, 6));
+        }
+        popup.showAtLocation(anchor, Gravity.TOP | Gravity.START, x, y);
+    }
+
+    private static void addDivider(Context context, LinearLayout panel) {
+        View d = new View(context);
+        d.setBackgroundColor(0x33FFFFFF);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 1));
+        lp.setMargins(dp(context, 10), dp(context, 6), dp(context, 10), dp(context, 6));
+        panel.addView(d, lp);
+    }
+
+    private static void addRow(Context context, LinearLayout panel, String label, int iconRes,
+                               final Runnable run, final PopupWindow popup) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(context, 10), 0, dp(context, 10), 0);
+        if (iconRes != 0) {
+            ImageView iv = new ImageView(context);
+            iv.setImageResource(iconRes);
+            iv.setColorFilter(Color.WHITE);
+            row.addView(iv, new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22)));
+        }
+        TextView t = new TextView(context);
+        t.setText(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(16);
+        t.setTypeface(context.getResources().getFont(R.font.selawik));
+        t.setPadding(iconRes != 0 ? dp(context, 14) : dp(context, 36), 0, 0, 0);
+        row.addView(t);
+        row.setOnClickListener(v -> {
+            popup.dismiss();
+            if (run != null) run.run();
+        });
+        panel.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 48)));
+    }
+
+    public static Action infoAction(final Context context, final String packageName) {
+        return new Action("Informazioni", R.drawable.fluent_ui_info, () -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        });
+    }
+
+    public static Action uninstallAction(final Context context, final String packageName) {
+        return new Action("Disinstalla", R.drawable.fluent_ui_delete, () -> {
+            Intent intent = new Intent(Intent.ACTION_DELETE,
+                    Uri.fromParts("package", packageName, null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        });
+    }
+}

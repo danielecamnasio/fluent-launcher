@@ -574,54 +574,50 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
         icon.setBackgroundColor(sel ? 0xFF0067C0 : 0x00000000);
     }
     private boolean showAppMenu(final AppInfo info, final BubbleTextView icon) {
-        final String[] items = mSelectionMode
-                ? new String[]{"Rinomina", "Disinstalla", "Aggiungi alla home",
-                        "Fine selezione (" + mSelected.size() + ")"}
-                : new String[]{"Rinomina", "Disinstalla", "Aggiungi alla home", "Seleziona"};
-        new android.app.AlertDialog.Builder(mLauncher,
-                android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(icon.getText())
-                .setItems(items, (dialog, which) -> {
-                    String pkg = info.componentName.getPackageName();
-                    if (which == 0) {
-                        final android.widget.EditText input =
-                                new android.widget.EditText(mLauncher);
-                        input.setText(icon.getText());
-                        input.setSelection(input.getText().length());
-                        new android.app.AlertDialog.Builder(mLauncher,
-                                android.R.style.Theme_Material_Dialog_Alert)
-                                .setTitle("Rinomina")
-                                .setView(input)
-                                .setPositiveButton("Salva", (d, w) -> {
-                                    String name = input.getText().toString().trim();
-                                    mLauncher.getSharedPreferences("fluent_app_names",
-                                            Context.MODE_PRIVATE).edit()
-                                            .putString(appKey(info), name).apply();
-                                    info.title = name;
-                                    notifyDataSetChanged();
-                                })
-                                .setNegativeButton("Annulla", null)
-                                .show();
-                    } else if (which == 1) {
-                        Intent intent = new Intent(Intent.ACTION_DELETE,
-                                Uri.fromParts("package", pkg, null));
-                        mLauncher.startActivity(intent);
-                    } else if (which == 2) {
-                        addToHome(info, icon.getText().toString());
-                    } else if (mSelectionMode) {
-                        mSelectionMode = false;
-                        mSelected.clear();
+        String pkg = info.componentName.getPackageName();
+        java.util.List<com.jasonkung.launcher3.FluentAppMenu.Action> actions =
+                new java.util.ArrayList<>();
+        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                "Rinomina", com.jasonkung.launcher3.R.drawable.fluent_ui_settings, () -> {
+            final android.widget.EditText input = new android.widget.EditText(mLauncher);
+            input.setText(icon.getText());
+            input.setSelection(input.getText().length());
+            new android.app.AlertDialog.Builder(mLauncher,
+                    android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle("Rinomina")
+                    .setView(input)
+                    .setPositiveButton("Salva", (d, w) -> {
+                        String name = input.getText().toString().trim();
+                        mLauncher.getSharedPreferences("fluent_app_names",
+                                Context.MODE_PRIVATE).edit()
+                                .putString(appKey(info), name).apply();
+                        info.title = name;
                         notifyDataSetChanged();
-                    } else {
-                        mSelectionMode = true;
-                        mSelected.add(appKey(info));
-                        notifyDataSetChanged();
-                        android.widget.Toast.makeText(mLauncher,
-                                "Tocca le app da selezionare", android.widget.Toast.LENGTH_SHORT)
-                                .show();
-                    }
-                })
-                .show();
+                    })
+                    .setNegativeButton("Annulla", null)
+                    .show();
+        }));
+        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_add,
+                () -> addToHome(info, icon.getText().toString())));
+        actions.add(com.jasonkung.launcher3.FluentAppMenu.infoAction(mLauncher, pkg));
+        actions.add(com.jasonkung.launcher3.FluentAppMenu.uninstallAction(mLauncher, pkg));
+        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                mSelectionMode ? "Fine selezione (" + mSelected.size() + ")" : "Seleziona",
+                com.jasonkung.launcher3.R.drawable.fluent_ui_overview, () -> {
+            if (mSelectionMode) {
+                mSelectionMode = false;
+                mSelected.clear();
+            } else {
+                mSelectionMode = true;
+                mSelected.add(appKey(info));
+                android.widget.Toast.makeText(mLauncher,
+                        "Tocca le app da selezionare", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            notifyDataSetChanged();
+        }));
+        com.jasonkung.launcher3.FluentAppMenu.show(mLauncher, icon,
+                icon.getText().toString(), info.iconBitmap, pkg, actions);
         return true;
     }
     private void addToHome(AppInfo info, String label) {

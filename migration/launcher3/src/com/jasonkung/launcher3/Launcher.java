@@ -3584,8 +3584,47 @@ public class Launcher extends Activity
                                 longClickCellInfo.cellX,
                                 longClickCellInfo.cellY));
                 if (!(itemUnderLongClick instanceof Folder || isAllAppsButton)) {
-                    // User long pressed on an item
-                    mWorkspace.startDrag(longClickCellInfo);
+                    ItemInfo itemInfo = (ItemInfo) v.getTag();
+                    String pkg = null;
+                    if (itemInfo instanceof ShortcutInfo
+                            && ((ShortcutInfo) itemInfo).getIntent() != null
+                            && ((ShortcutInfo) itemInfo).getIntent().getComponent() != null) {
+                        pkg = ((ShortcutInfo) itemInfo).getIntent().getComponent()
+                                .getPackageName();
+                    }
+                    if (pkg != null) {
+                        final String pkgF = pkg;
+                        final CellLayout.CellInfo cellInfo = longClickCellInfo;
+                        final View itemView = v;
+                        java.util.List<FluentAppMenu.Action> actions =
+                                new java.util.ArrayList<>();
+                        actions.add(new FluentAppMenu.Action("Sposta",
+                                R.drawable.fluent_ui_overview,
+                                () -> mWorkspace.startDrag(cellInfo)));
+                        actions.add(new FluentAppMenu.Action("Rimuovi",
+                                R.drawable.fluent_ui_dismiss, () -> {
+                            mWorkspace.removeWorkspaceItem(itemView);
+                            LauncherModel.deleteItemFromDatabase(this, itemInfo);
+                        }));
+                        actions.add(FluentAppMenu.infoAction(this, pkgF));
+                        actions.add(FluentAppMenu.uninstallAction(this, pkgF));
+                        android.graphics.Bitmap bmp = null;
+                        if (v instanceof BubbleTextView) {
+                            android.graphics.drawable.Drawable[] cd =
+                                    ((BubbleTextView) v).getCompoundDrawables();
+                            for (android.graphics.drawable.Drawable d : cd) {
+                                if (d instanceof android.graphics.drawable.BitmapDrawable) {
+                                    bmp = ((android.graphics.drawable.BitmapDrawable) d)
+                                            .getBitmap();
+                                    break;
+                                }
+                            }
+                        }
+                        FluentAppMenu.show(this, v, String.valueOf(itemInfo.title),
+                                bmp, pkgF, actions);
+                    } else {
+                        mWorkspace.startDrag(longClickCellInfo);
+                    }
                 }
             }
         }
