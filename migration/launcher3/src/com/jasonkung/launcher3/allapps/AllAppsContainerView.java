@@ -243,6 +243,10 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
     /**
      * Scrolls this list view to the top.
      */
+    public boolean isListAtTop() {
+        return mAppsRecyclerView == null || !mAppsRecyclerView.canScrollVertically(-1);
+    }
+
     public void scrollToTop() {
         mAppsRecyclerView.scrollToTop();
     }
@@ -369,10 +373,12 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         int topBottomPadding = mRecyclerViewTopBottomPadding;
         if (Utilities.isRtl(getResources())) {
             mAppsRecyclerView.setPadding(padding.left + maxScrollBarWidth,
-                    topBottomPadding, padding.right + startInset, topBottomPadding);
+                    topBottomPadding, padding.right + startInset,
+                    topBottomPadding + (int) (48 * getResources().getDisplayMetrics().density));
         } else {
             mAppsRecyclerView.setPadding(padding.left + startInset, topBottomPadding,
-                    padding.right + maxScrollBarWidth, topBottomPadding);
+                    padding.right + maxScrollBarWidth,
+                    topBottomPadding + (int) (48 * getResources().getDisplayMetrics().density));
         }
 
         MarginLayoutParams lp = (MarginLayoutParams) mSearchContainer.getLayoutParams();

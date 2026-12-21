@@ -3710,6 +3710,7 @@ public class Launcher extends Activity
             }
         }
 
+        if (mHotseat != null && !isOnCustomContent()) mHotseat.setVisibility(View.VISIBLE);
         // Change the state *after* we've called all the transition code
         mState = State.WORKSPACE;
 
@@ -3772,11 +3773,13 @@ public class Launcher extends Activity
             drawerSwipeConsumed = false;
             drawerDownX = event.getX();
             drawerDownY = event.getY();
-            drawerSwipeCandidate = mState == State.WORKSPACE && mWorkspace != null
+            drawerSwipeCandidate = (mState == State.APPS && mAppsView != null
+                    && mAppsView.isListAtTop())
+                    || (mState == State.WORKSPACE && mWorkspace != null
                     && mDragController != null && !mWorkspace.isInOverviewMode()
                     && !mWorkspace.isSwitchingState() && !isOnCustomContent()
                     && mWorkspace.getOpenFolder() == null && !mDragController.isDragging()
-                    && drawerDownY >= getWindow().getDecorView().getHeight() * 0.60f;
+                    && drawerDownY >= getWindow().getDecorView().getHeight() * 0.60f);
         } else if (drawerSwipeConsumed) {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 drawerSwipeConsumed = false;
@@ -3790,6 +3793,17 @@ public class Launcher extends Activity
             float dx = Math.abs(event.getX() - drawerDownX);
             float density = getResources().getDisplayMetrics().density;
             if (dx > 28 * density && dx > Math.abs(dy)) drawerSwipeCandidate = false;
+            if (drawerSwipeCandidate && mState == State.APPS && dy < -56 * density
+                    && -dy > dx * 1.5f) {
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                drawerSwipeCandidate = false;
+                drawerSwipeConsumed = true;
+                showWorkspace(true);
+                return true;
+            }
             if (drawerSwipeCandidate && dy > 56 * density && dy > dx * 1.5f
                     && mState == State.WORKSPACE && !mWorkspace.isSwitchingState()
                     && !mDragController.isDragging() && !mWorkspace.isInOverviewMode()
@@ -3815,6 +3829,7 @@ public class Launcher extends Activity
         if (updatePredictedApps) {
             tryAndUpdatePredictedApps();
         }
+        if (mHotseat != null) mHotseat.setVisibility(View.INVISIBLE);
         showAppsOrWidgets(State.APPS, animated, focusSearchBar);
     }
 

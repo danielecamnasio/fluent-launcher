@@ -114,7 +114,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout search = new LinearLayout(launcher);
         search.setOrientation(LinearLayout.HORIZONTAL);
         search.setGravity(Gravity.CENTER_VERTICAL);
-        search.setBackground(shape(surface, 24));
+        search.setBackground(shape(dark ? 0xFF1C1C1C : surface, 24));
         search.setPadding(dp(14), 0, dp(14), 0);
         ImageView lens = new ImageView(launcher);
         lens.setImageResource(R.drawable.fluent_ui_search);
@@ -123,6 +123,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         search.addView(lens, new LinearLayout.LayoutParams(dp(24), dp(24)));
         EditText query = new EditText(launcher);
         query.setSingleLine(true);
+        query.setHint(null);
         query.setTextColor(textColor);
         query.setTextSize(16);
         query.setBackgroundColor(Color.TRANSPARENT);
@@ -150,7 +151,16 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             openUrl(q.isEmpty() ? "https://www.bing.com/" : "https://www.bing.com/search?q=" + Uri.encode(q));
         });
         search.addView(bing, new LinearLayout.LayoutParams(dp(40), LayoutParams.MATCH_PARENT));
-        addRow(column, search, dp(48), 10);
+        FrameLayout searchWrap = new FrameLayout(launcher);
+        searchWrap.addView(search, new FrameLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        View underline = new View(launcher);
+        underline.setBackgroundColor(dark ? 0xFF4CC2FF : 0xFF0067C0);
+        FrameLayout.LayoutParams ulp = new FrameLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, dp(2), Gravity.BOTTOM);
+        ulp.leftMargin = dp(18); ulp.rightMargin = dp(18);
+        searchWrap.addView(underline, ulp);
+        addRow(column, searchWrap, dp(42), 10);
 
         widgets = new LinearLayout(launcher);
         widgets.setOrientation(LinearLayout.VERTICAL);

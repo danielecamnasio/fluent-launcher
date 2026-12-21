@@ -1,9 +1,9 @@
 <resources>
     <color name="fluent_drawer_surface">#FF202020</color>
     <color name="fluent_drawer_text">#FFF5F6F8</color>
-    <color name="fluent_drawer_search">#FF2C2C2C</color>
-    <color name="fluent_acrylic_top">#FF202020</color>
-    <color name="fluent_acrylic_bottom">#FF191919</color>
+    <color name="fluent_drawer_search">#FF1C1C1C</color>
+    <color name="fluent_acrylic_top">#E6202020</color>
+    <color name="fluent_acrylic_bottom">#E6191919</color>
     <color name="fluent_acrylic_line">#14FFFFFF</color>
     <color name="fluent_dock_color">#F5101012</color>
 </resources>
