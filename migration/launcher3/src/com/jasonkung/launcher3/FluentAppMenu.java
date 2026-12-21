@@ -50,7 +50,7 @@ public final class FluentAppMenu {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 8));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF52C2C2C);
+        bg.setColor(0xD92C2C2C); // slight acrylic transparency
         bg.setCornerRadius(dp(context, 16));
         panel.setBackground(bg);
         panel.setElevation(dp(context, 12));
