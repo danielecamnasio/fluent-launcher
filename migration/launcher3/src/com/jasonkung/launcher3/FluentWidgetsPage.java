@@ -82,8 +82,6 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout left = new LinearLayout(launcher);
         left.setOrientation(LinearLayout.VERTICAL);
         greeting = label("", 17);
-        greeting.setTextColor(textColor);
-        left.addView(greeting);
         TextClock time = new TextClock(launcher);
         time.setFormat12Hour("h:mm");
         time.setFormat24Hour("HH:mm");
@@ -91,7 +89,6 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         time.setTextSize(52);
         time.setTypeface(getResources().getFont(R.font.selawik));
         time.setFontFeatureSettings("tnum");
-        left.addView(time);
         TextClock date = new TextClock(launcher);
         date.setFormat12Hour("EEEE d MMMM");
         date.setFormat24Hour("EEEE d MMMM");
@@ -99,6 +96,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         date.setTextSize(16);
         date.setTypeface(getResources().getFont(R.font.selawik));
         left.addView(date);
+        left.addView(time);
         header.addView(left, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         android.widget.ImageView profile = new android.widget.ImageView(launcher);
         profile.setImageResource(R.drawable.fluent_ui_person);
