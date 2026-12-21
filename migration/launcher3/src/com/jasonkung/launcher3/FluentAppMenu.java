@@ -67,9 +67,23 @@ public final class FluentAppMenu {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(context, 10), dp(context, 2), dp(context, 10), dp(context, 6));
+        android.graphics.drawable.Drawable headerIcon = null;
         if (icon != null) {
+            headerIcon = new android.graphics.drawable.BitmapDrawable(
+                    context.getResources(), icon);
+        } else if (packageName != null) {
+            int res = FluentIconOverrides.resourceFor(packageName, null);
+            if (res != 0) headerIcon = context.getDrawable(res);
+            if (headerIcon == null) {
+                try {
+                    headerIcon = context.getPackageManager()
+                            .getApplicationIcon(packageName);
+                } catch (Exception ignored) {}
+            }
+        }
+        if (headerIcon != null) {
             ImageView iv = new ImageView(context);
-            iv.setImageBitmap(icon);
+            iv.setImageDrawable(headerIcon);
             header.addView(iv, new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36)));
         }
         TextView name = new TextView(context);
@@ -94,12 +108,26 @@ public final class FluentAppMenu {
                 if (found != null) shortcuts.addAll(found);
             }
         } catch (Exception ignored) {}
+        shortcuts.sort((a, b) -> {
+            CharSequence la2 = a.getShortLabel() != null ? a.getShortLabel() : a.getLongLabel();
+            CharSequence lb2 = b.getShortLabel() != null ? b.getShortLabel() : b.getLongLabel();
+            return String.valueOf(la2).compareToIgnoreCase(String.valueOf(lb2));
+        });
         int shown = 0;
         for (final ShortcutInfo sc : shortcuts) {
             if (shown++ >= 4) break;
             CharSequence label = sc.getShortLabel();
             if (label == null) label = sc.getLongLabel();
-            addRow(context, panel, String.valueOf(label), 0, () -> {
+            android.graphics.drawable.Drawable scIcon = null;
+            try {
+                LauncherApps la = (LauncherApps) context
+                        .getSystemService(Context.LAUNCHER_APPS_SERVICE);
+                if (la != null) {
+                    scIcon = la.getShortcutIconDrawable(sc,
+                            context.getResources().getDisplayMetrics().densityDpi);
+                }
+            } catch (Exception ignored) {}
+            addRow(context, panel, String.valueOf(label), scIcon, () -> {
                 try {
                     LauncherApps la = (LauncherApps) context
                             .getSystemService(Context.LAUNCHER_APPS_SERVICE);
@@ -154,6 +182,33 @@ public final class FluentAppMenu {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 1));
         lp.setMargins(dp(context, 10), dp(context, 6), dp(context, 10), dp(context, 6));
         panel.addView(d, lp);
+    }
+
+    private static void addRow(Context context, LinearLayout panel, String label,
+                               android.graphics.drawable.Drawable icon,
+                               final Runnable run, final PopupWindow popup) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(context, 10), 0, dp(context, 10), 0);
+        if (icon != null) {
+            ImageView iv = new ImageView(context);
+            iv.setImageDrawable(icon);
+            row.addView(iv, new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20)));
+        }
+        TextView t = new TextView(context);
+        t.setText(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(15);
+        t.setTypeface(context.getResources().getFont(R.font.selawik));
+        t.setPadding(icon != null ? dp(context, 14) : dp(context, 34), 0, 0, 0);
+        row.addView(t);
+        row.setOnClickListener(v -> {
+            popup.dismiss();
+            if (run != null) run.run();
+        });
+        panel.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 40)));
     }
 
     private static void addRow(Context context, LinearLayout panel, String label, int iconRes,
