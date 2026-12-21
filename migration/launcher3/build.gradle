@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 29
-        versionName '0.29-beta'
+        versionCode 30
+        versionName '0.30-beta'
         vectorDrawables.useSupportLibrary = true
     }
 

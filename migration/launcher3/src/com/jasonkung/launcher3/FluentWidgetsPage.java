@@ -375,13 +375,69 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     }
     private void chooseWidget() {
         List<AppWidgetProviderInfo> providers = new ArrayList<>(manager.getInstalledProviders());
-        Collections.sort(providers, (a, b) -> a.loadLabel(launcher.getPackageManager()).compareToIgnoreCase(b.loadLabel(launcher.getPackageManager())));
         if (providers.isEmpty()) { Toast.makeText(launcher, R.string.fluent_no_widgets, Toast.LENGTH_SHORT).show(); return; }
-        CharSequence[] labels = new CharSequence[providers.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = providers.get(i).loadLabel(launcher.getPackageManager());
-        new AlertDialog.Builder(launcher).setTitle(R.string.fluent_add_widget)
-                .setItems(labels, (dialog, index) -> addProvider(providers.get(index)))
-                .setNegativeButton(android.R.string.cancel, null).show();
+        // Group widgets by app, full-page picker with previews.
+        java.util.TreeMap<String, List<AppWidgetProviderInfo>> groups = new java.util.TreeMap<>(
+                String.CASE_INSENSITIVE_ORDER);
+        for (AppWidgetProviderInfo info : providers) {
+            String app;
+            try {
+                app = launcher.getPackageManager()
+                        .getApplicationLabel(launcher.getPackageManager()
+                                .getApplicationInfo(info.provider.getPackageName(), 0)).toString();
+            } catch (Exception e) { app = info.provider.getPackageName(); }
+            groups.computeIfAbsent(app, k -> new ArrayList<>()).add(info);
+        }
+        ScrollView pickerScroll = new ScrollView(launcher);
+        pickerScroll.setBackgroundColor(dark ? 0xFF191919 : 0xFFF3F3F3);
+        LinearLayout picker = new LinearLayout(launcher);
+        picker.setOrientation(LinearLayout.VERTICAL);
+        picker.setPadding(dp(16), dp(20), dp(16), dp(28));
+        TextView title = label(getContext().getString(R.string.fluent_add_widget), 24);
+        picker.addView(title);
+        final AlertDialog[] holder = new AlertDialog[1];
+        for (java.util.Map.Entry<String, List<AppWidgetProviderInfo>> group : groups.entrySet()) {
+            TextView header = label(group.getKey(), 17);
+            header.setPadding(0, dp(18), 0, dp(8));
+            picker.addView(header);
+            for (AppWidgetProviderInfo info : group.getValue()) {
+                LinearLayout card = new LinearLayout(launcher);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setPadding(dp(14), dp(12), dp(14), dp(12));
+                card.setBackground(shape(surface, 16));
+                ImageView preview = new ImageView(launcher);
+                preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                android.graphics.drawable.Drawable img = null;
+                try { img = info.loadPreviewImage(launcher, 0); } catch (Exception ignored) {}
+                if (img == null) {
+                    try { img = info.loadIcon(launcher, 0); } catch (Exception ignored) {}
+                }
+                if (img != null) preview.setImageDrawable(img);
+                card.addView(preview, new LinearLayout.LayoutParams(
+                        LayoutParams.MATCH_PARENT, dp(120)));
+                TextView name = label(info.loadLabel(launcher.getPackageManager()).toString(), 15);
+                name.setPadding(0, dp(8), 0, 0);
+                card.addView(name);
+                card.setOnClickListener(v -> {
+                    if (holder[0] != null) holder[0].dismiss();
+                    addProvider(info);
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+                lp.bottomMargin = dp(10);
+                picker.addView(card, lp);
+            }
+        }
+        pickerScroll.addView(picker);
+        AlertDialog dialog = new AlertDialog.Builder(launcher,
+                android.R.style.Theme_Material_NoActionBar)
+                .setView(pickerScroll).create();
+        holder[0] = dialog;
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
+            dialog.getWindow().setBackgroundDrawableResource(R.drawable.fluent_dialog_bg);
+        }
     }
     private void addProvider(AppWidgetProviderInfo info) {
         if (pending != -1) { host.deleteAppWidgetId(pending); pending = -1; }
