@@ -150,7 +150,19 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             openUrl(q.isEmpty() ? "https://www.bing.com/" : "https://www.bing.com/search?q=" + Uri.encode(q));
         });
         search.addView(bing, new LinearLayout.LayoutParams(dp(40), LayoutParams.MATCH_PARENT));
-        addRow(column, search, dp(42), 10);
+        LinearLayout searchRow = new LinearLayout(launcher);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.addView(search, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
+        ImageView more = new ImageView(launcher);
+        more.setImageResource(R.drawable.fluent_ui_more);
+        more.setColorFilter(textColor);
+        more.setRotation(90);
+        more.setPadding(dp(6), dp(6), dp(6), dp(6));
+        more.setContentDescription("Altro");
+        // Placeholder for now: does nothing yet.
+        searchRow.addView(more, new LinearLayout.LayoutParams(dp(36), dp(42)));
+        addRow(column, searchRow, dp(42), 10);
 
         // Fixed 4x2 weather widget, first in the feed, MSN style.
         LinearLayout weather = new LinearLayout(launcher);
