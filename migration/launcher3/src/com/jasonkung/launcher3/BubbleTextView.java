@@ -157,7 +157,10 @@ public class BubbleTextView extends TextView
         if (info.contentDescription != null) {
             setContentDescription(info.contentDescription);
         }
-        setText(info.title);
+        String pkg = info.getIntent() != null && info.getIntent().getComponent() != null
+                ? info.getIntent().getComponent().getPackageName() : null;
+        String name = FluentIconOverrides.nameFor(pkg);
+        setText(name != null ? name : info.title);
         setTag(info);
 
         if (promiseStateChanged || info.isPromise()) {
@@ -171,7 +174,8 @@ public class BubbleTextView extends TextView
             iconDrawable.setState(FastBitmapDrawable.State.DISABLED);
         }
         setIcon(iconDrawable, mIconSize);
-        setText(info.title);
+        String name = FluentIconOverrides.nameFor(info.componentName.getPackageName());
+        setText(name != null ? name : info.title);
         if (info.contentDescription != null) {
             setContentDescription(info.contentDescription);
         }

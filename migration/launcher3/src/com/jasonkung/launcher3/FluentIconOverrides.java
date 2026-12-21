@@ -15,6 +15,28 @@ final class FluentIconOverrides {
         return res == 0 ? null : context.getDrawable(res);
     }
 
+    /** Default display names shipped with the launcher. */
+    static String nameFor(String pkg) {
+        if (pkg == null) return null;
+        switch (pkg) {
+            case "com.android.vending":
+                return "Store";
+            case "com.microsoft.translator":
+                return "Traduttore";
+            case "com.android.contacts":
+            case "com.samsung.android.contacts":
+            case "com.samsung.android.app.contacts":
+            case "com.google.android.contacts":
+                return "Contatti";
+            case "com.sec.android.app.myfiles":
+            case "com.google.android.documentsui":
+            case "com.android.documentsui":
+                return "Files";
+            default:
+                return null;
+        }
+    }
+
     static int resourceFor(String pkg, String cls) {
         if (pkg == null) return 0;
         switch (pkg) {
@@ -71,7 +93,8 @@ final class FluentIconOverrides {
             case "com.android.documentsui":
                 return R.drawable.fluent_explorer;
             case "com.microsoft.office.officehubrow":
-                return R.drawable.fluent_forms;
+                // Microsoft 365 app is now branded Copilot.
+                return R.drawable.fluent_copilot;
             case "com.google.android.apps.maps":
             case "app.comaps.google":
             case "app.comaps.fdroid":
