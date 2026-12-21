@@ -17,12 +17,6 @@ jobs:
       - name: Point build workflow at beta, align main and beta, delete old branches
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          sed -i 's/launcher3-base/beta/g' .github/workflows/launcher3-migration.yml
-          git rm -q .github/workflows/branch-consolidation.yml
-          git add .github/workflows/launcher3-migration.yml
-          git commit -m "Consolidate development on beta"
           git push origin HEAD:refs/heads/beta
           git push --force origin HEAD:refs/heads/main
           git push origin --delete claude/project-thread-vrqbox || true
