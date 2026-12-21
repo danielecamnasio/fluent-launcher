@@ -162,6 +162,8 @@ public class IconCache {
     }
 
     public Drawable getFullResIcon(ActivityInfo info) {
+        Drawable custom = FluentIconOverrides.get(mContext, new ComponentName(info.packageName, info.name));
+        if (custom != null) return custom;
         Resources resources;
         try {
             resources = mPackageManager.getResourcesForApplication(
@@ -177,6 +179,12 @@ public class IconCache {
         }
 
         return getFullResDefaultActivityIcon();
+    }
+
+    private Bitmap createActivityIcon(LauncherActivityInfoCompat app) {
+        Drawable custom = FluentIconOverrides.get(mContext, app.getComponentName());
+        return Utilities.createBadgedIconBitmap(
+                custom != null ? custom : app.getIcon(mIconDpi), app.getUser(), mContext);
     }
 
     private Bitmap makeDefaultIcon(UserHandleCompat user) {
@@ -380,8 +388,7 @@ public class IconCache {
         }
         if (entry == null) {
             entry = new CacheEntry();
-            entry.icon = Utilities.createBadgedIconBitmap(
-                    app.getIcon(mIconDpi), app.getUser(), mContext);
+            entry.icon = createActivityIcon(app);
         }
         entry.title = app.getLabel();
         entry.contentDescription = mUserManager.getBadgedLabelForUser(entry.title, app.getUser());
@@ -543,8 +550,7 @@ public class IconCache {
             // Check the DB first.
             if (!getEntryFromDB(cacheKey, entry, useLowResIcon)) {
                 if (info != null) {
-                    entry.icon = Utilities.createBadgedIconBitmap(
-                            info.getIcon(mIconDpi), info.getUser(), mContext);
+                    entry.icon = createActivityIcon(info);
                 } else {
                     if (usePackageIcon) {
                         CacheEntry packageEntry = getEntryForPackageLocked(
@@ -625,8 +631,10 @@ public class IconCache {
                     if (appInfo == null) {
                         throw new NameNotFoundException("ApplicationInfo is null");
                     }
+                    Drawable custom = FluentIconOverrides.get(mContext, cacheKey.componentName);
                     entry.icon = Utilities.createBadgedIconBitmap(
-                            appInfo.loadIcon(mPackageManager), user, mContext);
+                            custom != null ? custom : appInfo.loadIcon(mPackageManager),
+                            user, mContext);
                     entry.title = appInfo.loadLabel(mPackageManager);
                     entry.contentDescription = mUserManager.getBadgedLabelForUser(entry.title, user);
                     entry.isLowResIcon = false;
@@ -793,7 +801,7 @@ public class IconCache {
     }
 
     private static final class IconDB extends SQLiteCacheHelper {
-        private final static int DB_VERSION = 7;
+        private final static int DB_VERSION = 8;
 
         private final static int RELEASE_VERSION = DB_VERSION +
                 (FeatureFlags.LAUNCHER3_ICON_NORMALIZATION ? 1 : 0);
