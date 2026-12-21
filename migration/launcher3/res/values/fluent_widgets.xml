@@ -16,4 +16,5 @@
     <string name="fluent_news_unavailable">MSN News could not be loaded.</string>
     <string name="fluent_open_msn">Open MSN</string>
     <string name="fluent_retry">Retry</string>
+    <string name="fluent_tab_settings">Settings</string>
 </resources>

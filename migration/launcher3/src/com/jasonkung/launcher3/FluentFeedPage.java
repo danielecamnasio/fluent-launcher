@@ -29,7 +29,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private final Launcher launcher;
     private final FluentWidgetsPage overview;
     private final FrameLayout newsPanel;
-    private final LinearLayout overviewTab, newsTab;
+    private final LinearLayout overviewTab, newsTab, settingsTab;
     private final LinearLayout bar;
     private final boolean dark;
     private final int foreground, accent;
@@ -64,15 +64,18 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(6), dp(8), dp(6));
         bar.setBackground(material(true, false, 0));
-        overviewTab = makeTab(R.drawable.fluent_ui_overview, R.string.fluent_tab_overview, false);
-        newsTab = makeTab(R.drawable.fluent_ui_news, R.string.fluent_tab_news, true);
+        overviewTab = makeTab(R.drawable.fluent_ui_overview, R.string.fluent_tab_overview, 0);
+        newsTab = makeTab(R.drawable.fluent_ui_news, R.string.fluent_tab_news, 1);
+        settingsTab = makeTab(R.drawable.fluent_ui_settings, R.string.fluent_tab_settings, 2);
         bar.addView(overviewTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         bar.addView(newsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
+        bar.addView(settingsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(68));
         bp.setMargins(0, dp(4), 0, 0);
         addView(bar, bp);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
+        updateTab(settingsTab, false);
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -86,7 +89,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         if ((acrylic || selected) && radius > 0) d.setStroke(dp(1), dark ? 0x45FFFFFF : 0x60FFFFFF);
         return d;
     }
-    private LinearLayout makeTab(int glyph, int label, boolean news) {
+    private LinearLayout makeTab(int glyph, int label, int tab) {
         LinearLayout tab = new LinearLayout(launcher);
         tab.setOrientation(VERTICAL);
         tab.setGravity(Gravity.CENTER);
@@ -106,7 +109,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(36), dp(3));
         ip.topMargin = dp(4);
         tab.addView(indicator, ip);
-        tab.setOnClickListener(v -> { if (news) showNews(); else showOverview(); });
+        tab.setOnClickListener(v -> { if (tab == 1) showNews(); else if (tab == 0) showOverview(); /* Settings: placeholder for now */ });
         return tab;
     }
     private void updateTab(LinearLayout tab, boolean active) {

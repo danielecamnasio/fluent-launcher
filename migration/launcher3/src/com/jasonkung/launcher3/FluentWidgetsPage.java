@@ -165,9 +165,14 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         addLabel.setTextColor(Color.WHITE);
         addLabel.setPadding(dp(8), 0, 0, 0);
         add.addView(addLabel);
-        add.setBackground(shape(dark ? 0xFF0067C0 : 0xFF0067C0, 8));
+        add.setBackground(shape(0xFF0067C0, 24));
+        add.setPadding(dp(20), 0, dp(20), 0);
         add.setOnClickListener(v -> chooseWidget());
-        addRow(column, add, dp(52), 12);
+        LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, dp(44));
+        addLp.gravity = Gravity.CENTER_HORIZONTAL;
+        addLp.bottomMargin = dp(12);
+        column.addView(add, addLp);
         restore();
         renderWidgets();
     }
@@ -256,6 +261,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 menu.setOnClickListener(v -> editWidget(entry, info));
                 FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.TOP | Gravity.END);
                 frame.addView(menu, mp);
+                widget.setPadding(0, 0, 0, 0);
                 widget.setOnLongClickListener(v -> { editWidget(entry, info); return true; });
                 addRow(widgets, frame, dp(entry.height), 10);
                 frame.post(() -> {
