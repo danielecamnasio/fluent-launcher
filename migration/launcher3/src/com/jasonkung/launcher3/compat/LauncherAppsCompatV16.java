@@ -139,11 +139,11 @@ public class LauncherAppsCompatV16 extends LauncherAppsCompat {
         filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
         filter.addDataScheme("package");
-        mContext.registerReceiver(mPackageMonitor, filter);
+        Utilities.registerPrivateReceiver(mContext, mPackageMonitor, filter);
         filter = new IntentFilter();
         filter.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE);
         filter.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
-        mContext.registerReceiver(mPackageMonitor, filter);
+        Utilities.registerPrivateReceiver(mContext, mPackageMonitor, filter);
     }
 
     @Thunk synchronized List<OnAppsChangedCallbackCompat> getCallbacks() {

@@ -54,7 +54,7 @@ public class ConfigMonitor extends BroadcastReceiver {
     }
 
     public void register() {
-        mContext.registerReceiver(this, new IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED));
+        Utilities.registerPrivateReceiver(mContext, this, new IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED));
     }
 
     private static int getDensity(Configuration config) {

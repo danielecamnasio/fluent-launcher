@@ -2331,7 +2331,7 @@ public class LauncherModel extends BroadcastReceiver
                 }
 
                 if (!isSdCardReady && !sPendingPackages.isEmpty()) {
-                    context.registerReceiver(new AppsAvailabilityCheck(),
+                    Utilities.registerPrivateReceiver(context, new AppsAvailabilityCheck(),
                             new IntentFilter(StartupReceiver.SYSTEM_READY),
                             null, sWorker);
                 }

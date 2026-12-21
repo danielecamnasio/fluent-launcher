@@ -103,11 +103,11 @@ public class LauncherAppState {
         filter.addAction(LauncherAppsCompat.ACTION_MANAGED_PROFILE_AVAILABLE);
         filter.addAction(LauncherAppsCompat.ACTION_MANAGED_PROFILE_UNAVAILABLE);
 
-        sContext.registerReceiver(mModel, filter);
+        Utilities.registerPrivateReceiver(sContext, mModel, filter);
         UserManagerCompat.getInstance(sContext).enableAndResetCache();
         new ConfigMonitor(sContext).register();
 
-        sContext.registerReceiver(
+        Utilities.registerPrivateReceiver(sContext,
                 new WallpaperChangedReceiver(), new IntentFilter(Intent.ACTION_WALLPAPER_CHANGED));
     }
 

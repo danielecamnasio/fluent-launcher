@@ -720,7 +720,7 @@ public class Launcher extends Activity
         this.mWallpaperBroadcastReceiver = new WallpaperChangeBroadcast();
         IntentFilter wallpaperFilter = new IntentFilter();
         wallpaperFilter.addAction(Intent.ACTION_WALLPAPER_CHANGED);
-        registerReceiver(this.mWallpaperBroadcastReceiver, wallpaperFilter);
+        Utilities.registerPrivateReceiver(this, this.mWallpaperBroadcastReceiver, wallpaperFilter);
 
         setupViews();
         mDeviceProfile.layout(this);
@@ -751,8 +751,8 @@ public class Launcher extends Activity
         Selection.setSelection(mDefaultKeySsb, 0);
 
         IntentFilter filter = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-        registerReceiver(mCloseSystemDialogsReceiver, filter);
-        registerReceiver(mDateChangeBroadcastReceiver, new IntentFilter(Intent.ACTION_DATE_CHANGED));
+        Utilities.registerPrivateReceiver(this, mCloseSystemDialogsReceiver, filter);
+        Utilities.registerPrivateReceiver(this, mDateChangeBroadcastReceiver, new IntentFilter(Intent.ACTION_DATE_CHANGED));
 
 
         mRotationEnabled = getResources().getBoolean(R.bool.allow_rotation);
@@ -1918,7 +1918,7 @@ public class Launcher extends Activity
             filter.addAction(DebugIntents.DELETE_DATABASE);
             filter.addAction(DebugIntents.MIGRATE_DATABASE);
         }
-        registerReceiver(mReceiver, filter);
+        Utilities.registerPrivateReceiver(this, mReceiver, filter);
         FirstFrameAnimatorHelper.initializeDrawListener(getWindow().getDecorView());
         mAttached = true;
         mVisible = true;

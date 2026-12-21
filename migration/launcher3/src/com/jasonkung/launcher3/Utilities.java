@@ -25,6 +25,8 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -896,4 +898,19 @@ public final class Utilities {
             return getBitmap().getWidth();
         }
     }
+    /** Restrict dynamic receivers to this application and system broadcasts on Android 13+. */
+    public static Intent registerPrivateReceiver(Context context, BroadcastReceiver receiver,
+            IntentFilter filter) {
+        return registerPrivateReceiver(context, receiver, filter, null, null);
+    }
+
+    public static Intent registerPrivateReceiver(Context context, BroadcastReceiver receiver,
+            IntentFilter filter, String permission, android.os.Handler scheduler) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return context.registerReceiver(receiver, filter, permission, scheduler,
+                    Context.RECEIVER_NOT_EXPORTED);
+        }
+        return context.registerReceiver(receiver, filter, permission, scheduler);
+    }
+
 }
