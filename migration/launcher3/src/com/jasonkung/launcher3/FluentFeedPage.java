@@ -62,13 +62,13 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         bar.setOrientation(HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(6), dp(8), dp(6));
-        bar.setBackground(material(true, false, 20));
+        bar.setBackground(material(true, false, 0));
         overviewTab = makeTab(R.drawable.fluent_ui_overview, R.string.fluent_tab_overview, false);
         newsTab = makeTab(R.drawable.fluent_ui_news, R.string.fluent_tab_news, true);
         bar.addView(overviewTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         bar.addView(newsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(68));
-        bp.setMargins(dp(10), dp(4), dp(10), dp(6));
+        bp.setMargins(0, dp(4), 0, 0);
         addView(bar, bp);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
@@ -148,11 +148,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                     if (!request.isForMainFrame()) return false;
                     Uri url = request.getUrl();
                     if (!"https".equalsIgnoreCase(url.getScheme())) return true;
-                    String host = url.getHost();
-                    if (host != null && (host.equalsIgnoreCase("msn.com")
-                            || host.toLowerCase(Locale.ROOT).endsWith(".msn.com"))) return false;
-                    openExternal(url);
-                    return true;
+                    // News stays in this page: every https link loads in the same WebView.
+                    return false;
                 }
                 @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
                     if (req.isForMainFrame()) showUnavailable();
@@ -183,12 +180,17 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         message.setTextSize(16);
         box.addView(message);
         TextView open = new TextView(launcher);
-        open.setText(R.string.fluent_open_msn);
+        open.setText(R.string.fluent_retry);
         open.setTextColor(accent);
         open.setTextSize(16);
         open.setGravity(Gravity.CENTER);
         open.setPadding(dp(12), dp(12), dp(12), dp(12));
-        open.setOnClickListener(v -> openExternal(Uri.parse(newsUrl)));
+        open.setOnClickListener(v -> {
+            failed = false;
+            newsPanel.removeAllViews();
+            web = null;
+            initNews();
+        });
         box.addView(open);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER);
         lp.setMargins(dp(18),0,dp(18),0);

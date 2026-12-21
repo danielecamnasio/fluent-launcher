@@ -140,10 +140,10 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             return false;
         });
         search.addView(query, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
-        TextView bing = label("B", 25);
-        bing.setTextColor(dark ? 0xFF66C9F5 : 0xFF0878C8);
-        bing.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        bing.setGravity(Gravity.CENTER);
+        ImageView bing = new ImageView(launcher);
+        bing.setImageResource(R.drawable.fluent_bing);
+        bing.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        bing.setPadding(dp(6), dp(6), dp(6), dp(6));
         bing.setContentDescription("Bing");
         bing.setOnClickListener(v -> {
             String q = query.getText().toString().trim();
