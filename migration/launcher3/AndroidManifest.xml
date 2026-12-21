@@ -31,7 +31,7 @@
     <uses-permission android:name="app.fluentlauncher.migration.permission.RECEIVE_LAUNCH_BROADCASTS" />
     <uses-permission android:name="app.fluentlauncher.migration.permission.RECEIVE_FIRST_LOAD_BROADCAST" />
 
-    <application android:name="com.jasonkung.launcher3.app.AppController" android:allowBackup="@bool/enable_backup" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher_home" android:label="Fluent Launcher" android:largeHeap="false" android:restoreAnyVersion="true" android:supportsRtl="true">
+    <application android:name="com.jasonkung.launcher3.app.AppController" android:allowBackup="@bool/enable_backup" android:hardwareAccelerated="true" android:icon="@drawable/fluent_app_icon" android:label="Fluent Launcher" android:largeHeap="false" android:restoreAnyVersion="true" android:supportsRtl="true">
 
         <activity android:name="com.jasonkung.launcher3.Launcher" android:launchMode="singleTask" android:clearTaskOnLaunch="true" android:stateNotNeeded="true" android:theme="@style/Theme" android:windowSoftInputMode="adjustPan" android:screenOrientation="nosensor" android:configChanges="keyboard|keyboardHidden|navigation" android:resumeWhilePausing="true" android:taskAffinity="" android:enabled="true" android:exported="true">
             <intent-filter>
@@ -110,7 +110,7 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:label="* HPROF"
             android:excludeFromRecents="true"
-            android:icon="@mipmap/ic_launcher_home"
+            android:icon="@drawable/fluent_app_icon"
             >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -122,7 +122,7 @@
         <activity
             android:name="com.jasonkung.launcher3.testing.ToggleWeightWatcher"
             android:label="Show Mem"
-            android:icon="@mipmap/ic_launcher_home">
+            android:icon="@drawable/fluent_app_icon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />

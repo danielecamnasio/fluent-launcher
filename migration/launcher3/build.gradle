@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 51
-        versionName '0.51-beta'
+        versionCode 52
+        versionName '0.52-beta'
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -73,6 +73,19 @@ tasks.register('copyFluentIcons', Copy) {
     into layout.buildDirectory.dir('generated/fluentIcons/res/drawable-nodpi')
 }
 tasks.named('preBuild').configure { dependsOn 'copyFluentIcons' }
+
+// App icon: Dev Home shape recolored to Fluent blue, stored as base64 text.
+tasks.register('generateAppIcon') {
+    def outDir = layout.buildDirectory.dir('generated/fluentIcons/res/drawable-nodpi').get().asFile
+    outputs.dir(outDir)
+    doLast {
+        outDir.mkdirs()
+        def b64 = file('icon/fluent_app_icon.b64').text.trim()
+        new File(outDir, 'fluent_app_icon.png').bytes =
+                java.util.Base64.decoder.decode(b64)
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'generateAppIcon' }
 
 // Selawik: Microsoft's open-source (SIL OFL) Segoe UI replacement.
 tasks.register('downloadSelawik') {
