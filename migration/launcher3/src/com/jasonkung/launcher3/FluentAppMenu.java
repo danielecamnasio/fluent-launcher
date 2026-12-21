@@ -109,7 +109,9 @@ public final class FluentAppMenu {
         }
         if (!shortcuts.isEmpty()) addDivider(context, panel);
 
-        for (final Action a : actions) {
+        java.util.List<Action> sorted = new java.util.ArrayList<>(actions);
+        sorted.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
+        for (final Action a : sorted) {
             addRow(context, panel, a.label, a.iconRes, a.run, popup);
         }
         if (cancelPill) {
