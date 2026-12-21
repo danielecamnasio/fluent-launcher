@@ -351,12 +351,12 @@ public class WorkspaceStateTransitionAnimation {
         final View hotseat = mLauncher.getHotseat();
         final View pageIndicator = mWorkspace.getPageIndicator();
         if (animated) {
-            LauncherViewPropertyAnimator scale = new LauncherViewPropertyAnimator(mWorkspace);
-            scale.scaleX(mNewScale)
-                    .scaleY(mNewScale)
-                    .translationY(finalWorkspaceTranslationY)
-                    .setDuration(duration)
-                    .setInterpolator(mZoomInInterpolator);
+            ObjectAnimator scale = ObjectAnimator.ofPropertyValuesHolder(mWorkspace,
+                    android.animation.PropertyValuesHolder.ofFloat("scaleX", mNewScale),
+                    android.animation.PropertyValuesHolder.ofFloat("scaleY", mNewScale),
+                    android.animation.PropertyValuesHolder.ofFloat("translationY", finalWorkspaceTranslationY));
+            scale.setDuration(duration);
+            scale.setInterpolator(mZoomInInterpolator);
             mStateAnimator.play(scale);
             for (int index = 0; index < childCount; index++) {
                 final int i = index;
@@ -370,11 +370,10 @@ public class WorkspaceStateTransitionAnimation {
                         layerViews.put(cl, LauncherStateTransitionAnimation.BUILD_LAYER);
                     }
                     if (mOldAlphas[i] != mNewAlphas[i] || currentAlpha != mNewAlphas[i]) {
-                        LauncherViewPropertyAnimator alphaAnim =
-                                new LauncherViewPropertyAnimator(cl.getShortcutsAndWidgets());
-                        alphaAnim.alpha(mNewAlphas[i])
-                                .setDuration(duration)
-                                .setInterpolator(mZoomInInterpolator);
+                        ObjectAnimator alphaAnim = ObjectAnimator.ofFloat(
+                                cl.getShortcutsAndWidgets(), "alpha", mNewAlphas[i]);
+                        alphaAnim.setDuration(duration);
+                        alphaAnim.setInterpolator(mZoomInInterpolator);
                         mStateAnimator.play(alphaAnim);
                     }
                     if (mOldBackgroundAlphas[i] != 0 ||
@@ -390,8 +389,8 @@ public class WorkspaceStateTransitionAnimation {
             }
             Animator pageIndicatorAlpha;
             if (pageIndicator != null) {
-                pageIndicatorAlpha = new LauncherViewPropertyAnimator(pageIndicator)
-                        .alpha(finalHotseatAndPageIndicatorAlpha).withLayer();
+                pageIndicatorAlpha = ObjectAnimator.ofFloat(pageIndicator, "alpha",
+                        finalHotseatAndPageIndicatorAlpha);
                 pageIndicatorAlpha.addListener(new AlphaUpdateListener(pageIndicator,
                         accessibilityEnabled));
             } else {
@@ -399,28 +398,23 @@ public class WorkspaceStateTransitionAnimation {
                 pageIndicatorAlpha = ValueAnimator.ofFloat(0, 0);
             }
 
-            LauncherViewPropertyAnimator hotseatAlpha = new LauncherViewPropertyAnimator(hotseat)
-                    .alpha(finalDockAlpha);
+            ObjectAnimator hotseatAlpha = ObjectAnimator.ofFloat(hotseat, "alpha", finalDockAlpha);
             hotseatAlpha.addListener(new AlphaUpdateListener(hotseat, accessibilityEnabled));
 
-            LauncherViewPropertyAnimator overviewPanelAlpha =
-                    new LauncherViewPropertyAnimator(overviewPanel).alpha(finalOverviewPanelAlpha);
+            ObjectAnimator overviewPanelAlpha = ObjectAnimator.ofFloat(
+                    overviewPanel, "alpha", finalOverviewPanelAlpha);
             overviewPanelAlpha.addListener(new AlphaUpdateListener(overviewPanel,
                     accessibilityEnabled));
 
             // For animation optimations, we may need to provide the Launcher transition
             // with a set of views on which to force build layers in certain scenarios.
-            hotseat.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-            overviewPanel.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             if (layerViews != null) {
+                hotseat.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                overviewPanel.setLayerType(View.LAYER_TYPE_HARDWARE, null);
                 // If layerViews is not null, we add these views, and indicate that
                 // the caller can manage layer state.
                 layerViews.put(hotseat, LauncherStateTransitionAnimation.BUILD_AND_SET_LAYER);
                 layerViews.put(overviewPanel, LauncherStateTransitionAnimation.BUILD_AND_SET_LAYER);
-            } else {
-                // Otherwise let the animator handle layer management.
-                hotseatAlpha.withLayer();
-                overviewPanelAlpha.withLayer();
             }
 
             if (states.workspaceToOverview) {

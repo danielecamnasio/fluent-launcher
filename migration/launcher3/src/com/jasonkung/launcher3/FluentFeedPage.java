@@ -1,0 +1,227 @@
+package com.jasonkung.launcher3;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Rect;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.view.Gravity;
+import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.Locale;
+
+/** One left-hand feed, with a persistent two-tab bar and a lazily loaded official news page. */
+public final class FluentFeedPage extends LinearLayout implements Insettable {
+    private final Launcher launcher;
+    private final FluentWidgetsPage overview;
+    private final FrameLayout newsPanel;
+    private final LinearLayout overviewTab, newsTab;
+    private final boolean dark;
+    private final int foreground, accent;
+    private WebView web;
+    private boolean showingNews;
+    private boolean failed;
+    private final String newsUrl;
+
+    public FluentFeedPage(Launcher launcher) {
+        super(launcher);
+        this.launcher = launcher;
+        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        foreground = dark ? 0xFFF2F6FC : 0xFF202C3A;
+        accent = dark ? 0xFF67CCFA : 0xFF0067C0;
+        newsUrl = Locale.getDefault().getLanguage().equals("it")
+                ? "https://www.msn.com/it-it" : "https://www.msn.com/";
+        setOrientation(VERTICAL);
+        setBackground(material(false, false, 0));
+        setClipToPadding(true);
+
+        FrameLayout content = new FrameLayout(launcher);
+        addView(content, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
+        overview = new FluentWidgetsPage(launcher);
+        content.addView(overview, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        newsPanel = new FrameLayout(launcher);
+        newsPanel.setVisibility(GONE);
+        content.addView(newsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+
+        LinearLayout bar = new LinearLayout(launcher);
+        bar.setOrientation(HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(8), dp(6), dp(8), dp(6));
+        bar.setBackground(material(true, false, 20));
+        overviewTab = makeTab(R.drawable.fluent_ui_overview, R.string.fluent_tab_overview, false);
+        newsTab = makeTab(R.drawable.fluent_ui_news, R.string.fluent_tab_news, true);
+        bar.addView(overviewTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
+        bar.addView(newsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(68));
+        bp.setMargins(dp(10), dp(4), dp(10), dp(6));
+        addView(bar, bp);
+        updateTab(overviewTab, true);
+        updateTab(newsTab, false);
+    }
+
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private GradientDrawable material(boolean acrylic, boolean selected, int radius) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                selected ? (dark ? new int[]{0xAA3A4B61, 0x88313D4D} : new int[]{0xFFF8FBFF, 0xE2D9ECFA})
+                : acrylic ? (dark ? new int[]{0xE52B394B, 0xF017202C} : new int[]{0xF5FAFDFF, 0xE9DFECF9})
+                : (dark ? new int[]{0x90203043, 0xC0111926} : new int[]{0xC6EAF3FA, 0xE0F5F7FA}));
+        d.setCornerRadius(dp(radius));
+        if (acrylic || selected) d.setStroke(dp(1), dark ? 0x45FFFFFF : 0x60FFFFFF);
+        return d;
+    }
+    private LinearLayout makeTab(int glyph, int label, boolean news) {
+        LinearLayout tab = new LinearLayout(launcher);
+        tab.setOrientation(VERTICAL);
+        tab.setGravity(Gravity.CENTER);
+        tab.setContentDescription(getResources().getString(label));
+        tab.setFocusable(true);
+        ImageView icon = new ImageView(launcher);
+        icon.setImageResource(glyph);
+        tab.addView(icon, new LinearLayout.LayoutParams(dp(23), dp(23)));
+        TextView text = new TextView(launcher);
+        text.setText(label);
+        text.setTextSize(12);
+        text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        text.setGravity(Gravity.CENTER);
+        tab.addView(text);
+        tab.setOnClickListener(v -> { if (news) showNews(); else showOverview(); });
+        return tab;
+    }
+    private void updateTab(LinearLayout tab, boolean active) {
+        tab.setSelected(active);
+        tab.setBackground(active ? material(true, true, 14) : null);
+        ((ImageView)tab.getChildAt(0)).setColorFilter(active ? accent : foreground);
+        ((TextView)tab.getChildAt(1)).setTextColor(active ? accent : foreground);
+    }
+
+    private void showOverview() {
+        showingNews = false;
+        if (web != null) web.onPause();
+        newsPanel.setVisibility(GONE);
+        overview.setVisibility(VISIBLE);
+        updateTab(overviewTab, true);
+        updateTab(newsTab, false);
+        overview.refreshGreeting();
+    }
+    private void showNews() {
+        showingNews = true;
+        overview.setVisibility(GONE);
+        newsPanel.setVisibility(VISIBLE);
+        updateTab(overviewTab, false);
+        updateTab(newsTab, true);
+        if (web == null && !failed) initNews();
+        if (web != null) web.onResume();
+    }
+
+    private void initNews() {
+        try {
+            WebView view = new WebView(launcher);
+            web = view;
+            view.setBackgroundColor(dark ? 0xFF17212B : Color.WHITE);
+            WebSettings settings = view.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            settings.setSupportMultipleWindows(false);
+            settings.setJavaScriptCanOpenWindowsAutomatically(false);
+            settings.setSafeBrowsingEnabled(true);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
+            view.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
+                    if (!request.isForMainFrame()) return false;
+                    Uri url = request.getUrl();
+                    if (!"https".equalsIgnoreCase(url.getScheme())) return true;
+                    String host = url.getHost();
+                    if (host != null && (host.equalsIgnoreCase("msn.com")
+                            || host.toLowerCase(Locale.ROOT).endsWith(".msn.com"))) return false;
+                    openExternal(url);
+                    return true;
+                }
+                @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
+                    if (req.isForMainFrame()) showUnavailable();
+                }
+                @Override public void onReceivedHttpError(WebView w, WebResourceRequest req, WebResourceResponse error) {
+                    if (req.isForMainFrame() && error.getStatusCode() >= 400) showUnavailable();
+                }
+            });
+            newsPanel.addView(view, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+            view.loadUrl(newsUrl);
+        } catch (RuntimeException e) {
+            showUnavailable();
+        }
+    }
+    private void showUnavailable() {
+        if (failed) return;
+        failed = true;
+        if (web != null) web.setVisibility(GONE);
+        LinearLayout box = new LinearLayout(launcher);
+        box.setOrientation(VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(dp(18), dp(18), dp(18), dp(18));
+        box.setBackground(material(true, false, 20));
+        TextView message = new TextView(launcher);
+        message.setText(R.string.fluent_news_unavailable);
+        message.setTextColor(foreground);
+        message.setGravity(Gravity.CENTER);
+        message.setTextSize(16);
+        box.addView(message);
+        TextView open = new TextView(launcher);
+        open.setText(R.string.fluent_open_msn);
+        open.setTextColor(accent);
+        open.setTextSize(16);
+        open.setGravity(Gravity.CENTER);
+        open.setPadding(dp(12), dp(12), dp(12), dp(12));
+        open.setOnClickListener(v -> openExternal(Uri.parse(newsUrl)));
+        box.addView(open);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        lp.setMargins(dp(18),0,dp(18),0);
+        newsPanel.addView(box, lp);
+    }
+    private void openExternal(Uri uri) {
+        try { launcher.startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+        catch (ActivityNotFoundException e) { Toast.makeText(launcher, R.string.fluent_no_browser, Toast.LENGTH_SHORT).show(); }
+    }
+
+    public void onPageShown(boolean fromResume) {
+        if (!fromResume || !showingNews) showOverview();
+        else if (web != null) web.onResume();
+    }
+    public void onPageHidden() { showOverview(); }
+    public boolean handleBack() {
+        if (!showingNews) return false;
+        showOverview();
+        return true;
+    }
+    public boolean handleResult(int requestCode, int resultCode, Intent data) {
+        return overview.handleResult(requestCode, resultCode, data);
+    }
+    @Override public void setInsets(Rect insets) { setPadding(0, insets.top, 0, insets.bottom); }
+    @Override protected void onDetachedFromWindow() {
+        if (web != null) {
+            newsPanel.removeView(web);
+            web.stopLoading();
+            web.destroy();
+            web = null;
+        }
+        newsPanel.removeAllViews();
+        failed = false;
+        super.onDetachedFromWindow();
+    }
+}

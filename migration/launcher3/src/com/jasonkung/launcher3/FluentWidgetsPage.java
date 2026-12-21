@@ -81,12 +81,12 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout left = new LinearLayout(launcher);
         left.setOrientation(LinearLayout.VERTICAL);
         greeting = label("", 17);
-        greeting.setTextColor(Color.WHITE);
+        greeting.setTextColor(textColor);
         left.addView(greeting);
         TextClock time = new TextClock(launcher);
         time.setFormat12Hour("h:mm");
         time.setFormat24Hour("HH:mm");
-        time.setTextColor(Color.WHITE);
+        time.setTextColor(textColor);
         time.setTextSize(52);
         time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         time.setFontFeatureSettings("tnum");
@@ -94,7 +94,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         TextClock date = new TextClock(launcher);
         date.setFormat12Hour("EEEE d MMMM");
         date.setFormat24Hour("EEEE d MMMM");
-        date.setTextColor(Color.WHITE);
+        date.setTextColor(textColor);
         date.setTextSize(16);
         date.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         left.addView(date);

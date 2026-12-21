@@ -871,16 +871,17 @@ public class Launcher extends Activity
      * {@link #addToCustomContentPage}. This will only be invoked if
      * {@link #hasCustomContentToLeft()} is {@code true}.
      */
-    private FluentWidgetsPage fluentWidgetsPage;
+    private FluentFeedPage fluentWidgetsPage;
 
     protected void populateCustomContentContainer() {
-        fluentWidgetsPage = new FluentWidgetsPage(this);
+        fluentWidgetsPage = new FluentFeedPage(this);
         addToCustomContentPage(fluentWidgetsPage, new CustomContentCallbacks() {
             @Override public void onShow(boolean fromResume) {
                 if (mHotseat != null) mHotseat.setVisibility(View.INVISIBLE);
-                fluentWidgetsPage.refreshGreeting();
+                fluentWidgetsPage.onPageShown(fromResume);
             }
             @Override public void onHide() {
+                fluentWidgetsPage.onPageHidden();
                 if (mHotseat != null) mHotseat.setVisibility(View.VISIBLE);
             }
             @Override public void onScrollProgressChanged(float progress) {
@@ -2759,6 +2760,7 @@ public class Launcher extends Activity
 
     @Override
     public void onBackPressed() {
+        if (isOnCustomContent() && fluentWidgetsPage != null && fluentWidgetsPage.handleBack()) return;
         if ((false && mLauncherCallbacks != null) && mLauncherCallbacks.handleBackPressed()) {
             return;
         }

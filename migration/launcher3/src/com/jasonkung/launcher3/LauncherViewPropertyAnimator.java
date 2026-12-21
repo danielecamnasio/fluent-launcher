@@ -79,7 +79,15 @@ public class LauncherViewPropertyAnimator extends Animator implements AnimatorLi
 
     @Override
     public void end() {
-        throw new RuntimeException("Not implemented");
+        // Newer Android AnimatorSet may force children to their final state.
+        if (mViewPropertyAnimator != null) mViewPropertyAnimator.cancel();
+        if (mPropertiesToSet.contains(Properties.TRANSLATION_X)) mTarget.setTranslationX(mTranslationX);
+        if (mPropertiesToSet.contains(Properties.TRANSLATION_Y)) mTarget.setTranslationY(mTranslationY);
+        if (mPropertiesToSet.contains(Properties.SCALE_X)) mTarget.setScaleX(mScaleX);
+        if (mPropertiesToSet.contains(Properties.SCALE_Y)) mTarget.setScaleY(mScaleY);
+        if (mPropertiesToSet.contains(Properties.ROTATION_Y)) mTarget.setRotationY(mRotationY);
+        if (mPropertiesToSet.contains(Properties.ALPHA)) mTarget.setAlpha(mAlpha);
+        mRunning = false;
     }
 
     @Override

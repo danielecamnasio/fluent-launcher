@@ -11,4 +11,8 @@
     <string name="fluent_taller">Aumenta altezza</string>
     <string name="fluent_shorter">Riduci altezza</string>
     <string name="fluent_remove">Rimuovi widget</string>
+    <string name="fluent_tab_overview">Panoramica</string>
+    <string name="fluent_tab_news">Notizie</string>
+    <string name="fluent_news_unavailable">Impossibile caricare le notizie di MSN.</string>
+    <string name="fluent_open_msn">Apri MSN</string>
 </resources>
