@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class FluentDefaultWallpaper {
     private static final String TAG = "FluentWallpaper";
     private static final String PREFS = "fluent_default_wallpaper";
-    private static final String APPLIED = "initial_wallpaper_applied";
+    private static final String APPLIED = "initial_wallpaper_home_lock_applied";
     private static final AtomicBoolean running = new AtomicBoolean(false);
 
     private FluentDefaultWallpaper() {}
@@ -33,9 +33,12 @@ final class FluentDefaultWallpaper {
                 if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) return;
                 try (InputStream stream = context.getResources().openRawResource(R.drawable.fluent_default_wallpaper)) {
                     manager.setStream(stream, null, true, WallpaperManager.FLAG_SYSTEM);
-                    prefs.edit().putBoolean(APPLIED, true).commit();
-                    Log.i(TAG, "Bundled home wallpaper applied");
                 }
+                try (InputStream stream = context.getResources().openRawResource(R.drawable.fluent_default_wallpaper)) {
+                    manager.setStream(stream, null, true, WallpaperManager.FLAG_LOCK);
+                }
+                prefs.edit().putBoolean(APPLIED, true).commit();
+                Log.i(TAG, "Bundled home and lock wallpaper applied");
             } catch (Exception e) {
                 Log.w(TAG, "Could not apply bundled home wallpaper", e);
             } finally {
