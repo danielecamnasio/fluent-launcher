@@ -89,7 +89,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         if ((acrylic || selected) && radius > 0) d.setStroke(dp(1), dark ? 0x45FFFFFF : 0x60FFFFFF);
         return d;
     }
-    private LinearLayout makeTab(int glyph, int label, int tab) {
+    private LinearLayout makeTab(int glyph, int label, int tabIndex) {
         LinearLayout tab = new LinearLayout(launcher);
         tab.setOrientation(VERTICAL);
         tab.setGravity(Gravity.CENTER);
@@ -109,7 +109,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(36), dp(3));
         ip.topMargin = dp(4);
         tab.addView(indicator, ip);
-        tab.setOnClickListener(v -> { if (tab == 1) showNews(); else if (tab == 0) showOverview(); /* Settings: placeholder for now */ });
+        tab.setOnClickListener(v -> { if (tabIndex == 1) showNews(); else if (tabIndex == 0) showOverview(); /* Settings: placeholder for now */ });
         return tab;
     }
     private void updateTab(LinearLayout tab, boolean active) {
