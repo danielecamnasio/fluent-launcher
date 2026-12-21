@@ -92,7 +92,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 : (dark ? new int[]{0xFF191919, 0xFF191919} : new int[]{0xC6EAF3FA, 0xE0F5F7FA}));
         d.setCornerRadius(dp(radius));
         // The bottom strip is not boxed: no outline around it.
-        if ((acrylic || selected) && radius > 0) d.setStroke(dp(1), dark ? 0x45FFFFFF : 0x60FFFFFF);
         return d;
     }
     private LinearLayout makeTab(int glyph, int label, int tabIndex) {

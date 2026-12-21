@@ -43,7 +43,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private final SharedPreferences prefs;
     private final LinearLayout column, widgets;
     private final TextView greeting;
-    private TextView weatherCity, weatherTemp, weatherDesc, weatherDays;
+    private TextView weatherCity, weatherTemp, weatherDesc, weatherIcon;
+    private LinearLayout weatherCard, weatherForecast;
     private final boolean dark;
     private final int textColor, surface, border;
     private int pending = -1;
@@ -168,20 +169,31 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout weather = new LinearLayout(launcher);
         weather.setOrientation(LinearLayout.VERTICAL);
         weather.setPadding(dp(18), dp(14), dp(18), dp(14));
-        weather.setBackground(shape(surface, 16));
+        weatherCard = weather;
+        weather.setBackground(skyBackground(1));
         weatherCity = label(getContext().getString(R.string.fluent_weather), 15);
+        weatherCity.setTextColor(Color.WHITE);
         weather.addView(weatherCity);
         LinearLayout weatherRow = new LinearLayout(launcher);
         weatherRow.setOrientation(LinearLayout.HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
         weatherTemp = label("--°", 56);
+        weatherTemp.setTextColor(Color.WHITE);
         weatherRow.addView(weatherTemp);
+        LinearLayout weatherSide = new LinearLayout(launcher);
+        weatherSide.setOrientation(LinearLayout.VERTICAL);
+        weatherSide.setPadding(dp(14), 0, 0, 0);
+        weatherIcon = label("", 34);
+        weatherSide.addView(weatherIcon);
         weatherDesc = label("", 16);
-        weatherDesc.setPadding(dp(14), 0, 0, 0);
-        weatherRow.addView(weatherDesc);
+        weatherDesc.setTextColor(Color.WHITE);
+        weatherSide.addView(weatherDesc);
+        weatherRow.addView(weatherSide);
         weather.addView(weatherRow);
-        weatherDays = label("", 14);
-        weather.addView(weatherDays);
+        weatherForecast = new LinearLayout(launcher);
+        weatherForecast.setOrientation(LinearLayout.HORIZONTAL);
+        weather.addView(weatherForecast, new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         weather.setOnClickListener(v -> {
             if (launcher.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -191,7 +203,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 openUrl("https://www.msn.com/it-it/meteo");
             }
         });
-        addRow(column, weather, dp(170), 10);
+        addRow(column, weather, dp(196), 10);
         loadWeather();
 
         widgets = new LinearLayout(launcher);
@@ -236,7 +248,6 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             d.setColors(new int[] {dark ? 0xE62C2C2C : 0xF5F5FAFF, surface});
         }
         d.setCornerRadius(dp(radius));
-        d.setStroke(dp(1), border);
         return d;
     }
     private void addRow(LinearLayout parent, View view, int height, int margin) {
@@ -346,26 +357,63 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 JSONObject cur = root.getJSONObject("current");
                 JSONObject daily = root.getJSONObject("daily");
                 int temp = (int) Math.round(cur.getDouble("temperature_2m"));
-                String desc = weatherText(cur.getInt("weather_code"));
-                StringBuilder days = new StringBuilder();
-                String[] names = {"Oggi", "Domani", "+2", "+3"};
+                int code = cur.getInt("weather_code");
+                String desc = weatherText(code);
+                String icon = weatherIconText(code);
+                String[] names = {"Oggi", "Domani", "+2 gg", "+3 gg"};
+                String[] cols = new String[4];
                 for (int i = 0; i < 4; i++) {
-                    if (i > 0) days.append("    ");
-                    days.append(names[i]).append(" ")
-                        .append((int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(i)))
-                        .append("°/")
-                        .append((int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(i)))
-                        .append("°");
+                    cols[i] = names[i] + "\n" + weatherIconText(
+                            daily.getJSONArray("weather_code").getInt(i)) + "\n"
+                        + (int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(i))
+                        + "° / "
+                        + (int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(i))
+                        + "°";
                 }
-                String cityF = city, daysF = days.toString();
+                String cityF = city;
                 post(() -> {
                     weatherCity.setText(cityF);
                     weatherTemp.setText(temp + "°");
                     weatherDesc.setText(desc);
-                    weatherDays.setText(daysF);
+                    weatherIcon.setText(icon);
+                    weatherCard.setBackground(skyBackground(code));
+                    weatherForecast.removeAllViews();
+                    for (String col : cols) {
+                        TextView t = label(col, 14);
+                        t.setTextColor(Color.WHITE);
+                        t.setGravity(Gravity.CENTER);
+                        weatherForecast.addView(t, new LinearLayout.LayoutParams(
+                                0, LayoutParams.WRAP_CONTENT, 1));
+                    }
                 });
             } catch (Exception ignored) {}
         }).start();
+    }
+    private String weatherIconText(int code) {
+        if (code == 0) return "☀️";
+        if (code <= 2) return "⛅";
+        if (code == 3) return "☁️";
+        if (code == 45 || code == 48) return "🌫️";
+        if (code >= 51 && code <= 57) return "🌦️";
+        if (code >= 61 && code <= 67) return "🌧️";
+        if (code >= 71 && code <= 77) return "❄️";
+        if (code >= 80 && code <= 82) return "🌦️";
+        if (code >= 95) return "⛈️";
+        return "⛅";
+    }
+    private GradientDrawable skyBackground(int code) {
+        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        int top, bottom;
+        boolean rainy = code >= 51;
+        if (hour < 6 || hour >= 21) { top = 0xFF0B1D3A; bottom = 0xFF1D3A5F; }
+        else if (hour < 9) { top = 0xFF3A6EA5; bottom = 0xFFF2A65A; }
+        else if (hour < 17) { top = 0xFF2E7FC2; bottom = 0xFF7FC4E8; }
+        else { top = 0xFF2C4A7C; bottom = 0xFFE8834F; }
+        if (rainy) { top = 0xFF3C4A57; bottom = 0xFF5E7183; }
+        GradientDrawable d = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
+        d.setCornerRadius(dp(16));
+        return d;
     }
     private String weatherText(int code) {
         if (code == 0) return "Sereno";
@@ -406,6 +454,13 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             TextView header = label(group.getKey(), 17);
             header.setPadding(0, dp(18), 0, dp(8));
             picker.addView(header);
+            android.widget.HorizontalScrollView rowScroll =
+                    new android.widget.HorizontalScrollView(launcher);
+            rowScroll.setHorizontalScrollBarEnabled(false);
+            LinearLayout row = new LinearLayout(launcher);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            rowScroll.addView(row);
+            picker.addView(rowScroll);
             for (AppWidgetProviderInfo info : group.getValue()) {
                 LinearLayout card = new LinearLayout(launcher);
                 card.setOrientation(LinearLayout.VERTICAL);
@@ -420,7 +475,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 }
                 if (img != null) preview.setImageDrawable(img);
                 card.addView(preview, new LinearLayout.LayoutParams(
-                        LayoutParams.MATCH_PARENT, dp(120)));
+                        LayoutParams.MATCH_PARENT, dp(100)));
                 TextView name = label(info.loadLabel(launcher.getPackageManager()).toString(), 15);
                 name.setPadding(0, dp(8), 0, 0);
                 card.addView(name);
@@ -429,9 +484,9 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                     addProvider(info);
                 });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = dp(10);
-                picker.addView(card, lp);
+                        dp(160), LayoutParams.WRAP_CONTENT);
+                lp.rightMargin = dp(10);
+                row.addView(card, lp);
             }
         }
         pickerScroll.addView(picker);
