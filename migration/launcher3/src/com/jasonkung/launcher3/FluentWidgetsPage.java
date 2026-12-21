@@ -46,6 +46,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private TextView weatherCity, weatherTemp, weatherDesc;
     private ImageView weatherIcon;
     private LinearLayout weatherCard, weatherForecast;
+    private Runnable onSettingsClick;
+    public void setOnSettingsClick(Runnable r) { onSettingsClick = r; }
     private final boolean dark;
     private final int textColor, surface, border;
     private int pending = -1;
@@ -115,7 +117,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout search = new LinearLayout(launcher);
         search.setOrientation(LinearLayout.HORIZONTAL);
         search.setGravity(Gravity.CENTER_VERTICAL);
-        search.setBackground(shape(dark ? 0xFF1C1C1C : surface, 24));
+        search.setBackground(shape(dark ? 0xFF333333 : surface, 24));
         search.setPadding(dp(14), 0, dp(14), 0);
         ImageView lens = new ImageView(launcher);
         lens.setImageResource(R.drawable.fluent_ui_search);
@@ -161,8 +163,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         more.setColorFilter(textColor);
         more.setRotation(90);
         more.setPadding(dp(6), dp(6), dp(6), dp(6));
-        more.setContentDescription("Altro");
-        // Placeholder for now: does nothing yet.
+        more.setContentDescription("Impostazioni");
+        more.setOnClickListener(v -> { if (onSettingsClick != null) onSettingsClick.run(); });
         searchRow.addView(more, new LinearLayout.LayoutParams(dp(36), dp(42)));
         addRow(column, searchRow, dp(42), 10);
 

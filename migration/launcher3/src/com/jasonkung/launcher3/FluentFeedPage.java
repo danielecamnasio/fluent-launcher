@@ -30,7 +30,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private final FluentWidgetsPage overview;
     private final FrameLayout newsPanel;
     private final LinearLayout settingsPanel;
-    private final LinearLayout overviewTab, newsTab, settingsTab;
+    private final LinearLayout overviewTab, newsTab;
     private final LinearLayout bar;
     private final boolean dark;
     private final int foreground, accent;
@@ -57,6 +57,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         FrameLayout content = new FrameLayout(launcher);
         addView(content, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
         overview = new FluentWidgetsPage(launcher);
+        overview.setOnSettingsClick(this::showSettings);
         content.addView(overview, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         newsPanel = new FrameLayout(launcher);
         newsPanel.setVisibility(GONE);
@@ -72,16 +73,13 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         bar.setBackground(material(true, false, 0));
         overviewTab = makeTab(R.drawable.fluent_ui_overview, R.string.fluent_tab_overview, 0);
         newsTab = makeTab(R.drawable.fluent_ui_news, R.string.fluent_tab_news, 1);
-        settingsTab = makeTab(R.drawable.fluent_ui_settings, R.string.fluent_tab_settings, 2);
         bar.addView(overviewTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         bar.addView(newsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
-        bar.addView(settingsTab, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(68));
         bp.setMargins(0, dp(4), 0, 0);
         addView(bar, bp);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
-        updateTab(settingsTab, false);
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -172,7 +170,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         settingsPanel.setVisibility(VISIBLE);
         updateTab(overviewTab, false);
         updateTab(newsTab, false);
-        updateTab(settingsTab, true);
     }
     private void showOverview() {
         showingNews = false;
@@ -182,7 +179,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         overview.setVisibility(VISIBLE);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
-        updateTab(settingsTab, false);
         overview.refreshGreeting();
     }
     private void showNews() {
@@ -192,7 +188,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         newsPanel.setVisibility(VISIBLE);
         updateTab(overviewTab, false);
         updateTab(newsTab, true);
-        updateTab(settingsTab, false);
         if (web == null && !failed) initNews();
         if (web != null) web.onResume();
     }
