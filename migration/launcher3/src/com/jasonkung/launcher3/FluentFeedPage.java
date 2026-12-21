@@ -238,8 +238,23 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         overview.setVisibility(GONE);
         newsPanel.setVisibility(GONE);
         settingsPanel.setVisibility(VISIBLE);
+        bar.setVisibility(GONE);
         updateTab(overviewTab, false);
         updateTab(newsTab, false);
+    }
+    private float settingsTouchX;
+    @Override
+    public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
+        if (settingsPanel.getVisibility() == VISIBLE) {
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                settingsTouchX = ev.getX();
+            } else if (ev.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
+                    && Math.abs(ev.getX() - settingsTouchX) > dp(72)) {
+                showOverview();
+                return true;
+            }
+        }
+        return super.onInterceptTouchEvent(ev);
     }
     private void showOverview() {
         showingNews = false;
@@ -247,6 +262,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         newsPanel.setVisibility(GONE);
         settingsPanel.setVisibility(GONE);
         overview.setVisibility(VISIBLE);
+        bar.setVisibility(VISIBLE);
         updateTab(overviewTab, true);
         updateTab(newsTab, false);
         overview.refreshGreeting();
@@ -256,6 +272,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         overview.setVisibility(GONE);
         settingsPanel.setVisibility(GONE);
         newsPanel.setVisibility(VISIBLE);
+        bar.setVisibility(VISIBLE);
         updateTab(overviewTab, false);
         updateTab(newsTab, true);
         if (web == null && !failed) initNews();
@@ -371,6 +388,10 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     }
     public void onPageHidden() { showOverview(); }
     public boolean handleBack() {
+        if (settingsPanel.getVisibility() == VISIBLE) {
+            showOverview();
+            return true;
+        }
         if (!showingNews) return false;
         showOverview();
         return true;
