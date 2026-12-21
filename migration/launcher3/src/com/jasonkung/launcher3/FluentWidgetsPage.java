@@ -182,7 +182,15 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         weather.addView(weatherRow);
         weatherDays = label("", 14);
         weather.addView(weatherDays);
-        weather.setOnClickListener(v -> openUrl("https://www.msn.com/it-it/meteo"));
+        weather.setOnClickListener(v -> {
+            if (launcher.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                launcher.requestPermissions(new String[]{
+                        android.Manifest.permission.ACCESS_COARSE_LOCATION}, 401);
+            } else {
+                openUrl("https://www.msn.com/it-it/meteo");
+            }
+        });
         addRow(column, weather, dp(170), 10);
         loadWeather();
 
@@ -318,10 +326,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                             if (a != null && !a.isEmpty() && a.get(0).getLocality() != null)
                                 city = a.get(0).getLocality();
                         }
-                    } else {
-                        launcher.requestPermissions(new String[]{
-                                android.Manifest.permission.ACCESS_COARSE_LOCATION}, 401);
                     }
+                    // No permission prompt at startup: fallback city until granted.
                 } catch (Exception ignored) {}
                 String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
                         + "&longitude=" + lon
