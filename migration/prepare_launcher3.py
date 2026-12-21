@@ -23,7 +23,7 @@ for path in root.rglob("*"):
     new_text = new_text.replace(original + ".settings", package + ".settings")
     new_text = new_text.replace('"' + original + '"', '"' + package + '"') if path.suffix == ".java" else new_text
     if path.name == "strings.xml":
-        new_text = re.sub(r'(<string name="application_name">).*?(</string>)', r'\g<1>Fluent Launcher Migration\g<2>', new_text)
+        new_text = re.sub(r'(<string name="application_name">).*?(</string>)', r'\g<1>Fluent Launcher\g<2>', new_text)
     if new_text != text:
         path.write_text(new_text, encoding="utf-8")
 
@@ -71,7 +71,7 @@ dependencyResolutionManagement {
         maven { url = uri('https://jitpack.io') }
     }
 }
-rootProject.name = 'FluentLauncherMigration'
+rootProject.name = 'FluentLauncher'
 """, encoding="utf-8")
 
 (root / "build.gradle").write_text("""plugins {
@@ -86,8 +86,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 3
-        versionName '0.3-migration'
+        versionCode 4
+        versionName '0.4-beta'
         vectorDrawables.useSupportLibrary = true
     }
 

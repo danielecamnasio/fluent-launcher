@@ -1,0 +1,14 @@
+<resources>
+    <string name="fluent_morning">Buongiorno</string>
+    <string name="fluent_afternoon">Buon pomeriggio</string>
+    <string name="fluent_evening">Buonasera</string>
+    <string name="fluent_add_widget">Aggiungi widget</string>
+    <string name="fluent_no_widgets">Nessun widget disponibile</string>
+    <string name="fluent_account">Account Microsoft</string>
+    <string name="fluent_search_web">Cerca sul web</string>
+    <string name="fluent_no_browser">Nessun browser disponibile</string>
+    <string name="fluent_edit_widget">Opzioni widget</string>
+    <string name="fluent_taller">Aumenta altezza</string>
+    <string name="fluent_shorter">Riduci altezza</string>
+    <string name="fluent_remove">Rimuovi widget</string>
+</resources>

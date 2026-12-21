@@ -863,10 +863,7 @@ public class Launcher extends Activity
 
     /** To be overridden by subclasses to hint to Launcher that we have custom content */
     protected boolean hasCustomContentToLeft() {
-        if ((false && mLauncherCallbacks != null)) {
-            return mLauncherCallbacks.hasCustomContentToLeft();
-        }
-        return false;
+        return true;
     }
 
     /**
@@ -874,10 +871,24 @@ public class Launcher extends Activity
      * {@link #addToCustomContentPage}. This will only be invoked if
      * {@link #hasCustomContentToLeft()} is {@code true}.
      */
+    private FluentWidgetsPage fluentWidgetsPage;
+
     protected void populateCustomContentContainer() {
-        if ((false && mLauncherCallbacks != null)) {
-            mLauncherCallbacks.populateCustomContentContainer();
-        }
+        fluentWidgetsPage = new FluentWidgetsPage(this);
+        addToCustomContentPage(fluentWidgetsPage, new CustomContentCallbacks() {
+            @Override public void onShow(boolean fromResume) {
+                if (mHotseat != null) mHotseat.setVisibility(View.INVISIBLE);
+                fluentWidgetsPage.refreshGreeting();
+            }
+            @Override public void onHide() {
+                if (mHotseat != null) mHotseat.setVisibility(View.VISIBLE);
+            }
+            @Override public void onScrollProgressChanged(float progress) {
+                if (mHotseat != null) mHotseat.setVisibility(
+                        progress >= 0.99f ? View.INVISIBLE : View.VISIBLE);
+            }
+            @Override public boolean isScrollingAllowed() { return true; }
+        }, "Widget");
     }
 
     /**
@@ -1099,6 +1110,7 @@ public class Launcher extends Activity
     @Override
     protected void onActivityResult(
             final int requestCode, final int resultCode, final Intent data) {
+        if (fluentWidgetsPage != null && fluentWidgetsPage.handleResult(requestCode, resultCode, data)) return;
         handleActivityResult(requestCode, resultCode, data);
         if ((false && mLauncherCallbacks != null)) {
             mLauncherCallbacks.onActivityResult(requestCode, resultCode, data);
