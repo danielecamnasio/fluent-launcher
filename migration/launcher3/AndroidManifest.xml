@@ -2,11 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
-    <permission android:name="app.fluentlauncher.migration.permission.INSTALL_SHORTCUT" android:permissionGroup="android.permission-group.SYSTEM_TOOLS" android:protectionLevel="signature" android:label="@string/permlab_install_shortcut" android:description="@string/permdesc_install_shortcut" />
-    <permission android:name="app.fluentlauncher.migration.permission.READ_SETTINGS" android:permissionGroup="android.permission-group.SYSTEM_TOOLS" android:protectionLevel="normal" android:label="@string/permlab_read_settings" android:description="@string/permdesc_read_settings" />
-    <permission android:name="app.fluentlauncher.migration.permission.WRITE_SETTINGS" android:permissionGroup="android.permission-group.SYSTEM_TOOLS" android:protectionLevel="signatureOrSystem" android:label="@string/permlab_write_settings" android:description="@string/permdesc_write_settings" />
+    <permission android:name="app.fluentlauncher.migration.permission.INSTALL_SHORTCUT" android:protectionLevel="signature" android:label="@string/permlab_install_shortcut" android:description="@string/permdesc_install_shortcut" />
+    <permission android:name="app.fluentlauncher.migration.permission.READ_SETTINGS" android:protectionLevel="normal" android:label="@string/permlab_read_settings" android:description="@string/permdesc_read_settings" />
+    <permission android:name="app.fluentlauncher.migration.permission.WRITE_SETTINGS" android:protectionLevel="signature" android:label="@string/permlab_write_settings" android:description="@string/permdesc_write_settings" />
     <permission android:name="app.fluentlauncher.migration.permission.RECEIVE_LAUNCH_BROADCASTS" android:protectionLevel="signature" />
-    <permission android:name="app.fluentlauncher.migration.permission.RECEIVE_FIRST_LOAD_BROADCAST" android:protectionLevel="signatureOrSystem" />
+    <permission android:name="app.fluentlauncher.migration.permission.RECEIVE_FIRST_LOAD_BROADCAST" android:protectionLevel="signature" />
 
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />

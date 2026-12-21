@@ -32,7 +32,10 @@ tree = ET.parse(manifest, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comme
 node = tree.getroot()
 node.attrib.pop("package", None)
 for permission in node.findall("permission"):
-    if permission.get(android + "name") == package + ".permission.INSTALL_SHORTCUT":
+    # Private launcher permissions must not reference removed Android system groups.
+    permission.attrib.pop(android + "permissionGroup", None)
+    if (permission.get(android + "name") == package + ".permission.INSTALL_SHORTCUT"
+            or permission.get(android + "protectionLevel") == "signatureOrSystem"):
         permission.set(android + "protectionLevel", "signature")
 for sdk in node.findall("uses-sdk"):
     node.remove(sdk)
@@ -83,8 +86,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 2
-        versionName '0.2-migration'
+        versionCode 3
+        versionName '0.3-migration'
         vectorDrawables.useSupportLibrary = true
     }
 
