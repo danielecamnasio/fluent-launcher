@@ -432,7 +432,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     }
     private void editWidget(Entry entry, AppWidgetProviderInfo info) {
         String[] options = {getContext().getString(R.string.fluent_taller), getContext().getString(R.string.fluent_shorter), getContext().getString(R.string.fluent_remove)};
-        new AlertDialog.Builder(launcher)
+        AlertDialog dialog = new AlertDialog.Builder(launcher, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(info.loadLabel(launcher.getPackageManager()))
                 .setItems(options, (d, index) -> {
                     int min = Math.max(64, (int) Math.ceil(Math.max(info.minResizeHeight, 1) / getResources().getDisplayMetrics().density));
@@ -442,6 +442,10 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                     persist();
                     renderWidgets();
                 })
-                .setNegativeButton(android.R.string.cancel, null).show();
+                .setNegativeButton(android.R.string.cancel, null).create();
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(R.drawable.fluent_dialog_bg);
+        }
     }
 }
