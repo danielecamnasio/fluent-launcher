@@ -374,11 +374,11 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         if (Utilities.isRtl(getResources())) {
             mAppsRecyclerView.setPadding(padding.left + maxScrollBarWidth,
                     topBottomPadding, padding.right + startInset,
-                    topBottomPadding + (int) (48 * getResources().getDisplayMetrics().density));
+                    topBottomPadding + (int) (140 * getResources().getDisplayMetrics().density));
         } else {
             mAppsRecyclerView.setPadding(padding.left + startInset, topBottomPadding,
                     padding.right + maxScrollBarWidth,
-                    topBottomPadding + (int) (48 * getResources().getDisplayMetrics().density));
+                    topBottomPadding + (int) (140 * getResources().getDisplayMetrics().density));
         }
 
         MarginLayoutParams lp = (MarginLayoutParams) mSearchContainer.getLayoutParams();
