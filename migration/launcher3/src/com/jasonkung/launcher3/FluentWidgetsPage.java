@@ -151,16 +151,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             openUrl(q.isEmpty() ? "https://www.bing.com/" : "https://www.bing.com/search?q=" + Uri.encode(q));
         });
         search.addView(bing, new LinearLayout.LayoutParams(dp(40), LayoutParams.MATCH_PARENT));
-        FrameLayout searchWrap = new FrameLayout(launcher);
-        searchWrap.addView(search, new FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-        View underline = new View(launcher);
-        underline.setBackgroundColor(dark ? 0xFF4CC2FF : 0xFF0067C0);
-        FrameLayout.LayoutParams ulp = new FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, dp(2), Gravity.BOTTOM);
-        ulp.leftMargin = dp(18); ulp.rightMargin = dp(18);
-        searchWrap.addView(underline, ulp);
-        addRow(column, searchWrap, dp(42), 10);
+        addRow(column, search, dp(42), 10);
 
         widgets = new LinearLayout(launcher);
         widgets.setOrientation(LinearLayout.VERTICAL);

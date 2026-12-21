@@ -146,7 +146,7 @@ public abstract class BaseContainerView extends FrameLayout implements Insettabl
         // We let the content have a intent background, but still have full width.
         // This allows the scroll bar to be used responsive outside the background bounds as well.
         if (this instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView) {
-            mContent.setPadding(0, mInsets.top, 0, mInsets.bottom);
+            mContent.setPadding(0, mInsets.top + (int) (28 * getResources().getDisplayMetrics().density), 0, mInsets.bottom);
         } else {
             mContent.setPadding(0, 0, 0, 0);
         }

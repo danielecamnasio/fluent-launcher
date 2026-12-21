@@ -36,7 +36,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private WebView web;
     private boolean showingNews;
     private boolean failed;
-    private final String newsUrl;
+    private String newsUrl;
 
     public FluentFeedPage(Launcher launcher) {
         super(launcher);
@@ -47,6 +47,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         accent = dark ? 0xFF4CC2FF : 0xFF0067C0;
         newsUrl = Locale.getDefault().getLanguage().equals("it")
                 ? "https://www.msn.com/it-it" : "https://www.msn.com/";
+        // MSN theme follows the launcher theme.
+        newsUrl = newsUrl + (dark ? "?ocid=msedgntphdr&cvid=dark" : "");
         setOrientation(VERTICAL);
         setBackground(material(false, false, 0));
         setClipToPadding(true);
@@ -154,9 +156,19 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             settings.setJavaScriptCanOpenWindowsAutomatically(false);
             settings.setSafeBrowsingEnabled(true);
             // MSN follows the launcher theme: force dark in dark mode, light otherwise.
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                settings.setAlgorithmicDarkeningAllowed(dark);
+            } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                 settings.setForceDark(dark ? WebSettings.FORCE_DARK_ON : WebSettings.FORCE_DARK_OFF);
             }
+            // Reject MSN/Microsoft consent by default so the privacy prompt
+            // does not appear on every open.
+            CookieManager cookies = CookieManager.getInstance();
+            cookies.setAcceptCookie(true);
+            String consent = "MSCC=NR; Domain=.msn.com; Path=/; Max-Age=31536000";
+            cookies.setCookie("https://www.msn.com", consent);
+            cookies.setCookie("https://www.microsoft.com", "MSCC=NR; Domain=.microsoft.com; Path=/; Max-Age=31536000");
+            cookies.flush();
             CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
             view.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
@@ -165,6 +177,22 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                     if (!"https".equalsIgnoreCase(url.getScheme())) return true;
                     // News stays in this page: every https link loads in the same WebView.
                     return false;
+                }
+                @Override public void onPageFinished(WebView w, String url) {
+                    // Auto-reject any consent dialog that still appears.
+                    w.evaluateJavascript(
+                        "(function(){var b=document.querySelectorAll('button');"
+                        + "for(var i=0;i<b.length;i++){var t=(b[i].innerText||'').toLowerCase();"
+                        + "if(t.indexOf('rifiuta')>=0||t.indexOf('reject')>=0){b[i].click();break;}}})()",
+                        null);
+                    if (dark) {
+                        w.evaluateJavascript(
+                            "(function(){var s=document.createElement('style');"
+                            + "s.innerHTML='html{color-scheme:dark!important;background:#191919!important}"
+                            + "body{background:#191919!important}';"
+                            + "document.head.appendChild(s);})()",
+                            null);
+                    }
                 }
                 @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
                     if (req.isForMainFrame()) showUnavailable();

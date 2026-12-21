@@ -281,7 +281,7 @@ public class WorkspaceStateTransitionAnimation {
                 1.0f : 0f;
         float finalHotseatAndPageIndicatorAlpha = (states.stateIsNormal || states.stateIsSpringLoaded) ?
                 1f : 0f;
-        float finalDockAlpha = states.stateIsNormalHidden ? 1f : finalHotseatAndPageIndicatorAlpha;
+        float finalDockAlpha = finalHotseatAndPageIndicatorAlpha; // dock hidden in drawer
         float finalOverviewPanelAlpha = states.stateIsOverview ? 1f : 0f;
         float finalWorkspaceTranslationY = states.stateIsOverview || states.stateIsOverviewHidden ?
                 mWorkspace.getOverviewModeTranslationY() : 0;
