@@ -2622,6 +2622,11 @@ public class Workspace extends PagedView
             return false;
         }
 
+        if (dropOverView.getTag() instanceof ItemInfo
+                && ((ItemInfo) dropOverView.getTag()).container
+                        == LauncherSettings.Favorites.CONTAINER_HOTSEAT) {
+            return false;
+        }
         boolean aboveShortcut = (dropOverView.getTag() instanceof ShortcutInfo);
         boolean willBecomeShortcut =
                 (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION ||
