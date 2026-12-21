@@ -105,7 +105,8 @@ public class Hotseat extends FrameLayout
             mContent.setGridSize(4, 1);
         }
         mContent.setIsHotseat(true);
-        setBackgroundResource(R.drawable.fluent_dock_surface);
+        // No dock bar: only the four icons are visible.
+        setBackground(null);
 
         resetLayout();
     }

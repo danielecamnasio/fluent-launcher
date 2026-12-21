@@ -196,10 +196,18 @@ public class PageIndicator extends LinearLayout {
         }
     }
 
+    private final Runnable mHideRunnable = () ->
+            animate().alpha(0f).setDuration(300).start();
+
     public void setActiveMarker(int index) {
         // Center the active marker
         mActiveMarkerIndex = index;
         offsetWindowCenterTo(index, false);
+        // Show the dots briefly, then fade them out after a few seconds.
+        animate().cancel();
+        setAlpha(1f);
+        removeCallbacks(mHideRunnable);
+        postDelayed(mHideRunnable, 2500);
     }
 
     void dumpState(String txt) {
