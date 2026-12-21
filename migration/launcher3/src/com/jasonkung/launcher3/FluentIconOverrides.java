@@ -144,6 +144,23 @@ public final class FluentIconOverrides {
                 return R.drawable.fluent_weather;
             case "com.microsoft.office.word":
                 return R.drawable.fluent_word;
+            case "com.microsoft.designer":
+                return R.drawable.fluent_designer;
+            case "com.github.android":
+                return R.drawable.fluent_github;
+            case "com.shazam.android":
+                return R.drawable.fluent_shazam;
+            case "com.touchtype.swiftkey":
+                return R.drawable.fluent_swiftkey;
+            case "com.temp.mail":
+            case "org.tempmail":
+                return R.drawable.fluent_tempmail;
+            case "com.microsoft.translator":
+                return R.drawable.fluent_translator;
+            case "com.whatsapp":
+                return R.drawable.fluent_whatsapp;
+            case "com.whatsapp.w4b":
+                return R.drawable.fluent_whatsappbusiness;
             default:
                 return 0;
         }
