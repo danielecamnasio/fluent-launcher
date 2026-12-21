@@ -3620,8 +3620,17 @@ public class Launcher extends Activity
                                 }
                             }
                         }
-                        FluentAppMenu.show(this, v, String.valueOf(itemInfo.title),
-                                bmp, pkgF, actions);
+                        final android.graphics.Bitmap bmpF = bmp;
+                        final String titleF = String.valueOf(itemInfo.title);
+                        pendingHomeDrag = cellInfo;
+                        pendingHomeX = drawerDownX;
+                        pendingHomeY = drawerDownY;
+                        pendingHomeMenu = () -> {
+                            pendingHomeMenu = null;
+                            pendingHomeDrag = null;
+                            FluentAppMenu.show(this, itemView, titleF, bmpF, pkgF, actions);
+                        };
+                        itemView.postDelayed(pendingHomeMenu, 400);
                     } else {
                         mWorkspace.startDrag(longClickCellInfo);
                     }
@@ -3804,6 +3813,9 @@ public class Launcher extends Activity
      */
     private float drawerDownX, drawerDownY;
     private boolean drawerSwipeCandidate, drawerSwipeConsumed;
+    private Runnable pendingHomeMenu;
+    private CellLayout.CellInfo pendingHomeDrag;
+    private float pendingHomeX, pendingHomeY;
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
@@ -3819,6 +3831,34 @@ public class Launcher extends Activity
                     && !mWorkspace.isSwitchingState() && !isOnCustomContent()
                     && mWorkspace.getOpenFolder() == null && !mDragController.isDragging()
                     && drawerDownY >= getWindow().getDecorView().getHeight() * 0.60f);
+        } else if (pendingHomeMenu != null && action == MotionEvent.ACTION_MOVE) {
+            float density = getResources().getDisplayMetrics().density;
+            if (Math.hypot(event.getX() - pendingHomeX,
+                    event.getY() - pendingHomeY) > 24 * density) {
+                mWorkspace.removeCallbacks(pendingHomeMenu);
+                // Also clear from the item view queue.
+                if (pendingHomeDrag != null && pendingHomeDrag.cell != null) {
+                    pendingHomeDrag.cell.removeCallbacks(pendingHomeMenu);
+                }
+                pendingHomeMenu = null;
+                CellLayout.CellInfo dragInfo = pendingHomeDrag;
+                pendingHomeDrag = null;
+                drawerSwipeCandidate = false;
+                if (dragInfo != null) mWorkspace.startDrag(dragInfo);
+                return true;
+            }
+        } else if (pendingHomeMenu != null
+                && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
+            Runnable menu = pendingHomeMenu;
+            if (pendingHomeDrag != null && pendingHomeDrag.cell != null) {
+                pendingHomeDrag.cell.removeCallbacks(menu);
+            }
+            pendingHomeMenu = null;
+            pendingHomeDrag = null;
+            if (action == MotionEvent.ACTION_UP) {
+                // Released while still: show the menu right away.
+                mWorkspace.post(menu);
+            }
         } else if (drawerSwipeConsumed) {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 drawerSwipeConsumed = false;
