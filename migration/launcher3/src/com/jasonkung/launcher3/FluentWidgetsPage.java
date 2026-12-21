@@ -47,6 +47,35 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private ImageView weatherIcon;
     private LinearLayout weatherCard, weatherForecast;
     private Runnable onSettingsClick;
+    private android.widget.ImageView profileView;
+    private static final int PROFILE_PICK = 402;
+    public void refreshProfile() {
+        if (profileView == null) return;
+        java.io.File f = new java.io.File(launcher.getFilesDir(), "profile_avatar.png");
+        if (f.exists()) {
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(f.getPath());
+            if (bmp != null) {
+                profileView.setImageBitmap(bmp);
+                profileView.setColorFilter(null);
+                profileView.setPadding(0, 0, 0, 0);
+                profileView.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                profileView.setBackground(null);
+                profileView.setClipToOutline(true);
+                profileView.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                    @Override public void getOutline(android.view.View view,
+                            android.graphics.Outline outline) {
+                        outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                    }
+                });
+                return;
+            }
+        }
+        profileView.setImageResource(R.drawable.fluent_ui_person);
+        profileView.setColorFilter(Color.WHITE);
+        profileView.setPadding(dp(13), dp(13), dp(13), dp(13));
+        profileView.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        profileView.setBackground(shape(0xB04575B4, 36));
+    }
     public void setOnSettingsClick(Runnable r) { onSettingsClick = r; }
     private final boolean dark;
     private final int textColor, surface, border;
@@ -102,14 +131,16 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         left.addView(date);
         left.addView(time);
         header.addView(left, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        android.widget.ImageView profile = new android.widget.ImageView(launcher);
-        profile.setImageResource(R.drawable.fluent_ui_person);
-        profile.setColorFilter(Color.WHITE);
-        profile.setPadding(dp(13), dp(13), dp(13), dp(13));
-        profile.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        profile.setBackground(shape(0xB04575B4, 36));
-        profile.setContentDescription(getContext().getString(R.string.fluent_account));
-        profile.setOnClickListener(v -> openUrl("https://account.microsoft.com/"));
+        profileView = new android.widget.ImageView(launcher);
+        profileView.setContentDescription(getContext().getString(R.string.fluent_account));
+        profileView.setOnClickListener(v -> {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.setType("image/*");
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            launcher.startActivityForResult(pick, PROFILE_PICK);
+        });
+        refreshProfile();
+        android.widget.ImageView profile = profileView;
         header.addView(profile, new LinearLayout.LayoutParams(dp(54), dp(54)));
         addRow(column, header, LayoutParams.WRAP_CONTENT, 10);
         refreshGreeting();
@@ -586,6 +617,20 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         persist();
     }
     public boolean handleResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == PROFILE_PICK) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                try (java.io.InputStream in = launcher.getContentResolver()
+                        .openInputStream(data.getData());
+                     java.io.FileOutputStream out = new java.io.FileOutputStream(
+                        new java.io.File(launcher.getFilesDir(), "profile_avatar.png"))) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                } catch (Exception ignored) {}
+                refreshProfile();
+            }
+            return true;
+        }
         if (requestCode != BIND && requestCode != CONFIGURE) return false;
         if (resultCode != Activity.RESULT_OK || pending == -1) { cancelPending(); return true; }
         if (requestCode == BIND) configureOrAdd(); else finishAdd();
