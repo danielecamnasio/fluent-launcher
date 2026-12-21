@@ -48,7 +48,7 @@ public final class FluentAppMenu {
                             String packageName, List<Action> actions, boolean cancelPill) {
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 8));
+        panel.setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 6));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xD92C2C2C); // slight acrylic transparency
         bg.setCornerRadius(dp(context, 16));
@@ -126,7 +126,7 @@ public final class FluentAppMenu {
             LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            zlp.setMargins(dp(context, 6), dp(context, 4), dp(context, 6), dp(context, 6));
+            zlp.setMargins(dp(context, 2), dp(context, 4), dp(context, 2), dp(context, 2));
             panel.addView(shortcutZone, zlp);
         }
         int shown = 0;
