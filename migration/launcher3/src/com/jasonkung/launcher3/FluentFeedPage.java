@@ -208,7 +208,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         android.widget.Switch toggle = new android.widget.Switch(launcher);
         toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         toggle.setTrackTintList(new android.content.res.ColorStateList(
-                new int[][]{android.R.attr.state_checked}, {-android.R.attr.state_checked}},
+                new int[][]{{android.R.attr.state_checked}, {-android.R.attr.state_checked}},
                 new int[]{0xFF0067C0, 0xFF5A5A5A}));
         toggle.setChecked(dark);
         toggle.setOnCheckedChangeListener((v, checked) -> {
@@ -240,7 +240,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         android.widget.Switch weatherToggle = new android.widget.Switch(launcher);
         weatherToggle.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
         weatherToggle.setTrackTintList(new android.content.res.ColorStateList(
-                new int[][]{android.R.attr.state_checked}, {-android.R.attr.state_checked}},
+                new int[][]{{android.R.attr.state_checked}, {-android.R.attr.state_checked}},
                 new int[]{0xFF0067C0, 0xFF5A5A5A}));
         weatherToggle.setChecked(launcher.getSharedPreferences("fluent_settings",
                 android.content.Context.MODE_PRIVATE).getBoolean("show_weather", true));
