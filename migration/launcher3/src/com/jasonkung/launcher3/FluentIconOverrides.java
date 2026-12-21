@@ -96,14 +96,6 @@ public final class FluentIconOverrides {
                 return R.drawable.fluent_edge;
             case "com.microsoft.office.excel":
                 return R.drawable.fluent_excel;
-            case "com.sec.android.gallery3d":
-            case "com.google.android.apps.photos":
-            case "com.android.gallery3d":
-                return "Foto";
-            case "app.comaps.google":
-            case "app.comaps.fdroid":
-            case "com.google.android.apps.maps":
-                return "Maps";
             case "com.sec.android.app.myfiles":
             case "com.google.android.documentsui":
             case "com.android.documentsui":
