@@ -170,6 +170,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         weather.setOrientation(LinearLayout.VERTICAL);
         weather.setPadding(dp(18), dp(14), dp(18), dp(14));
         weatherCard = weather;
+        weather.setElevation(0);
+        weather.setStateListAnimator(null);
         weather.setBackground(skyBackground(1));
         weatherCity = label(getContext().getString(R.string.fluent_weather), 15);
         weatherCity.setTextColor(Color.WHITE);
@@ -220,6 +222,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         addLabel.setPadding(dp(8), 0, 0, 0);
         add.addView(addLabel);
         add.setBackground(shape(0xFF0067C0, 24));
+        add.setElevation(0);
+        add.setStateListAnimator(null);
         add.setPadding(dp(20), 0, dp(20), 0);
         add.setOnClickListener(v -> chooseWidget());
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(
@@ -243,10 +247,6 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private GradientDrawable shape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        if (color == surface) {
-            d.setOrientation(GradientDrawable.Orientation.TL_BR);
-            d.setColors(new int[] {dark ? 0xE62C2C2C : 0xF5F5FAFF, surface});
-        }
         d.setCornerRadius(dp(radius));
         return d;
     }
@@ -446,7 +446,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         pickerScroll.setBackgroundColor(dark ? 0xFF191919 : 0xFFF3F3F3);
         LinearLayout picker = new LinearLayout(launcher);
         picker.setOrientation(LinearLayout.VERTICAL);
-        picker.setPadding(dp(16), dp(20), dp(16), dp(28));
+        picker.setPadding(dp(16), dp(64), dp(16), dp(28));
         TextView title = label(getContext().getString(R.string.fluent_add_widget), 24);
         picker.addView(title);
         final AlertDialog[] holder = new AlertDialog[1];
