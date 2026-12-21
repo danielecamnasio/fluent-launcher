@@ -88,7 +88,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         time.setFormat24Hour("HH:mm");
         time.setTextColor(textColor);
         time.setTextSize(52);
-        time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        time.setTypeface(getResources().getFont(R.font.selawik));
         time.setFontFeatureSettings("tnum");
         left.addView(time);
         TextClock date = new TextClock(launcher);
@@ -96,7 +96,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         date.setFormat24Hour("EEEE d MMMM");
         date.setTextColor(textColor);
         date.setTextSize(16);
-        date.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        date.setTypeface(getResources().getFont(R.font.selawik));
         left.addView(date);
         header.addView(left, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         android.widget.ImageView profile = new android.widget.ImageView(launcher);
@@ -128,7 +128,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         query.setTextSize(16);
         query.setBackgroundColor(Color.TRANSPARENT);
         query.setPadding(dp(10), 0, dp(8), 0);
-        query.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        query.setTypeface(getResources().getFont(R.font.selawik));
         query.setContentDescription(getContext().getString(R.string.fluent_search_web));
         query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         query.setOnEditorActionListener((v, action, event) -> {
@@ -184,7 +184,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(textColor);
-        text.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        text.setTypeface(getResources().getFont(R.font.selawik));
         return text;
     }
     private GradientDrawable shape(int color, int radius) {

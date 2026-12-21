@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 23
-        versionName '0.23-beta'
+        versionCode 24
+        versionName '0.24-beta'
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -73,3 +73,24 @@ tasks.register('copyFluentIcons', Copy) {
     into layout.buildDirectory.dir('generated/fluentIcons/res/drawable-nodpi')
 }
 tasks.named('preBuild').configure { dependsOn 'copyFluentIcons' }
+
+// Selawik: Microsoft's open-source (SIL OFL) Segoe UI replacement.
+tasks.register('downloadSelawik') {
+    def outDir = layout.buildDirectory.dir('generated/fluentIcons/res/font').get().asFile
+    outputs.dir(outDir)
+    doLast {
+        outDir.mkdirs()
+        def zip = new File(outDir, 'Selawik_Release.zip')
+        new URL('https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip')
+            .withInputStream { i -> zip.withOutputStream { it << i } }
+        copy {
+            from zipTree(zip)
+            into outDir
+            include '**/selawk.ttf', '**/selawkb.ttf', '**/selawksb.ttf', '**/selawkl.ttf'
+            eachFile { it.path = it.name }
+            includeEmptyDirs = false
+        }
+        zip.delete()
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'downloadSelawik' }

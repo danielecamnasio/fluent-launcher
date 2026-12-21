@@ -89,7 +89,7 @@
                 android:singleLine="true"
                 android:textColor="@color/fluent_drawer_text"
                 android:textColorHint="@color/fluent_drawer_text"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/selawik"
                 android:textSize="17sp" />
         </LinearLayout>
 

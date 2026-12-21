@@ -103,7 +103,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         TextView text = new TextView(launcher);
         text.setText(label);
         text.setTextSize(12);
-        text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        text.setTypeface(getResources().getFont(R.font.selawik));
         text.setGravity(Gravity.CENTER);
         tab.addView(text);
         View indicator = new View(launcher);
