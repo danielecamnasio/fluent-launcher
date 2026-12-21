@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 20
-        versionName '0.20-beta'
+        versionCode 21
+        versionName '0.21-beta'
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -69,7 +69,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Built-in Fluent icons live in winlauncher/res; copy them into this build.
 tasks.register('copyFluentIcons', Copy) {
-    from('../../winlauncher/res/drawable-nodpi') { include 'fluent_*.png' }
+    from('../../winlauncher/res/drawable-nodpi') { include 'fluent_*.png'; exclude 'fluent_bing.png' }
     into layout.buildDirectory.dir('generated/fluentIcons/res/drawable-nodpi')
 }
 tasks.named('preBuild').configure { dependsOn 'copyFluentIcons' }
