@@ -63,8 +63,11 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         newsPanel.setVisibility(GONE);
         content.addView(newsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         settingsPanel = buildSettingsPanel();
-        settingsPanel.setVisibility(GONE);
-        content.addView(settingsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        android.widget.ScrollView settingsScroll = new android.widget.ScrollView(launcher);
+        settingsScroll.addView(settingsPanel);
+        settingsScroll.setVisibility(GONE);
+        settingsPanel.setTag(settingsScroll);
+        content.addView(settingsScroll, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         bar = new LinearLayout(launcher);
         bar.setOrientation(HORIZONTAL);
@@ -295,7 +298,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         if (web != null) web.onPause();
         overview.setVisibility(GONE);
         newsPanel.setVisibility(GONE);
-        settingsPanel.setVisibility(VISIBLE);
+        ((View) settingsPanel.getTag()).setVisibility(VISIBLE);
         bar.setVisibility(GONE);
         updateTab(overviewTab, false);
         updateTab(newsTab, false);
@@ -303,7 +306,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private float settingsTouchX;
     @Override
     public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
-        if (settingsPanel.getVisibility() == VISIBLE) {
+        if (((View) settingsPanel.getTag()).getVisibility() == VISIBLE) {
             if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
                 settingsTouchX = ev.getX();
             } else if (ev.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
@@ -318,7 +321,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         showingNews = false;
         if (web != null) web.onPause();
         newsPanel.setVisibility(GONE);
-        settingsPanel.setVisibility(GONE);
+        ((View) settingsPanel.getTag()).setVisibility(GONE);
         overview.setVisibility(VISIBLE);
         bar.setVisibility(VISIBLE);
         updateTab(overviewTab, true);
@@ -328,7 +331,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private void showNews() {
         showingNews = true;
         overview.setVisibility(GONE);
-        settingsPanel.setVisibility(GONE);
+        ((View) settingsPanel.getTag()).setVisibility(GONE);
         newsPanel.setVisibility(VISIBLE);
         bar.setVisibility(VISIBLE);
         updateTab(overviewTab, false);
@@ -446,7 +449,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     }
     public void onPageHidden() { showOverview(); }
     public boolean handleBack() {
-        if (settingsPanel.getVisibility() == VISIBLE) {
+        if (((View) settingsPanel.getTag()).getVisibility() == VISIBLE) {
             showOverview();
             return true;
         }
