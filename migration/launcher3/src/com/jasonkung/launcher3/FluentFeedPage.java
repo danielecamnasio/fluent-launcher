@@ -133,6 +133,64 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         title.setTextColor(foreground);
         title.setTypeface(getResources().getFont(R.font.selawik));
         panel.addView(title);
+        String[][] categories = {
+            {"Home", "⌂", "#F7630C", ""},
+            {"Sistema", "▭", "#4CC2FF", android.provider.Settings.ACTION_SETTINGS},
+            {"Bluetooth e dispositivi", "ᛒ", "#4CC2FF", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS},
+            {"Rete e Internet", "≋", "#4CC2FF", android.provider.Settings.ACTION_WIRELESS_SETTINGS},
+            {"Personalizzazione", "✎", "#FFB900", android.provider.Settings.ACTION_DISPLAY_SETTINGS},
+            {"App", "▦", "#A0A0A0", android.provider.Settings.ACTION_APPLICATION_SETTINGS},
+            {"Account", "●", "#00B7C3", android.provider.Settings.ACTION_SYNC_SETTINGS},
+            {"Data/ora e lingua", "◷", "#4CC2FF", android.provider.Settings.ACTION_DATE_SETTINGS},
+            {"Giochi", "✚", "#A0A0A0", android.provider.Settings.ACTION_SETTINGS},
+            {"Accessibilità", "♿", "#4CC2FF", android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS},
+            {"Privacy e sicurezza", "⛨", "#A0A0A0", android.provider.Settings.ACTION_PRIVACY_SETTINGS},
+            {"Windows Update", "⟳", "#4CC2FF", android.provider.Settings.ACTION_SETTINGS},
+        };
+        for (int i = 0; i < categories.length; i++) {
+            final String[] cat = categories[i];
+            LinearLayout catRow = new LinearLayout(launcher);
+            catRow.setOrientation(HORIZONTAL);
+            catRow.setGravity(Gravity.CENTER_VERTICAL);
+            catRow.setPadding(dp(12), dp(10), dp(12), dp(10));
+            if (i == 0) {
+                GradientDrawable sel = new GradientDrawable();
+                sel.setColor(dark ? 0xFF2C2C2C : 0xFFE8E8E8);
+                sel.setCornerRadius(dp(8));
+                catRow.setBackground(sel);
+                View accentBar = new View(launcher);
+                accentBar.setBackgroundColor(accent);
+                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(3), dp(20));
+                alp.rightMargin = dp(10);
+                catRow.addView(accentBar, alp);
+            }
+            TextView glyph = new TextView(launcher);
+            glyph.setText(cat[1]);
+            glyph.setTextSize(20);
+            glyph.setGravity(Gravity.CENTER);
+            glyph.setTextColor(android.graphics.Color.parseColor(cat[2]));
+            catRow.addView(glyph, new LinearLayout.LayoutParams(dp(32), dp(32)));
+            TextView catLabel = new TextView(launcher);
+            catLabel.setText(cat[0]);
+            catLabel.setTextSize(17);
+            catLabel.setTextColor(foreground);
+            catLabel.setTypeface(getResources().getFont(R.font.selawik));
+            catLabel.setPadding(dp(12), 0, 0, 0);
+            catRow.addView(catLabel);
+            if (!cat[3].isEmpty()) {
+                catRow.setOnClickListener(v -> {
+                    try {
+                        Intent intent = new Intent(cat[3]);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        launcher.startActivity(intent);
+                    } catch (Exception ignored) {}
+                });
+            }
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            clp.topMargin = i == 0 ? dp(16) : dp(2);
+            panel.addView(catRow, clp);
+        }
         LinearLayout row = new LinearLayout(launcher);
         row.setOrientation(HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
