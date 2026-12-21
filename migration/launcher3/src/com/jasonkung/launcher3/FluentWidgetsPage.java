@@ -43,7 +43,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private final SharedPreferences prefs;
     private final LinearLayout column, widgets;
     private final TextView greeting;
-    private TextView weatherCity, weatherTemp, weatherDesc, weatherIcon;
+    private TextView weatherCity, weatherTemp, weatherDesc;
+    private ImageView weatherIcon;
     private LinearLayout weatherCard, weatherForecast;
     private final boolean dark;
     private final int textColor, surface, border;
@@ -185,8 +186,9 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         LinearLayout weatherSide = new LinearLayout(launcher);
         weatherSide.setOrientation(LinearLayout.VERTICAL);
         weatherSide.setPadding(dp(14), 0, 0, 0);
-        weatherIcon = label("", 34);
-        weatherSide.addView(weatherIcon);
+        weatherIcon = new ImageView(launcher);
+        weatherIcon.setImageResource(R.drawable.fluent_weather_partly);
+        weatherSide.addView(weatherIcon, new LinearLayout.LayoutParams(dp(44), dp(44)));
         weatherDesc = label("", 16);
         weatherDesc.setTextColor(Color.WHITE);
         weatherSide.addView(weatherDesc);
@@ -202,6 +204,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 launcher.requestPermissions(new String[]{
                         android.Manifest.permission.ACCESS_COARSE_LOCATION}, 401);
             } else {
+                loadWeather();
                 openUrl("https://www.msn.com/it-it/meteo");
             }
         });
@@ -329,6 +332,23 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                                 android.location.LocationManager.NETWORK_PROVIDER);
                         if (loc == null) loc = lm.getLastKnownLocation(
                                 android.location.LocationManager.GPS_PROVIDER);
+                        if (loc == null) loc = lm.getLastKnownLocation(
+                                android.location.LocationManager.FUSED_PROVIDER);
+                        if (loc == null) {
+                            final android.location.Location[] holder =
+                                    new android.location.Location[1];
+                            final java.util.concurrent.CountDownLatch latch =
+                                    new java.util.concurrent.CountDownLatch(1);
+                            try {
+                                lm.getCurrentLocation(
+                                        android.location.LocationManager.NETWORK_PROVIDER,
+                                        null, launcher.getMainExecutor(), l -> {
+                                            holder[0] = l; latch.countDown();
+                                        });
+                                latch.await(8, java.util.concurrent.TimeUnit.SECONDS);
+                                loc = holder[0];
+                            } catch (Exception ignored2) {}
+                        }
                         if (loc != null) {
                             lat = loc.getLatitude(); lon = loc.getLongitude();
                             java.util.List<android.location.Address> a = new android.location.Geocoder(
@@ -359,12 +379,23 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 int temp = (int) Math.round(cur.getDouble("temperature_2m"));
                 int code = cur.getInt("weather_code");
                 String desc = weatherText(code);
-                String icon = weatherIconText(code);
-                String[] names = {"Oggi", "Domani", "+2 gg", "+3 gg"};
+                int iconRes = weatherIconRes(code);
+                String[] names = new String[4];
+                names[0] = "Oggi";
+                names[1] = "Domani";
+                java.text.SimpleDateFormat dayFmt =
+                        new java.text.SimpleDateFormat("EEE", java.util.Locale.ITALIAN);
+                for (int i = 2; i < 4; i++) {
+                    java.util.Calendar cal = java.util.Calendar.getInstance();
+                    cal.add(java.util.Calendar.DAY_OF_YEAR, i);
+                    String d = dayFmt.format(cal.getTime()).replace(".", "");
+                    names[i] = d.substring(0, 1).toUpperCase() + d.substring(1);
+                }
+                int[] colIcons = new int[4];
                 String[] cols = new String[4];
                 for (int i = 0; i < 4; i++) {
-                    cols[i] = names[i] + "\n" + weatherIconText(
-                            daily.getJSONArray("weather_code").getInt(i)) + "\n"
+                    colIcons[i] = weatherIconRes(daily.getJSONArray("weather_code").getInt(i));
+                    cols[i] = names[i] + "\n"
                         + (int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(i))
                         + "° / "
                         + (int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(i))
@@ -375,31 +406,42 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                     weatherCity.setText(cityF);
                     weatherTemp.setText(temp + "°");
                     weatherDesc.setText(desc);
-                    weatherIcon.setText(icon);
+                    weatherIcon.setImageResource(iconRes);
                     weatherCard.setBackground(skyBackground(code));
                     weatherForecast.removeAllViews();
-                    for (String col : cols) {
-                        TextView t = label(col, 14);
-                        t.setTextColor(Color.WHITE);
-                        t.setGravity(Gravity.CENTER);
-                        weatherForecast.addView(t, new LinearLayout.LayoutParams(
+                    for (int i = 0; i < 4; i++) {
+                        LinearLayout colView = new LinearLayout(launcher);
+                        colView.setOrientation(LinearLayout.VERTICAL);
+                        colView.setGravity(Gravity.CENTER_HORIZONTAL);
+                        String[] parts = cols[i].split("\n");
+                        TextView day = label(parts[0], 14);
+                        day.setTextColor(Color.WHITE);
+                        day.setGravity(Gravity.CENTER);
+                        colView.addView(day);
+                        ImageView iv = new ImageView(launcher);
+                        iv.setImageResource(colIcons[i]);
+                        colView.addView(iv, new LinearLayout.LayoutParams(dp(28), dp(28)));
+                        TextView temps = label(parts[1], 14);
+                        temps.setTextColor(Color.WHITE);
+                        temps.setGravity(Gravity.CENTER);
+                        colView.addView(temps);
+                        weatherForecast.addView(colView, new LinearLayout.LayoutParams(
                                 0, LayoutParams.WRAP_CONTENT, 1));
                     }
                 });
             } catch (Exception ignored) {}
         }).start();
     }
-    private String weatherIconText(int code) {
-        if (code == 0) return "☀️";
-        if (code <= 2) return "⛅";
-        if (code == 3) return "☁️";
-        if (code == 45 || code == 48) return "🌫️";
-        if (code >= 51 && code <= 57) return "🌦️";
-        if (code >= 61 && code <= 67) return "🌧️";
-        if (code >= 71 && code <= 77) return "❄️";
-        if (code >= 80 && code <= 82) return "🌦️";
-        if (code >= 95) return "⛈️";
-        return "⛅";
+    private int weatherIconRes(int code) {
+        if (code == 0) return R.drawable.fluent_weather_sun;
+        if (code <= 2) return R.drawable.fluent_weather_partly;
+        if (code == 3) return R.drawable.fluent_weather_cloud;
+        if (code == 45 || code == 48) return R.drawable.fluent_weather_fog;
+        if (code >= 51 && code <= 67) return R.drawable.fluent_weather_rain;
+        if (code >= 71 && code <= 77) return R.drawable.fluent_weather_snow;
+        if (code >= 80 && code <= 82) return R.drawable.fluent_weather_rain;
+        if (code >= 95) return R.drawable.fluent_weather_storm;
+        return R.drawable.fluent_weather_partly;
     }
     private GradientDrawable skyBackground(int code) {
         int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
