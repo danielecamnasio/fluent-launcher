@@ -69,7 +69,9 @@ public abstract class BaseContainerView extends FrameLayout implements Insettabl
         int minMargin = getResources().getDimensionPixelSize(R.dimen.container_min_margin);
         int width = ((Launcher) context).getDeviceProfile().availableWidthPx;
 
-        if (maxSize > 0) {
+        if (this instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView) {
+            mHorizontalPadding = 0;
+        } else if (maxSize > 0) {
             mHorizontalPadding = Math.max(minMargin, (width - maxSize) / 2);
         } else {
             mHorizontalPadding = Math.max(minMargin,
@@ -116,6 +118,11 @@ public abstract class BaseContainerView extends FrameLayout implements Insettabl
                 mHorizontalPadding,
                 mInsets.bottom + mContainerBoundsInset
         );
+
+        if (this instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView) {
+            padding.top = mInsets.top;
+            padding.bottom = mInsets.bottom + ((Launcher) getContext()).getDeviceProfile().getFluentDockHeight();
+        }
 
         // The container padding changed, notify the container.
         if (!padding.equals(mContentPadding)) {

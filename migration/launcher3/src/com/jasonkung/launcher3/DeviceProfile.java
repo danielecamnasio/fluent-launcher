@@ -400,7 +400,7 @@ public class DeviceProfile {
                         normalHotseatBarHeightPx, edgeMarginPx);
             }
         } else {
-            int paddingTop = searchBarBounds.bottom;
+            int paddingTop = edgeMarginPx;
             int paddingBottom = hotseatBarHeightPx + pageIndicatorHeightPx;
             if (isTablet) {
                 // Pad the left and right of the workspace to ensure consistent spacing
@@ -448,6 +448,8 @@ public class DeviceProfile {
     }
 
     // The rect returned will be extended to below the system ui that covers the workspace
+    public int getFluentDockHeight() { return isVerticalBarLayout() ? 0 : hotseatBarHeightPx; }
+
     Rect getHotseatRect() {
         if (isVerticalBarLayout()) {
             return new Rect(availableWidthPx - normalHotseatBarHeightPx, 0,
@@ -550,8 +552,8 @@ public class DeviceProfile {
         // this, we pad the left and right of the hotseat with half of the difference of a workspace
         // cell vs a hotseat cell.
         float workspaceCellWidth = (float) getCurrentWidth() / inv.numColumns;
-        float hotseatCellWidth = (float) getCurrentWidth() / inv.numHotseatIcons;
-        int hotseatAdjustment = Math.round((workspaceCellWidth - hotseatCellWidth) / 2);
+        float hotseatCellWidth = (float) getCurrentWidth() / 4;
+        int hotseatAdjustment = Math.max(0, Math.round((workspaceCellWidth - hotseatCellWidth) / 2));
         if (hasVerticalBarLayout) {
             // Vertical hotseat -- The hotseat is fixed in the layout to be on the right of the
             //                     screen regardless of RTL

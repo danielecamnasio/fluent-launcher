@@ -19,6 +19,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.graphics.Typeface;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -58,7 +60,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         textColor = dark ? Color.WHITE : 0xFF20272E;
-        surface = dark ? 0xD9232932 : 0xEBF4F6F8;
+        surface = dark ? 0xD91D2836 : 0xE8EDF5FC;
         border = dark ? 0x50FFFFFF : 0x30000000;
         manager = AppWidgetManager.getInstance(launcher);
         host = new AppWidgetHost(launcher, HOST_ID);
@@ -85,7 +87,8 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         time.setFormat12Hour("h:mm");
         time.setFormat24Hour("HH:mm");
         time.setTextColor(Color.WHITE);
-        time.setTextSize(48);
+        time.setTextSize(52);
+        time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         time.setFontFeatureSettings("tnum");
         left.addView(time);
         TextClock date = new TextClock(launcher);
@@ -93,10 +96,11 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         date.setFormat24Hour("EEEE d MMMM");
         date.setTextColor(Color.WHITE);
         date.setTextSize(16);
+        date.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         left.addView(date);
         header.addView(left, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         android.widget.ImageView profile = new android.widget.ImageView(launcher);
-        profile.setImageResource(android.R.drawable.ic_menu_myplaces);
+        profile.setImageResource(R.drawable.fluent_ui_person);
         profile.setColorFilter(Color.WHITE);
         profile.setPadding(dp(13), dp(13), dp(13), dp(13));
         profile.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -112,14 +116,18 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         search.setGravity(Gravity.CENTER_VERTICAL);
         search.setBackground(shape(surface, 24));
         search.setPadding(dp(14), 0, dp(14), 0);
-        TextView lens = label("\u2315", 26);
-        lens.setContentDescription("Bing");
-        search.addView(lens, new LinearLayout.LayoutParams(dp(32), LayoutParams.WRAP_CONTENT));
+        ImageView lens = new ImageView(launcher);
+        lens.setImageResource(R.drawable.fluent_ui_search);
+        lens.setColorFilter(textColor);
+        lens.setContentDescription(getContext().getString(R.string.fluent_search_web));
+        search.addView(lens, new LinearLayout.LayoutParams(dp(24), dp(24)));
         EditText query = new EditText(launcher);
         query.setSingleLine(true);
         query.setTextColor(textColor);
         query.setTextSize(16);
         query.setBackgroundColor(Color.TRANSPARENT);
+        query.setPadding(dp(10), 0, dp(8), 0);
+        query.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         query.setContentDescription(getContext().getString(R.string.fluent_search_web));
         query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         query.setOnEditorActionListener((v, action, event) -> {
@@ -132,19 +140,30 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             return false;
         });
         search.addView(query, new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1));
-        TextView bing = label("Bing", 15);
+        TextView bing = label("B", 25);
+        bing.setTextColor(dark ? 0xFF66C9F5 : 0xFF0878C8);
+        bing.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        bing.setGravity(Gravity.CENTER);
+        bing.setContentDescription("Bing");
         bing.setOnClickListener(v -> {
             String q = query.getText().toString().trim();
             openUrl(q.isEmpty() ? "https://www.bing.com/" : "https://www.bing.com/search?q=" + Uri.encode(q));
         });
-        search.addView(bing);
+        search.addView(bing, new LinearLayout.LayoutParams(dp(40), LayoutParams.MATCH_PARENT));
         addRow(column, search, dp(48), 10);
 
         widgets = new LinearLayout(launcher);
         widgets.setOrientation(LinearLayout.VERTICAL);
         column.addView(widgets, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
-        TextView add = label("+  " + getContext().getString(R.string.fluent_add_widget), 17);
+        LinearLayout add = new LinearLayout(launcher);
         add.setGravity(Gravity.CENTER);
+        ImageView plus = new ImageView(launcher);
+        plus.setImageResource(R.drawable.fluent_ui_add);
+        plus.setColorFilter(textColor);
+        add.addView(plus, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView addLabel = label(getContext().getString(R.string.fluent_add_widget), 17);
+        addLabel.setPadding(dp(8), 0, 0, 0);
+        add.addView(addLabel);
         add.setBackground(shape(surface, 26));
         add.setOnClickListener(v -> chooseWidget());
         addRow(column, add, dp(52), 12);
@@ -158,11 +177,16 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(textColor);
+        text.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         return text;
     }
     private GradientDrawable shape(int color, int radius) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
+        if (color == surface) {
+            d.setOrientation(GradientDrawable.Orientation.TL_BR);
+            d.setColors(new int[] {dark ? 0xE6324052 : 0xF5F5FAFF, surface});
+        }
         d.setCornerRadius(dp(radius));
         d.setStroke(dp(1), border);
         return d;
@@ -222,8 +246,10 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 FrameLayout frame = new FrameLayout(launcher);
                 frame.addView(widget, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
                 // The small menu remains accessible even when a provider consumes long presses.
-                TextView menu = label("\u22EF", 20);
-                menu.setGravity(Gravity.CENTER);
+                ImageView menu = new ImageView(launcher);
+                menu.setImageResource(R.drawable.fluent_ui_more);
+                menu.setColorFilter(Color.WHITE);
+                menu.setPadding(dp(5), dp(5), dp(5), dp(5));
                 menu.setBackground(shape(0xB02B3544, 18));
                 menu.setContentDescription(getContext().getString(R.string.fluent_edit_widget));
                 menu.setOnClickListener(v -> editWidget(entry, info));

@@ -76,7 +76,7 @@
                 android:focusableInTouchMode="true"
                 android:gravity="start|center_vertical"
                 android:contentDescription="@string/all_apps_search_bar_hint"
-                android:drawableStart="@drawable/ic_search_grey"
+                android:drawableStart="@drawable/fluent_ui_search"
                 android:drawablePadding="12dp"
                 android:inputType="textNoSuggestions|textCapWords"
                 android:imeOptions="actionSearch|flagNoExtractUi"
@@ -87,7 +87,8 @@
                 android:singleLine="true"
                 android:textColor="@color/fluent_drawer_text"
                 android:textColorHint="@color/fluent_drawer_text"
-                android:textSize="18sp" />
+                android:fontFamily="sans-serif"
+                android:textSize="17sp" />
         </LinearLayout>
 
     </com.jasonkung.launcher3.allapps.AllAppsRecyclerViewContainerView>

@@ -209,7 +209,7 @@ public class LauncherStateTransitionAnimation {
         final HashMap<View, Integer> layerViews = new HashMap<>();
 
         // If for some reason our views aren't initialized, don't animate
-        boolean initialized = buttonView != null;
+        boolean initialized = buttonView != null || toView instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView;
 
         // Cancel the current animation
         cancelAnimation();
@@ -498,7 +498,7 @@ public class LauncherStateTransitionAnimation {
         final HashMap<View, Integer> layerViews = new HashMap<>();
 
         // If for some reason our views aren't initialized, don't animate
-        boolean initialized = buttonView != null;
+        boolean initialized = buttonView != null || fromView instanceof com.jasonkung.launcher3.allapps.AllAppsContainerView;
 
         // Cancel the current animation
         cancelAnimation();

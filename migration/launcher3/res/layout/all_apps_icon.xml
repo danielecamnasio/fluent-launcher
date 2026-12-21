@@ -28,6 +28,8 @@
     android:singleLine="true"
     android:ellipsize="end"
     android:textColor="@color/fluent_drawer_text"
+    android:fontFamily="sans-serif"
+    android:textSize="16sp"
     launcher:layoutHorizontal="true"
     launcher:iconSizeOverride="44dp"
     android:paddingTop="@dimen/all_apps_icon_top_bottom_padding"

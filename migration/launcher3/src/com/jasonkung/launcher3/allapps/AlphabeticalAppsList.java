@@ -328,13 +328,7 @@ public class AlphabeticalAppsList {
      */
     public void updateApps(List<AppInfo> apps) {
         for (AppInfo app : apps) {
-            if (BuildConfig.DEBUG) {
-                mComponentToAppMap.put(app.toComponentKey(), app);
-            } else {
-                if (!mLauncher.getPackageName().equals(app.componentName.getPackageName())) {
-                    mComponentToAppMap.put(app.toComponentKey(), app);
-                }
-            }
+            mComponentToAppMap.put(app.toComponentKey(), app);
         }
         onAppsUpdated();
     }

@@ -2,4 +2,8 @@
     <color name="fluent_drawer_surface">#E622272D</color>
     <color name="fluent_drawer_text">#FFF5F6F8</color>
     <color name="fluent_drawer_search">#FF343B43</color>
+    <color name="fluent_acrylic_top">#E51B2533</color>
+    <color name="fluent_acrylic_bottom">#F0101824</color>
+    <color name="fluent_acrylic_line">#40FFFFFF</color>
+    <color name="fluent_dock_color">#F5101012</color>
 </resources>

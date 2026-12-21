@@ -60,7 +60,7 @@ public class Hotseat extends FrameLayout
      * Returns whether there are other icons than the all apps button in the hotseat.
      */
     public boolean hasIcons() {
-        return mContent.getShortcutsAndWidgets().getChildCount() > 1;
+        return mContent.getShortcutsAndWidgets().getChildCount() > 0;
     }
 
     /**
@@ -73,16 +73,19 @@ public class Hotseat extends FrameLayout
 
     /* Get the orientation invariant order of the item in the hotseat for persistence. */
     int getOrderInHotseat(int x, int y) {
-        return mHasVerticalHotseat ? (mContent.getCountY() - y - 1) : x;
+        int cell = mHasVerticalHotseat ? (mContent.getCountY() - y - 1) : x;
+        return cell >= mAllAppsButtonRank ? cell + 1 : cell;
     }
 
     /* Get the orientation specific coordinates given an invariant order in the hotseat. */
     int getCellXFromOrder(int rank) {
-        return mHasVerticalHotseat ? 0 : rank;
+        int cell = rank > mAllAppsButtonRank ? rank - 1 : rank;
+        return mHasVerticalHotseat ? 0 : cell;
     }
 
     int getCellYFromOrder(int rank) {
-        return mHasVerticalHotseat ? (mContent.getCountY() - (rank + 1)) : 0;
+        int cell = rank > mAllAppsButtonRank ? rank - 1 : rank;
+        return mHasVerticalHotseat ? (mContent.getCountY() - (cell + 1)) : 0;
     }
 
     public boolean isAllAppsButtonRank(int rank) {
@@ -96,58 +99,28 @@ public class Hotseat extends FrameLayout
 
         mAllAppsButtonRank = grid.inv.hotseatAllAppsRank;
         mContent = (CellLayout) findViewById(R.id.layout);
-        if (grid.isLandscape && !grid.isLargeTablet) {
-            mContent.setGridSize(1, (int) grid.inv.numHotseatIcons);
+        if (mHasVerticalHotseat) {
+            mContent.setGridSize(1, 4);
         } else {
-            mContent.setGridSize((int) grid.inv.numHotseatIcons, 1);
+            mContent.setGridSize(4, 1);
         }
         mContent.setIsHotseat(true);
+        setBackgroundResource(R.drawable.fluent_dock_surface);
 
         resetLayout();
     }
 
     void resetLayout() {
         mContent.removeAllViewsInLayout();
-
-        // Add the Apps button
-        Context context = getContext();
-
-        LayoutInflater inflater = LayoutInflater.from(context);
-        TextView allAppsButton = (TextView)
-                inflater.inflate(R.layout.all_apps_button, mContent, false);
-        Drawable d = context.getResources().getDrawable(R.drawable.all_apps_button_icon);
-
-        mLauncher.resizeIconDrawable(d);
-        int scaleDownPx = getResources().getDimensionPixelSize(R.dimen.all_apps_button_scale_down);
-        Rect bounds = d.getBounds();
-        d.setBounds(bounds.left, bounds.top + scaleDownPx / 2, bounds.right - scaleDownPx,
-                bounds.bottom - scaleDownPx / 2);
-        allAppsButton.setCompoundDrawables(null, d, null, null);
-
-        allAppsButton.setContentDescription(context.getString(R.string.all_apps_button_label));
-        allAppsButton.setOnKeyListener(new HotseatIconKeyEventListener());
-        if (mLauncher != null) {
-            mLauncher.setAllAppsButton(allAppsButton);
-            allAppsButton.setOnTouchListener(mLauncher.getHapticFeedbackTouchListener());
-            allAppsButton.setOnClickListener(mLauncher);
-            allAppsButton.setOnLongClickListener(mLauncher);
-            allAppsButton.setOnFocusChangeListener(mLauncher.mFocusHandler);
-        }
-
-        // Note: We do this to ensure that the hotseat is always laid out in the orientation of
-        // the hotseat in order regardless of which orientation they were added
-        int x = getCellXFromOrder(mAllAppsButtonRank);
-        int y = getCellYFromOrder(mAllAppsButtonRank);
-        CellLayout.LayoutParams lp = new CellLayout.LayoutParams(x,y,1,1);
-        lp.canReorder = false;
-        mContent.addViewToCellLayout(allAppsButton, -1, allAppsButton.getId(), lp, true);
+        // Rank 2 is reserved in the legacy database but no longer has a visual menu button.
+        mLauncher.setAllAppsButton(null);
     }
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         // We don't want any clicks to go through to the hotseat unless the workspace is in
         // the normal state.
-        if (mLauncher.getWorkspace().workspaceInModalState()) {
+        if (mLauncher.getWorkspace().workspaceInModalState() && !mLauncher.isAllAppsVisible()) {
             return true;
         }
         return false;

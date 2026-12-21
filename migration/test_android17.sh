@@ -13,3 +13,18 @@ adb logcat -d -b crash > "$RUNNER_TEMP/fluent-crash.txt"
 cat "$RUNNER_TEMP/fluent-crash.txt"
 if grep -Fq 'Process: app.fluentlauncher.migration' "$RUNNER_TEMP/fluent-crash.txt"; then exit 1; fi
 adb shell pidof app.fluentlauncher.migration
+
+# Exercise the bottom-to-top drawer gesture on the actual Android 17 emulator.
+size=$(adb shell wm size | tail -n 1 | tr -d '\r' | awk '{print $NF}')
+width=${size%x*}
+height=${size#*x}
+adb shell input swipe "$((width / 2))" "$((height * 85 / 100))" "$((width / 2))" "$((height * 25 / 100))" 500
+sleep 3
+adb logcat -d -b crash > "$RUNNER_TEMP/fluent-drawer-crash.txt"
+cat "$RUNNER_TEMP/fluent-drawer-crash.txt"
+if grep -Fq 'Process: app.fluentlauncher.migration' "$RUNNER_TEMP/fluent-drawer-crash.txt"; then exit 1; fi
+adb shell pidof app.fluentlauncher.migration
+if adb shell uiautomator dump /sdcard/fluent-drawer.xml; then
+    adb shell cat /sdcard/fluent-drawer.xml > "$RUNNER_TEMP/fluent-drawer.xml"
+    grep -Fq 'app.fluentlauncher.migration:id/search_box_input' "$RUNNER_TEMP/fluent-drawer.xml"
+fi
