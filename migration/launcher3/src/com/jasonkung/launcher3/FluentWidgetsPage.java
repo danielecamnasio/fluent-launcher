@@ -77,6 +77,11 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         profileView.setBackground(shape(0xB04575B4, 36));
     }
     public void setOnSettingsClick(Runnable r) { onSettingsClick = r; }
+    public void refreshWeatherVisibility() {
+        boolean show = launcher.getSharedPreferences("fluent_settings",
+                android.content.Context.MODE_PRIVATE).getBoolean("show_weather", true);
+        if (weatherCard != null) weatherCard.setVisibility(show ? VISIBLE : GONE);
+    }
     private final boolean dark;
     private final int textColor, surface, border;
     private int pending = -1;
@@ -242,6 +247,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
             }
         });
         addRow(column, weather, dp(196), 10);
+        refreshWeatherVisibility();
         loadWeather();
 
         widgets = new LinearLayout(launcher);

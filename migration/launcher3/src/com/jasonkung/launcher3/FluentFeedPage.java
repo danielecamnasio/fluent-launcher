@@ -160,6 +160,32 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(20);
         panel.addView(row, lp);
+        LinearLayout weatherRow = new LinearLayout(launcher);
+        weatherRow.setOrientation(HORIZONTAL);
+        weatherRow.setGravity(Gravity.CENTER_VERTICAL);
+        weatherRow.setPadding(dp(16), dp(14), dp(16), dp(14));
+        weatherRow.setBackground(material(true, false, 12));
+        TextView weatherLabel = new TextView(launcher);
+        weatherLabel.setText("Widget meteo");
+        weatherLabel.setTextSize(17);
+        weatherLabel.setTextColor(foreground);
+        weatherLabel.setTypeface(getResources().getFont(R.font.selawik));
+        weatherRow.addView(weatherLabel,
+                new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        android.widget.Switch weatherToggle = new android.widget.Switch(launcher);
+        weatherToggle.setChecked(launcher.getSharedPreferences("fluent_settings",
+                android.content.Context.MODE_PRIVATE).getBoolean("show_weather", true));
+        weatherToggle.setOnCheckedChangeListener((v, checked) -> {
+            launcher.getSharedPreferences("fluent_settings",
+                    android.content.Context.MODE_PRIVATE).edit()
+                    .putBoolean("show_weather", checked).apply();
+            overview.refreshWeatherVisibility();
+        });
+        weatherRow.addView(weatherToggle);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        wlp.topMargin = dp(12);
+        panel.addView(weatherRow, wlp);
         return panel;
     }
     private void showSettings() {
