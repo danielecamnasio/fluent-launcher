@@ -600,6 +600,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
                 "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_add,
                 () -> addToHome(info, icon.getText().toString())));
+        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                "Nascondi", com.jasonkung.launcher3.R.drawable.fluent_ui_dismiss,
+                () -> mApps.setHidden(appKey(info), true)));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.infoAction(mLauncher, pkg));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.uninstallAction(mLauncher, pkg));
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(

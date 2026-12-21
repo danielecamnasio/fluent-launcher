@@ -188,6 +188,29 @@ public class AlphabeticalAppsList {
     private ArrayList<ComponentKey> mSearchResults;
     private boolean mWorkProfile = false;
     public void setWorkProfile(boolean work) { mWorkProfile = work; updateAdapterItems(); }
+    public java.util.Set<String> hiddenKeys() {
+        return new java.util.HashSet<>(mLauncher.getSharedPreferences(
+                "fluent_hidden_apps", android.content.Context.MODE_PRIVATE)
+                .getStringSet("hidden", java.util.Collections.emptySet()));
+    }
+    public void setHidden(String key, boolean hidden) {
+        java.util.Set<String> set = hiddenKeys();
+        if (hidden) set.add(key); else set.remove(key);
+        mLauncher.getSharedPreferences("fluent_hidden_apps",
+                android.content.Context.MODE_PRIVATE).edit()
+                .putStringSet("hidden", set).apply();
+        onAppsUpdated();
+    }
+    public java.util.List<AppInfo> getHiddenApps() {
+        java.util.Set<String> hidden = hiddenKeys();
+        java.util.List<AppInfo> result = new ArrayList<>();
+        for (AppInfo info : mApps) {
+            if (hidden.contains(info.componentName.flattenToString())) result.add(info);
+        }
+        result.sort((a, b) -> String.valueOf(a.title)
+                .compareToIgnoreCase(String.valueOf(b.title)));
+        return result;
+    }
     public void refreshTitles() {
         for (AppInfo info : mApps) {
             String custom = mLauncher.getSharedPreferences("fluent_app_names",
@@ -596,9 +619,13 @@ public class AlphabeticalAppsList {
                 if (match != null) source.add(match);
             }
         }
+        java.util.Set<String> hidden = hiddenKeys();
         for (AppInfo info : source) {
             boolean isWork = !info.user.equals(UserHandleCompat.myUserHandle());
-            if (isWork == mWorkProfile) result.add(info);
+            if (isWork == mWorkProfile
+                    && !hidden.contains(info.componentName.flattenToString())) {
+                result.add(info);
+            }
         }
         return result;
     }

@@ -297,7 +297,18 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
             work.setBackgroundResource(R.drawable.fluent_profile_selected);
             personal.setBackground(null);
         });
-        // Three dots beside search: placeholder for now.
+        android.view.View drawerMore = findViewById(R.id.drawer_more);
+        if (drawerMore != null) {
+            drawerMore.setOnClickListener(v -> {
+                java.util.List<com.jasonkung.launcher3.FluentAppMenu.Action> acts =
+                        new java.util.ArrayList<>();
+                acts.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                        "App nascoste", R.drawable.fluent_ui_overview,
+                        this::showHiddenApps));
+                com.jasonkung.launcher3.FluentAppMenu.show(getContext(), v,
+                        "Altro", null, null, acts);
+            });
+        }
         mSearchInput = (ExtendedEditText) findViewById(R.id.search_box_input);
         mSearchInput.setHint("");
         mSearchContainer.setElevation(0);
@@ -338,6 +349,54 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
     @Override
     public void onBoundsChanged(Rect newBounds) {
         mLauncher.updateOverlayBounds(newBounds);
+    }
+
+    private void showHiddenApps() {
+        java.util.List<AppInfo> hidden = mApps.getHiddenApps();
+        android.widget.LinearLayout list = new android.widget.LinearLayout(getContext());
+        list.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        list.setPadding(pad, pad, pad, pad);
+        if (hidden.isEmpty()) {
+            android.widget.TextView empty = new android.widget.TextView(getContext());
+            empty.setText("Nessuna app nascosta");
+            empty.setTextSize(16);
+            list.addView(empty);
+        }
+        final android.app.AlertDialog[] dialogRef = new android.app.AlertDialog[1];
+        for (final AppInfo info : hidden) {
+            android.widget.LinearLayout row = new android.widget.LinearLayout(getContext());
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(0, pad / 2, 0, pad / 2);
+            android.widget.ImageView iv = new android.widget.ImageView(getContext());
+            if (info.iconBitmap != null) iv.setImageBitmap(info.iconBitmap);
+            int iconSize = (int) (40 * getResources().getDisplayMetrics().density);
+            row.addView(iv, new android.widget.LinearLayout.LayoutParams(iconSize, iconSize));
+            android.widget.TextView label = new android.widget.TextView(getContext());
+            label.setText(String.valueOf(info.title));
+            label.setTextSize(16);
+            label.setPadding(pad, 0, 0, 0);
+            row.addView(label, new android.widget.LinearLayout.LayoutParams(
+                    0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            android.widget.Button show = new android.widget.Button(getContext());
+            show.setText("Mostra");
+            show.setOnClickListener(v -> {
+                mApps.setHidden(info.componentName.flattenToString(), false);
+                if (dialogRef[0] != null) dialogRef[0].dismiss();
+                showHiddenApps();
+            });
+            row.addView(show);
+            list.addView(row);
+        }
+        android.widget.ScrollView scroll = new android.widget.ScrollView(getContext());
+        scroll.addView(list);
+        dialogRef[0] = new android.app.AlertDialog.Builder(getContext(),
+                android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("App nascoste")
+                .setView(scroll)
+                .setPositiveButton("Chiudi", null)
+                .show();
     }
 
     @Override
