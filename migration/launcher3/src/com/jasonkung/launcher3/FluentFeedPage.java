@@ -186,7 +186,51 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         wlp.topMargin = dp(12);
         panel.addView(weatherRow, wlp);
+        LinearLayout homeRow = new LinearLayout(launcher);
+        homeRow.setOrientation(HORIZONTAL);
+        homeRow.setGravity(Gravity.CENTER_VERTICAL);
+        homeRow.setPadding(dp(16), dp(14), dp(16), dp(14));
+        homeRow.setBackground(material(true, false, 12));
+        TextView homeLabel = new TextView(launcher);
+        homeLabel.setText("Launcher predefinito");
+        homeLabel.setTextSize(17);
+        homeLabel.setTextColor(foreground);
+        homeLabel.setTypeface(getResources().getFont(R.font.selawik));
+        homeRow.addView(homeLabel,
+                new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        TextView homeAction = new TextView(launcher);
+        homeAction.setText("Imposta");
+        homeAction.setTextSize(15);
+        homeAction.setTextColor(0xFFFFFFFF);
+        homeAction.setGravity(Gravity.CENTER);
+        homeAction.setTypeface(getResources().getFont(R.font.selawik));
+        homeAction.setPadding(dp(18), dp(8), dp(18), dp(8));
+        android.graphics.drawable.GradientDrawable pill =
+                new android.graphics.drawable.GradientDrawable();
+        pill.setColor(0xFF0067C0);
+        pill.setCornerRadius(dp(20));
+        homeAction.setBackground(pill);
+        homeAction.setOnClickListener(v -> requestDefaultHome());
+        homeRow.addView(homeAction);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(12);
+        panel.addView(homeRow, hlp);
         return panel;
+    }
+    private void requestDefaultHome() {
+        android.app.role.RoleManager roles = (android.app.role.RoleManager)
+                launcher.getSystemService(android.content.Context.ROLE_SERVICE);
+        if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)
+                && !roles.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
+            launcher.startActivityForResult(
+                    roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 4711);
+        } else {
+            android.content.Intent intent = new android.content.Intent(
+                    android.provider.Settings.ACTION_HOME_SETTINGS);
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { launcher.startActivity(intent); } catch (Exception ignored) { }
+        }
     }
     private void showSettings() {
         showingNews = false;

@@ -48,14 +48,14 @@ public final class FluentAppMenu {
                             String packageName, List<Action> actions, boolean cancelPill) {
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
+        panel.setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 8));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xF52C2C2C);
         bg.setCornerRadius(dp(context, 16));
         panel.setBackground(bg);
         panel.setElevation(dp(context, 12));
 
-        final int widthDp = cancelPill ? 232 : 264;
+        final int widthDp = cancelPill ? 216 : 232;
         final PopupWindow popup = new PopupWindow(panel, dp(context, widthDp),
                 LinearLayout.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -66,7 +66,7 @@ public final class FluentAppMenu {
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(context, 10), dp(context, 4), dp(context, 10), dp(context, 10));
+        header.setPadding(dp(context, 10), dp(context, 2), dp(context, 10), dp(context, 6));
         if (icon != null) {
             ImageView iv = new ImageView(context);
             iv.setImageBitmap(icon);
@@ -75,7 +75,7 @@ public final class FluentAppMenu {
         TextView name = new TextView(context);
         name.setText(title);
         name.setTextColor(Color.WHITE);
-        name.setTextSize(17);
+        name.setTextSize(16);
         name.setTypeface(context.getResources().getFont(R.font.selawik));
         name.setPadding(dp(context, 12), 0, 0, 0);
         header.addView(name);
@@ -164,12 +164,12 @@ public final class FluentAppMenu {
             ImageView iv = new ImageView(context);
             iv.setImageResource(iconRes);
             iv.setColorFilter(Color.WHITE);
-            row.addView(iv, new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22)));
+            row.addView(iv, new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20)));
         }
         TextView t = new TextView(context);
         t.setText(label);
         t.setTextColor(Color.WHITE);
-        t.setTextSize(16);
+        t.setTextSize(15);
         t.setTypeface(context.getResources().getFont(R.font.selawik));
         t.setPadding(iconRes != 0 ? dp(context, 14) : dp(context, 36), 0, 0, 0);
         row.addView(t);
@@ -178,7 +178,7 @@ public final class FluentAppMenu {
             if (run != null) run.run();
         });
         panel.addView(row, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 48)));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 40)));
     }
 
     public static Action infoAction(final Context context, final String packageName) {
