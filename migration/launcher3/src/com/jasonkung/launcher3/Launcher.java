@@ -1242,6 +1242,7 @@ public class Launcher extends Activity
         }
 
         super.onResume();
+        FluentDefaultWallpaper.applyOnceWhenDefault(this);
 
         // Restore the previous launcher state
         if (mOnResumeState == State.WORKSPACE) {
