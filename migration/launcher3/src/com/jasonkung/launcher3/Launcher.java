@@ -4977,8 +4977,7 @@ public class Launcher extends Activity
      * dismissed. This method is ignored if #hasDismissableIntroScreen returns false.
      */
     private boolean shouldShowIntroScreen() {
-        return hasDismissableIntroScreen() &&
-                !mSharedPrefs.getBoolean(INTRO_SCREEN_DISMISSED, false);
+        return false; // No welcome/intro screen: launch straight to home.
     }
 
     protected void showIntroScreen() {
@@ -5015,6 +5014,7 @@ public class Launcher extends Activity
     }
 
     @Thunk void showFirstRunClings() {
+        if (true) return; // No first-run welcome clings.
         // The two first run cling paths are mutually exclusive, if the launcher is preinstalled
         // on the device, then we always show the first run cling experience (or if there is no
         // launcher2). Otherwise, we prompt the user upon started for migration
