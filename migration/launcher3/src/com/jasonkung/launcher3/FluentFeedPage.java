@@ -42,8 +42,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         this.launcher = launcher;
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        foreground = dark ? 0xFFF2F6FC : 0xFF202C3A;
-        accent = dark ? 0xFF67CCFA : 0xFF0067C0;
+        foreground = dark ? 0xFFFFFFFF : 0xFF202C3A;
+        accent = dark ? 0xFF4CC2FF : 0xFF0067C0;
         newsUrl = Locale.getDefault().getLanguage().equals("it")
                 ? "https://www.msn.com/it-it" : "https://www.msn.com/";
         setOrientation(VERTICAL);
@@ -77,9 +77,9 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private GradientDrawable material(boolean acrylic, boolean selected, int radius) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                selected ? (dark ? new int[]{0xAA3A4B61, 0x88313D4D} : new int[]{0xFFF8FBFF, 0xE2D9ECFA})
-                : acrylic ? (dark ? new int[]{0xE52B394B, 0xF017202C} : new int[]{0xF5FAFDFF, 0xE9DFECF9})
-                : (dark ? new int[]{0x90203043, 0xC0111926} : new int[]{0xC6EAF3FA, 0xE0F5F7FA}));
+                selected ? (dark ? new int[]{0xFF202020, 0xFF202020} : new int[]{0xFFF8FBFF, 0xE2D9ECFA})
+                : acrylic ? (dark ? new int[]{0xF2111111, 0xF2111111} : new int[]{0xF5FAFDFF, 0xE9DFECF9})
+                : (dark ? new int[]{0xF2000000, 0xF20A0A0A} : new int[]{0xC6EAF3FA, 0xE0F5F7FA}));
         d.setCornerRadius(dp(radius));
         if (acrylic || selected) d.setStroke(dp(1), dark ? 0x45FFFFFF : 0x60FFFFFF);
         return d;
@@ -99,12 +99,18 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         text.setGravity(Gravity.CENTER);
         tab.addView(text);
+        View indicator = new View(launcher);
+        indicator.setBackgroundColor(accent);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(36), dp(3));
+        ip.topMargin = dp(4);
+        tab.addView(indicator, ip);
         tab.setOnClickListener(v -> { if (news) showNews(); else showOverview(); });
         return tab;
     }
     private void updateTab(LinearLayout tab, boolean active) {
         tab.setSelected(active);
-        tab.setBackground(active ? material(true, true, 14) : null);
+        tab.setBackground(null);
+        tab.getChildAt(2).setVisibility(active ? VISIBLE : INVISIBLE);
         ((ImageView)tab.getChildAt(0)).setColorFilter(active ? accent : foreground);
         ((TextView)tab.getChildAt(1)).setTextColor(active ? accent : foreground);
     }

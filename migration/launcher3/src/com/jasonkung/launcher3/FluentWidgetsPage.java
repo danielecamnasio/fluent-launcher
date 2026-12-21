@@ -60,7 +60,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         textColor = dark ? Color.WHITE : 0xFF20272E;
-        surface = dark ? 0xD91D2836 : 0xE8EDF5FC;
+        surface = dark ? 0xE6202020 : 0xE8EDF5FC;
         border = dark ? 0x50FFFFFF : 0x30000000;
         manager = AppWidgetManager.getInstance(launcher);
         host = new AppWidgetHost(launcher, HOST_ID);
@@ -159,12 +159,13 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         add.setGravity(Gravity.CENTER);
         ImageView plus = new ImageView(launcher);
         plus.setImageResource(R.drawable.fluent_ui_add);
-        plus.setColorFilter(textColor);
+        plus.setColorFilter(Color.WHITE);
         add.addView(plus, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView addLabel = label(getContext().getString(R.string.fluent_add_widget), 17);
+        addLabel.setTextColor(Color.WHITE);
         addLabel.setPadding(dp(8), 0, 0, 0);
         add.addView(addLabel);
-        add.setBackground(shape(surface, 26));
+        add.setBackground(shape(dark ? 0xFF0067C0 : 0xFF0067C0, 8));
         add.setOnClickListener(v -> chooseWidget());
         addRow(column, add, dp(52), 12);
         restore();
@@ -185,7 +186,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         d.setColor(color);
         if (color == surface) {
             d.setOrientation(GradientDrawable.Orientation.TL_BR);
-            d.setColors(new int[] {dark ? 0xE6324052 : 0xF5F5FAFF, surface});
+            d.setColors(new int[] {dark ? 0xE62C2C2C : 0xF5F5FAFF, surface});
         }
         d.setCornerRadius(dp(radius));
         d.setStroke(dp(1), border);
