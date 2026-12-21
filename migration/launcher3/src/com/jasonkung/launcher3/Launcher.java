@@ -5208,7 +5208,7 @@ public class Launcher extends Activity
      * Returns a FastBitmapDrawable with the icon, accurately sized.
      */
     public FastBitmapDrawable createIconDrawable(Bitmap icon) {
-        FastBitmapDrawable d = new FastBitmapDrawable(icon);
+        FastBitmapDrawable d = new FastBitmapDrawable(icon, true);
         d.setFilterBitmap(true);
         resizeIconDrawable(d);
         return d;

@@ -27,6 +27,8 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
@@ -95,6 +97,10 @@ public class FastBitmapDrawable extends Drawable {
 
     private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Bitmap mBitmap;
+    private final boolean mFluentTile;
+    private final Paint mTilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mTileBounds = new RectF();
+    private final RectF mGlyphBounds = new RectF();
     private State mState = State.NORMAL;
 
     // The saturation and brightness are values that are mapped to REDUCED_FILTER_VALUE_SPACE and
@@ -108,13 +114,42 @@ public class FastBitmapDrawable extends Drawable {
     private AnimatorSet mPropertyAnimator;
 
     public FastBitmapDrawable(Bitmap b) {
+        this(b, false);
+    }
+
+    public FastBitmapDrawable(Bitmap b, boolean fluentTile) {
         mBitmap = b;
+        mFluentTile = fluentTile;
+        mTilePaint.setColor(Color.WHITE);
         setBounds(0, 0, b.getWidth(), b.getHeight());
     }
 
     @Override
     public void draw(Canvas canvas) {
-        canvas.drawBitmap(mBitmap, null, getBounds(), mPaint);
+        if (!mFluentTile) {
+            canvas.drawBitmap(mBitmap, null, getBounds(), mPaint);
+            return;
+        }
+        // Keep the app artwork and badges intact, with a consistent white tile in both themes.
+        Rect bounds = getBounds();
+        float side = Math.min(bounds.width(), bounds.height());
+        if (side <= 0f) return;
+        float left = bounds.exactCenterX() - side / 2f;
+        float top = bounds.exactCenterY() - side / 2f;
+        mTileBounds.set(left, top, left + side, top + side);
+        float radius = side * 0.21f;
+        mTilePaint.setAlpha(mAlpha);
+        canvas.drawRoundRect(mTileBounds, radius, radius, mTilePaint);
+
+        // Reserve 13% padding on each side so every app fits inside the rounded square.
+        float inset = side * 0.13f;
+        float available = side - 2f * inset;
+        float scale = Math.min(available / mBitmap.getWidth(), available / mBitmap.getHeight());
+        float halfWidth = mBitmap.getWidth() * scale / 2f;
+        float halfHeight = mBitmap.getHeight() * scale / 2f;
+        mGlyphBounds.set(bounds.exactCenterX() - halfWidth, bounds.exactCenterY() - halfHeight,
+                bounds.exactCenterX() + halfWidth, bounds.exactCenterY() + halfHeight);
+        canvas.drawBitmap(mBitmap, null, mGlyphBounds, mPaint);
     }
 
     @Override
