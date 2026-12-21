@@ -30,6 +30,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private final FluentWidgetsPage overview;
     private final FrameLayout newsPanel;
     private final LinearLayout overviewTab, newsTab;
+    private final LinearLayout bar;
     private final boolean dark;
     private final int foreground, accent;
     private WebView web;
@@ -58,7 +59,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         newsPanel.setVisibility(GONE);
         content.addView(newsPanel, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-        LinearLayout bar = new LinearLayout(launcher);
+        bar = new LinearLayout(launcher);
         bar.setOrientation(HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(6), dp(8), dp(6));
@@ -220,7 +221,14 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     public boolean handleResult(int requestCode, int resultCode, Intent data) {
         return overview.handleResult(requestCode, resultCode, data);
     }
-    @Override public void setInsets(Rect insets) { setPadding(0, insets.top, 0, insets.bottom); }
+    @Override public void setInsets(Rect insets) {
+        // The bottom strip reaches the screen edge; its content stays above the gesture area.
+        setPadding(0, insets.top, 0, 0);
+        bar.setPadding(dp(8), dp(6), dp(8), dp(6) + insets.bottom);
+        LinearLayout.LayoutParams bp = (LinearLayout.LayoutParams) bar.getLayoutParams();
+        bp.height = dp(68) + insets.bottom;
+        bar.setLayoutParams(bp);
+    }
     @Override protected void onDetachedFromWindow() {
         if (web != null) {
             newsPanel.removeView(web);
