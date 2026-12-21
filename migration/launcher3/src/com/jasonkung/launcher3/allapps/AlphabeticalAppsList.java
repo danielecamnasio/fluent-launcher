@@ -188,6 +188,20 @@ public class AlphabeticalAppsList {
     private ArrayList<ComponentKey> mSearchResults;
     private boolean mWorkProfile = false;
     public void setWorkProfile(boolean work) { mWorkProfile = work; updateAdapterItems(); }
+    public void refreshTitles() {
+        for (AppInfo info : mApps) {
+            String custom = mLauncher.getSharedPreferences("fluent_app_names",
+                    android.content.Context.MODE_PRIVATE)
+                    .getString(info.componentName.flattenToString(), null);
+            String def = com.jasonkung.launcher3.FluentIconOverrides
+                    .nameFor(info.componentName.getPackageName());
+            if (custom != null && !custom.isEmpty()) info.title = custom;
+            else if (def != null) info.title = def;
+            mCachedSectionNames.remove(info.title);
+        }
+        mCachedSectionNames.clear();
+        onAppsUpdated();
+    }
     private HashMap<CharSequence, String> mCachedSectionNames = new HashMap<>();
     private RecyclerView.Adapter mAdapter;
     private AlphabeticIndexCompat mIndexer;

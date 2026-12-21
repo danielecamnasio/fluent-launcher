@@ -27,17 +27,18 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:drawablePadding="4dp"
-        android:drawableTop="@drawable/wallpaper_button"
-        android:fontFamily="sans-serif-condensed"
+        android:drawableTop="@drawable/fluent_ui_wallpaper"
+        android:fontFamily="@font/selawik"
         android:gravity="center_horizontal"
-        android:text="@string/wallpaper_button_text"
-        android:textAllCaps="true"
+        android:text="sfondi"
+        android:textAllCaps="false"
         android:textColor="@android:color/white"
-        android:textSize="12sp"
+        android:textSize="14sp"
         android:focusable="true" />
 
     <TextView
         android:id="@+id/widget_button"
+        android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
@@ -53,6 +54,7 @@
 
     <TextView
         android:id="@+id/settings_button"
+        android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"

@@ -300,9 +300,8 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         // Three dots beside search: placeholder for now.
         mSearchInput = (ExtendedEditText) findViewById(R.id.search_box_input);
         mSearchInput.setHint("");
-        mElevationController = Utilities.ATLEAST_LOLLIPOP
-                ? new HeaderElevationController.ControllerVL(mSearchContainer)
-                : new HeaderElevationController.ControllerV16(mSearchContainer);
+        mSearchContainer.setElevation(0);
+        mElevationController = new HeaderElevationController.ControllerV16(mSearchContainer);
 
         // Load the all apps recycler view
         mAppsRecyclerView = (AllAppsRecyclerView) findViewById(R.id.apps_list_view);

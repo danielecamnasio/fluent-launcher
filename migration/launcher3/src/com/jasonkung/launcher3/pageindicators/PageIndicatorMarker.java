@@ -66,6 +66,8 @@ public class PageIndicatorMarker extends FrameLayout {
             mActiveMarker.setScaleY(0.5f);
             mInactiveMarker.animate().cancel();
             mInactiveMarker.setAlpha(0f);
+            mInactiveMarker.setScaleX(0.5f);
+            mInactiveMarker.setScaleY(0.5f);
         } else {
             mActiveMarker.animate()
                     .alpha(1f)
@@ -74,6 +76,8 @@ public class PageIndicatorMarker extends FrameLayout {
                     .setDuration(MARKER_FADE_DURATION).start();
             mInactiveMarker.animate()
                     .alpha(0f)
+                    .scaleX(0.5f)
+                    .scaleY(0.5f)
                     .setDuration(MARKER_FADE_DURATION).start();
         }
         mIsActive = true;
@@ -83,12 +87,14 @@ public class PageIndicatorMarker extends FrameLayout {
         if (immediate) {
             mInactiveMarker.animate().cancel();
             mInactiveMarker.setAlpha(0.55f);
+            mInactiveMarker.setScaleX(0.5f);
+            mInactiveMarker.setScaleY(0.5f);
             mActiveMarker.animate().cancel();
             mActiveMarker.setAlpha(0f);
             mActiveMarker.setScaleX(0.5f);
             mActiveMarker.setScaleY(0.5f);
         } else {
-            mInactiveMarker.animate().alpha(0.55f)
+            mInactiveMarker.animate().alpha(0.55f).scaleX(0.5f).scaleY(0.5f)
                     .setDuration(MARKER_FADE_DURATION).start();
             mActiveMarker.animate()
                     .alpha(0f)

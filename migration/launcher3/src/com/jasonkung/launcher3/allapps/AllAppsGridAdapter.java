@@ -592,7 +592,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                                 Context.MODE_PRIVATE).edit()
                                 .putString(appKey(info), name).apply();
                         info.title = name;
-                        notifyDataSetChanged();
+                        mApps.refreshTitles();
                     })
                     .setNegativeButton("Annulla", null)
                     .show();

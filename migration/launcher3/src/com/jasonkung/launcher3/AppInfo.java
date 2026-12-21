@@ -98,6 +98,12 @@ public class AppInfo extends ItemInfo {
         }
 
         iconCache.getTitleAndIcon(this, info, true /* useLowResIcon */);
+        // Default Fluent names and manual renames decide title and drawer letter.
+        String custom = context.getSharedPreferences("fluent_app_names",
+                Context.MODE_PRIVATE).getString(componentName.flattenToString(), null);
+        String def = FluentIconOverrides.nameFor(componentName.getPackageName());
+        if (custom != null && !custom.isEmpty()) title = custom;
+        else if (def != null) title = def;
         intent = makeLaunchIntent(context, info, user);
         this.user = user;
     }

@@ -52,18 +52,19 @@
             android:theme="@style/Theme.Light.CustomOverscroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal|top"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="16dp"
             android:clipToPadding="true"
             android:scrollbars="vertical"
             android:focusable="true"
-            android:layout_marginTop="186dp"
+            android:layout_marginTop="162dp"
             android:descendantFocusability="afterDescendants" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/all_apps_search_bar_height"
             android:layout_gravity="start|top"
-            android:layout_marginTop="72dp"
+            android:layout_marginTop="48dp"
             android:gravity="center_vertical"
             android:orientation="horizontal" >
 
@@ -115,8 +116,9 @@
             android:id="@+id/profile_pill"
             android:layout_width="220dp"
             android:layout_height="40dp"
-            android:layout_gravity="center_horizontal|top"
-            android:layout_marginTop="138dp"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="114dp"
             android:orientation="horizontal"
             android:background="@drawable/fluent_profile_pill" >
 

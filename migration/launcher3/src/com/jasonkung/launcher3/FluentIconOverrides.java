@@ -6,7 +6,7 @@ import android.graphics.drawable.Drawable;
 import java.util.Locale;
 
 /** Built-in Fluent artwork replaces only explicitly supported app identities. */
-final class FluentIconOverrides {
+public final class FluentIconOverrides {
     private FluentIconOverrides() {}
 
     static Drawable get(Context context, ComponentName component) {
@@ -16,7 +16,7 @@ final class FluentIconOverrides {
     }
 
     /** Default display names shipped with the launcher. */
-    static String nameFor(String pkg) {
+    public static String nameFor(String pkg) {
         if (pkg == null) return null;
         switch (pkg) {
             case "com.android.vending":
@@ -28,6 +28,14 @@ final class FluentIconOverrides {
             case "com.samsung.android.app.contacts":
             case "com.google.android.contacts":
                 return "Contatti";
+            case "com.sec.android.gallery3d":
+            case "com.google.android.apps.photos":
+            case "com.android.gallery3d":
+                return "Foto";
+            case "app.comaps.google":
+            case "app.comaps.fdroid":
+            case "com.google.android.apps.maps":
+                return "Maps";
             case "com.sec.android.app.myfiles":
             case "com.google.android.documentsui":
             case "com.android.documentsui":
@@ -88,6 +96,14 @@ final class FluentIconOverrides {
                 return R.drawable.fluent_edge;
             case "com.microsoft.office.excel":
                 return R.drawable.fluent_excel;
+            case "com.sec.android.gallery3d":
+            case "com.google.android.apps.photos":
+            case "com.android.gallery3d":
+                return "Foto";
+            case "app.comaps.google":
+            case "app.comaps.fdroid":
+            case "com.google.android.apps.maps":
+                return "Maps";
             case "com.sec.android.app.myfiles":
             case "com.google.android.documentsui":
             case "com.android.documentsui":
