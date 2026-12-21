@@ -17,4 +17,5 @@
     <string name="fluent_open_msn">Apri MSN</string>
     <string name="fluent_retry">Riprova</string>
     <string name="fluent_tab_settings">Impostazioni</string>
+    <string name="fluent_weather">Meteo</string>
 </resources>

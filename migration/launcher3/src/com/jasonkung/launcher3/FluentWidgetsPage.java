@@ -43,6 +43,7 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
     private final SharedPreferences prefs;
     private final LinearLayout column, widgets;
     private final TextView greeting;
+    private TextView weatherCity, weatherTemp, weatherDesc, weatherDays;
     private final boolean dark;
     private final int textColor, surface, border;
     private int pending = -1;
@@ -152,6 +153,28 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         });
         search.addView(bing, new LinearLayout.LayoutParams(dp(40), LayoutParams.MATCH_PARENT));
         addRow(column, search, dp(42), 10);
+
+        // Fixed 4x2 weather widget, first in the feed, MSN style.
+        LinearLayout weather = new LinearLayout(launcher);
+        weather.setOrientation(LinearLayout.VERTICAL);
+        weather.setPadding(dp(18), dp(14), dp(18), dp(14));
+        weather.setBackground(shape(surface, 16));
+        weatherCity = label(getContext().getString(R.string.fluent_weather), 15);
+        weather.addView(weatherCity);
+        LinearLayout weatherRow = new LinearLayout(launcher);
+        weatherRow.setOrientation(LinearLayout.HORIZONTAL);
+        weatherRow.setGravity(Gravity.CENTER_VERTICAL);
+        weatherTemp = label("--°", 56);
+        weatherRow.addView(weatherTemp);
+        weatherDesc = label("", 16);
+        weatherDesc.setPadding(dp(14), 0, 0, 0);
+        weatherRow.addView(weatherDesc);
+        weather.addView(weatherRow);
+        weatherDays = label("", 14);
+        weather.addView(weatherDays);
+        weather.setOnClickListener(v -> openUrl("https://www.msn.com/it-it/meteo"));
+        addRow(column, weather, dp(170), 10);
+        loadWeather();
 
         widgets = new LinearLayout(launcher);
         widgets.setOrientation(LinearLayout.VERTICAL);
@@ -273,6 +296,83 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
         }
     }
 
+    private void loadWeather() {
+        new Thread(() -> {
+            try {
+                double lat = 45.4642, lon = 9.19; // fallback: Milano
+                String city = "Milano";
+                try {
+                    android.location.LocationManager lm = (android.location.LocationManager)
+                            launcher.getSystemService(android.content.Context.LOCATION_SERVICE);
+                    if (launcher.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        android.location.Location loc = lm.getLastKnownLocation(
+                                android.location.LocationManager.NETWORK_PROVIDER);
+                        if (loc == null) loc = lm.getLastKnownLocation(
+                                android.location.LocationManager.GPS_PROVIDER);
+                        if (loc != null) {
+                            lat = loc.getLatitude(); lon = loc.getLongitude();
+                            java.util.List<android.location.Address> a = new android.location.Geocoder(
+                                    launcher, java.util.Locale.getDefault())
+                                    .getFromLocation(lat, lon, 1);
+                            if (a != null && !a.isEmpty() && a.get(0).getLocality() != null)
+                                city = a.get(0).getLocality();
+                        }
+                    } else {
+                        launcher.requestPermissions(new String[]{
+                                android.Manifest.permission.ACCESS_COARSE_LOCATION}, 401);
+                    }
+                } catch (Exception ignored) {}
+                String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
+                        + "&longitude=" + lon
+                        + "&current=temperature_2m,weather_code"
+                        + "&daily=temperature_2m_max,temperature_2m_min,weather_code"
+                        + "&timezone=auto&forecast_days=4";
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                        new java.net.URL(url).openConnection();
+                c.setConnectTimeout(6000); c.setReadTimeout(6000);
+                StringBuilder sb = new StringBuilder();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(c.getInputStream()))) {
+                    String line; while ((line = r.readLine()) != null) sb.append(line);
+                }
+                JSONObject root = new JSONObject(sb.toString());
+                JSONObject cur = root.getJSONObject("current");
+                JSONObject daily = root.getJSONObject("daily");
+                int temp = (int) Math.round(cur.getDouble("temperature_2m"));
+                String desc = weatherText(cur.getInt("weather_code"));
+                StringBuilder days = new StringBuilder();
+                String[] names = {"Oggi", "Domani", "+2", "+3"};
+                for (int i = 0; i < 4; i++) {
+                    if (i > 0) days.append("    ");
+                    days.append(names[i]).append(" ")
+                        .append((int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(i)))
+                        .append("°/")
+                        .append((int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(i)))
+                        .append("°");
+                }
+                String cityF = city, daysF = days.toString();
+                post(() -> {
+                    weatherCity.setText(cityF);
+                    weatherTemp.setText(temp + "°");
+                    weatherDesc.setText(desc);
+                    weatherDays.setText(daysF);
+                });
+            } catch (Exception ignored) {}
+        }).start();
+    }
+    private String weatherText(int code) {
+        if (code == 0) return "Sereno";
+        if (code <= 2) return "Poco nuvoloso";
+        if (code == 3) return "Nuvoloso";
+        if (code == 45 || code == 48) return "Nebbia";
+        if (code >= 51 && code <= 57) return "Pioviggine";
+        if (code >= 61 && code <= 67) return "Pioggia";
+        if (code >= 71 && code <= 77) return "Neve";
+        if (code >= 80 && code <= 82) return "Rovesci";
+        if (code >= 95) return "Temporale";
+        return "";
+    }
     private void chooseWidget() {
         List<AppWidgetProviderInfo> providers = new ArrayList<>(manager.getInstalledProviders());
         Collections.sort(providers, (a, b) -> a.loadLabel(launcher.getPackageManager()).compareToIgnoreCase(b.loadLabel(launcher.getPackageManager())));

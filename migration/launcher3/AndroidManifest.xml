@@ -7,6 +7,7 @@
         </intent>
     </queries>
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <permission android:name="app.fluentlauncher.migration.permission.INSTALL_SHORTCUT" android:protectionLevel="signature" android:label="@string/permlab_install_shortcut" android:description="@string/permdesc_install_shortcut" />
