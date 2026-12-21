@@ -40,6 +40,79 @@ final class FluentIconOverrides {
                 return R.drawable.fluent_icon_people;
             case "com.android.settings":
                 return R.drawable.fluent_icon_settings;
+
+            case "com.azure.authenticator":
+                return R.drawable.fluent_authenticator;
+            case "com.microsoft.azure":
+                return R.drawable.fluent_azure;
+            case "com.microsoft.bing":
+                return R.drawable.fluent_bing;
+            case "com.sec.android.app.popupcalculator":
+            case "com.google.android.calculator":
+            case "com.android.calculator2":
+                return R.drawable.fluent_calculator;
+            case "com.sec.android.app.camera":
+            case "com.google.android.GoogleCamera":
+            case "com.android.camera":
+            case "com.android.camera2":
+                return R.drawable.fluent_camera;
+            case "com.sec.android.app.clockpackage":
+            case "com.google.android.deskclock":
+            case "com.android.deskclock":
+                return R.drawable.fluent_clock;
+            case "com.microsoft.copilot":
+                return R.drawable.fluent_copilot;
+            case "com.microsoft.emmx":
+                return R.drawable.fluent_edge;
+            case "com.microsoft.office.excel":
+                return R.drawable.fluent_excel;
+            case "com.sec.android.app.myfiles":
+            case "com.google.android.documentsui":
+            case "com.android.documentsui":
+                return R.drawable.fluent_explorer;
+            case "com.microsoft.office.officehubrow":
+                return R.drawable.fluent_forms;
+            case "com.google.android.apps.maps":
+            case "app.comaps.google":
+            case "app.comaps.fdroid":
+                return R.drawable.fluent_maps;
+            case "com.microsoft.amp.apps.bingnews":
+                return R.drawable.fluent_msn;
+            case "com.microsoft.skydrive":
+                return R.drawable.fluent_onedrive;
+            case "com.microsoft.office.onenote":
+                return R.drawable.fluent_onenote;
+            case "com.microsoft.office.outlook":
+                return R.drawable.fluent_outlook;
+            case "com.paypal.android.p2pmobile":
+                return R.drawable.fluent_paypal;
+            case "com.sec.android.gallery3d":
+            case "com.google.android.apps.photos":
+            case "com.android.gallery3d":
+                return R.drawable.fluent_photos;
+            case "com.samsung.android.video":
+            case "com.sec.android.app.music":
+                return R.drawable.fluent_player;
+            case "com.microsoft.flow":
+                return R.drawable.fluent_powerautomate;
+            case "com.microsoft.office.powerpoint":
+                return R.drawable.fluent_powerpoint;
+            case "com.sec.android.app.voicenote":
+            case "com.google.android.apps.recorder":
+                return R.drawable.fluent_recorder;
+            case "com.microsoft.sharepoint":
+                return R.drawable.fluent_sharepoint;
+            case "com.microsoft.microsoftsolitairecollection":
+                return R.drawable.fluent_solitaire;
+            case "com.android.vending":
+            case "com.sec.android.app.samsungapps":
+                return R.drawable.fluent_store;
+            case "com.microsoft.teams":
+                return R.drawable.fluent_teams;
+            case "com.microsoft.amp.apps.bingweather":
+                return R.drawable.fluent_weather;
+            case "com.microsoft.office.word":
+                return R.drawable.fluent_word;
             default:
                 return 0;
         }

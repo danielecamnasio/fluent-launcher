@@ -10,8 +10,8 @@ android {
         applicationId 'app.fluentlauncher.migration'
         minSdk 31
         targetSdk 36
-        versionCode 19
-        versionName '0.19-beta'
+        versionCode 20
+        versionName '0.20-beta'
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -19,7 +19,7 @@ android {
         main {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['src', 'WallpaperPicker/src']
-            res.srcDirs = ['res', 'WallpaperPicker/res']
+            res.srcDirs = ['res', 'WallpaperPicker/res', layout.buildDirectory.dir('generated/fluentIcons/res').get().asFile]
         }
     }
 
@@ -66,3 +66,10 @@ tasks.withType(JavaCompile).configureEach {
         '--add-exports=jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED',
     ]
 }
+
+// Built-in Fluent icons live in winlauncher/res; copy them into this build.
+tasks.register('copyFluentIcons', Copy) {
+    from('../../winlauncher/res/drawable-nodpi') { include 'fluent_*.png' }
+    into layout.buildDirectory.dir('generated/fluentIcons/res/drawable-nodpi')
+}
+tasks.named('preBuild').configure { dependsOn 'copyFluentIcons' }
