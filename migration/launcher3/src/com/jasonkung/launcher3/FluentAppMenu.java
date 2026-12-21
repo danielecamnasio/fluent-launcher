@@ -113,6 +113,22 @@ public final class FluentAppMenu {
             CharSequence lb2 = b.getShortLabel() != null ? b.getShortLabel() : b.getLongLabel();
             return String.valueOf(la2).compareToIgnoreCase(String.valueOf(lb2));
         });
+        LinearLayout shortcutZone = null;
+        if (!shortcuts.isEmpty()) {
+            shortcutZone = new LinearLayout(context);
+            shortcutZone.setOrientation(LinearLayout.VERTICAL);
+            GradientDrawable zoneBg = new GradientDrawable();
+            zoneBg.setColor(0xCC3D3D3D);
+            zoneBg.setCornerRadius(dp(context, 12));
+            shortcutZone.setBackground(zoneBg);
+            shortcutZone.setPadding(dp(context, 4), dp(context, 4),
+                    dp(context, 4), dp(context, 4));
+            LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            zlp.setMargins(dp(context, 6), dp(context, 4), dp(context, 6), dp(context, 6));
+            panel.addView(shortcutZone, zlp);
+        }
         int shown = 0;
         for (final ShortcutInfo sc : shortcuts) {
             if (shown++ >= 4) break;
@@ -127,7 +143,7 @@ public final class FluentAppMenu {
                             context.getResources().getDisplayMetrics().densityDpi);
                 }
             } catch (Exception ignored) {}
-            addRow(context, panel, String.valueOf(label), scIcon, () -> {
+            addRow(context, shortcutZone, String.valueOf(label), scIcon, () -> {
                 try {
                     LauncherApps la = (LauncherApps) context
                             .getSystemService(Context.LAUNCHER_APPS_SERVICE);
@@ -135,7 +151,6 @@ public final class FluentAppMenu {
                 } catch (Exception ignored) {}
             }, popup);
         }
-        if (!shortcuts.isEmpty()) addDivider(context, panel);
 
         java.util.List<Action> sorted = new java.util.ArrayList<>(actions);
         sorted.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
