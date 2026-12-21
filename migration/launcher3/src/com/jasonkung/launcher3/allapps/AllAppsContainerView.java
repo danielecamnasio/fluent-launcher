@@ -394,8 +394,9 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         }
 
         MarginLayoutParams lp = (MarginLayoutParams) mSearchContainer.getLayoutParams();
-        lp.leftMargin = padding.left;
-        lp.rightMargin = padding.right;
+        int searchMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        lp.leftMargin = searchMargin;
+        lp.rightMargin = 0;
         mSearchContainer.setLayoutParams(lp);
     }
 
