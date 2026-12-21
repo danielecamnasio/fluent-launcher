@@ -3,7 +3,7 @@ name: Launcher3 migration
 on:
   push:
     branches:
-      - launcher3-base
+      - beta
     paths:
       - '.github/workflows/launcher3-migration.yml'
       - 'migration/**'
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   import-source:
-    if: github.ref == 'refs/heads/launcher3-base'
+    if: github.ref == 'refs/heads/beta'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: launcher3-base
+          ref: beta
           fetch-depth: 0
       - uses: actions/checkout@v7
         with:
@@ -47,7 +47,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- migration/launcher3
             git commit -m "Import Launcher3 upstream and prepare Android 16 build"
-            git push origin HEAD:refs/heads/launcher3-base
+            git push origin HEAD:refs/heads/beta
           fi
           echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
