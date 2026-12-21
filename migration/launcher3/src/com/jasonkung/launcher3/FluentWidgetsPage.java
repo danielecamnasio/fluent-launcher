@@ -285,16 +285,6 @@ public class FluentWidgetsPage extends ScrollView implements Insettable {
                 AppWidgetHostView widget = host.createView(launcher, entry.id, info);
                 FrameLayout frame = new FrameLayout(launcher);
                 frame.addView(widget, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-                // The small menu remains accessible even when a provider consumes long presses.
-                ImageView menu = new ImageView(launcher);
-                menu.setImageResource(R.drawable.fluent_ui_more);
-                menu.setColorFilter(Color.WHITE);
-                menu.setPadding(dp(5), dp(5), dp(5), dp(5));
-                menu.setBackground(shape(0xB02B3544, 18));
-                menu.setContentDescription(getContext().getString(R.string.fluent_edit_widget));
-                menu.setOnClickListener(v -> editWidget(entry, info));
-                FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.TOP | Gravity.END);
-                frame.addView(menu, mp);
                 widget.setPadding(0, 0, 0, 0);
                 widget.setOnLongClickListener(v -> { editWidget(entry, info); return true; });
                 addRow(widgets, frame, dp(entry.height), 10);
