@@ -186,6 +186,8 @@ public class AlphabeticalAppsList {
     private List<AppInfo> mPredictedApps = new ArrayList<>();
     // The of ordered component names as a result of a search query
     private ArrayList<ComponentKey> mSearchResults;
+    private boolean mWorkProfile = false;
+    public void setWorkProfile(boolean work) { mWorkProfile = work; updateAdapterItems(); }
     private HashMap<CharSequence, String> mCachedSectionNames = new HashMap<>();
     private RecyclerView.Adapter mAdapter;
     private AlphabeticIndexCompat mIndexer;
@@ -569,16 +571,20 @@ public class AlphabeticalAppsList {
     }
 
     private List<AppInfo> getFiltersAppInfos() {
-        if (mSearchResults == null) {
-            return mApps;
-        }
-
         ArrayList<AppInfo> result = new ArrayList<>();
-        for (ComponentKey key : mSearchResults) {
-            AppInfo match = mComponentToAppMap.get(key);
-            if (match != null) {
-                result.add(match);
+        List<AppInfo> source;
+        if (mSearchResults == null) {
+            source = mApps;
+        } else {
+            source = new ArrayList<>();
+            for (ComponentKey key : mSearchResults) {
+                AppInfo match = mComponentToAppMap.get(key);
+                if (match != null) source.add(match);
             }
+        }
+        for (AppInfo info : source) {
+            boolean isWork = !info.user.equals(UserHandleCompat.myUserHandle());
+            if (isWork == mWorkProfile) result.add(info);
         }
         return result;
     }

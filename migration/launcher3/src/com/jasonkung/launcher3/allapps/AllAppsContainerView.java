@@ -285,6 +285,19 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         });
 
         mSearchContainer = findViewById(R.id.search_container);
+        final android.widget.TextView personal = findViewById(R.id.profile_personal);
+        final android.widget.TextView work = findViewById(R.id.profile_work);
+        personal.setOnClickListener(v -> {
+            mApps.setWorkProfile(false);
+            personal.setBackgroundResource(R.drawable.fluent_profile_selected);
+            work.setBackground(null);
+        });
+        work.setOnClickListener(v -> {
+            mApps.setWorkProfile(true);
+            work.setBackgroundResource(R.drawable.fluent_profile_selected);
+            personal.setBackground(null);
+        });
+        // Three dots beside search: placeholder for now.
         mSearchInput = (ExtendedEditText) findViewById(R.id.search_box_input);
         mSearchInput.setHint("");
         mElevationController = Utilities.ATLEAST_LOLLIPOP

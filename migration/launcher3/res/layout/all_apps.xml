@@ -56,16 +56,23 @@
             android:clipToPadding="true"
             android:scrollbars="vertical"
             android:focusable="true"
-            android:layout_marginTop="140dp"
+            android:layout_marginTop="186dp"
             android:descendantFocusability="afterDescendants" />
 
         <LinearLayout
-            android:id="@+id/search_container"
             android:layout_width="match_parent"
-            android:saveEnabled="false"
             android:layout_height="@dimen/all_apps_search_bar_height"
             android:layout_gravity="start|top"
             android:layout_marginTop="72dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" >
+
+        <LinearLayout
+            android:id="@+id/search_container"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:saveEnabled="false"
+            android:layout_height="match_parent"
             android:orientation="horizontal"
             android:background="@drawable/all_apps_search_bg" >
 
@@ -91,6 +98,50 @@
                 android:textColorHint="@color/fluent_drawer_text"
                 android:fontFamily="@font/selawik"
                 android:textSize="17sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/drawer_more"
+            android:layout_width="36dp"
+            android:layout_height="42dp"
+            android:padding="6dp"
+            android:rotation="90"
+            android:src="@drawable/fluent_ui_more"
+            android:tint="@color/fluent_drawer_text"
+            android:contentDescription="Altro" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/profile_pill"
+            android:layout_width="220dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_horizontal|top"
+            android:layout_marginTop="138dp"
+            android:orientation="horizontal"
+            android:background="@drawable/fluent_profile_pill" >
+
+            <TextView
+                android:id="@+id/profile_personal"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Personali"
+                android:textColor="#FFFFFFFF"
+                android:fontFamily="@font/selawik"
+                android:textSize="15sp"
+                android:background="@drawable/fluent_profile_selected" />
+
+            <TextView
+                android:id="@+id/profile_work"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="Lavoro"
+                android:textColor="#FFFFFFFF"
+                android:fontFamily="@font/selawik"
+                android:textSize="15sp" />
         </LinearLayout>
 
     </com.jasonkung.launcher3.allapps.AllAppsRecyclerViewContainerView>
