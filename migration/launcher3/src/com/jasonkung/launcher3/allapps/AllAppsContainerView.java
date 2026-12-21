@@ -342,12 +342,12 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                     - 2 * mAppsRecyclerView.getMaxScrollbarWidth();
         DeviceProfile grid = mLauncher.getDeviceProfile();
         grid.updateAppsViewNumCols(getResources(), availableWidth);
-        if (mNumAppsPerRow != 1 || mNumPredictedAppsPerRow != 1) {
-            mNumAppsPerRow = 1;
-            mNumPredictedAppsPerRow = 1;
-            mAppsRecyclerView.setNumAppsPerRow(grid, 1);
-            mAdapter.setNumAppsPerRow(1);
-            mApps.setNumAppsPerRow(1, 1, null);
+        if (mNumAppsPerRow != 4 || mNumPredictedAppsPerRow != 4) {
+            mNumAppsPerRow = 4;
+            mNumPredictedAppsPerRow = 4;
+            mAppsRecyclerView.setNumAppsPerRow(grid, 4);
+            mAdapter.setNumAppsPerRow(4);
+            mApps.setNumAppsPerRow(4, 4, null);
             int inset = (int) (18 * getResources().getDisplayMetrics().density);
             mSearchInput.setPaddingRelative(inset, 0, inset, 0);
         }

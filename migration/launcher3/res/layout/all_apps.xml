@@ -53,10 +53,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_gravity="center_horizontal|top"
-            android:clipToPadding="false"
+            android:clipToPadding="true"
             android:scrollbars="vertical"
             android:focusable="true"
-            android:layout_marginTop="@dimen/all_apps_search_bar_height"
+            android:layout_marginTop="78dp"
             android:descendantFocusability="afterDescendants" />
 
         <LinearLayout

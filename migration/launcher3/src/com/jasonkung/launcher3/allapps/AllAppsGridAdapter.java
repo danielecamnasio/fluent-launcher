@@ -558,6 +558,95 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
         }
     }
 
+
+    private final java.util.HashSet<String> mSelected = new java.util.HashSet<>();
+    private boolean mSelectionMode = false;
+
+    private String appKey(AppInfo info) {
+        return info.componentName.flattenToString();
+    }
+    private void applyCustomName(BubbleTextView icon, AppInfo info) {
+        String custom = mLauncher.getSharedPreferences("fluent_app_names", Context.MODE_PRIVATE)
+                .getString(appKey(info), null);
+        if (custom != null && !custom.isEmpty()) icon.setText(custom);
+        boolean sel = mSelected.contains(appKey(info));
+        icon.setAlpha(sel ? 0.55f : 1f);
+        icon.setBackgroundColor(sel ? 0xFF0067C0 : 0x00000000);
+    }
+    private boolean showAppMenu(final AppInfo info, final BubbleTextView icon) {
+        final String[] items = mSelectionMode
+                ? new String[]{"Rinomina", "Disinstalla", "Aggiungi alla home",
+                        "Fine selezione (" + mSelected.size() + ")"}
+                : new String[]{"Rinomina", "Disinstalla", "Aggiungi alla home", "Seleziona"};
+        new android.app.AlertDialog.Builder(mLauncher,
+                android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(icon.getText())
+                .setItems(items, (dialog, which) -> {
+                    String pkg = info.componentName.getPackageName();
+                    if (which == 0) {
+                        final android.widget.EditText input =
+                                new android.widget.EditText(mLauncher);
+                        input.setText(icon.getText());
+                        input.setSelection(input.getText().length());
+                        new android.app.AlertDialog.Builder(mLauncher,
+                                android.R.style.Theme_Material_Dialog_Alert)
+                                .setTitle("Rinomina")
+                                .setView(input)
+                                .setPositiveButton("Salva", (d, w) -> {
+                                    String name = input.getText().toString().trim();
+                                    mLauncher.getSharedPreferences("fluent_app_names",
+                                            Context.MODE_PRIVATE).edit()
+                                            .putString(appKey(info), name).apply();
+                                    info.title = name;
+                                    notifyDataSetChanged();
+                                })
+                                .setNegativeButton("Annulla", null)
+                                .show();
+                    } else if (which == 1) {
+                        Intent intent = new Intent(Intent.ACTION_DELETE,
+                                Uri.fromParts("package", pkg, null));
+                        mLauncher.startActivity(intent);
+                    } else if (which == 2) {
+                        addToHome(info, icon.getText().toString());
+                    } else if (mSelectionMode) {
+                        mSelectionMode = false;
+                        mSelected.clear();
+                        notifyDataSetChanged();
+                    } else {
+                        mSelectionMode = true;
+                        mSelected.add(appKey(info));
+                        notifyDataSetChanged();
+                        android.widget.Toast.makeText(mLauncher,
+                                "Tocca le app da selezionare", android.widget.Toast.LENGTH_SHORT)
+                                .show();
+                    }
+                })
+                .show();
+        return true;
+    }
+    private void addToHome(AppInfo info, String label) {
+        try {
+            android.content.pm.ShortcutManager sm = mLauncher.getSystemService(
+                    android.content.pm.ShortcutManager.class);
+            if (sm != null && sm.isRequestPinShortcutSupported()) {
+                Intent launch = new Intent(Intent.ACTION_MAIN)
+                        .setComponent(info.componentName)
+                        .addCategory(Intent.CATEGORY_LAUNCHER);
+                android.content.pm.ShortcutInfo shortcut =
+                        new android.content.pm.ShortcutInfo.Builder(mLauncher, appKey(info))
+                                .setShortLabel(label)
+                                .setIcon(android.graphics.drawable.Icon.createWithBitmap(
+                                        info.iconBitmap))
+                                .setIntent(launch)
+                                .build();
+                sm.requestPinShortcut(shortcut, null);
+                return;
+            }
+        } catch (Exception ignored) {}
+        android.widget.Toast.makeText(mLauncher,
+                "Aggiunta alla home non supportata", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         switch (holder.getItemViewType()) {
@@ -570,9 +659,21 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
                 break;
             case ICON_VIEW_TYPE: {
-                AppInfo info = mApps.getAdapterItems().get(position).appInfo;
-                BubbleTextView icon = (BubbleTextView) holder.mContent;
+                final AppInfo info = mApps.getAdapterItems().get(position).appInfo;
+                final BubbleTextView icon = (BubbleTextView) holder.mContent;
                 icon.applyFromApplicationInfo(info);
+                applyCustomName(icon, info);
+                icon.setOnLongClickListener(v -> showAppMenu(info, icon));
+                icon.setOnClickListener(v -> {
+                    if (mSelectionMode) {
+                        String key = appKey(info);
+                        if (mSelected.contains(key)) mSelected.remove(key);
+                        else mSelected.add(key);
+                        notifyDataSetChanged();
+                    } else {
+                        mIconClickListener.onClick(v);
+                    }
+                });
                 icon.setAccessibilityDelegate(
                         LauncherAppState.getInstance().getAccessibilityDelegate());
                 break;

@@ -137,7 +137,7 @@ public class InvariantDeviceProfile {
 
         InvariantDeviceProfile closestProfile = closestProfiles.get(0);
         numRows = closestProfile.numRows;
-        numColumns = closestProfile.numColumns;
+        numColumns = 4; // Fixed four columns on home and extra pages.
         numHotseatIcons = 5; // Four visible cells with the legacy reserved rank.
         hotseatAllAppsRank = (int) (numHotseatIcons / 2);
         defaultLayoutId = closestProfile.defaultLayoutId;
