@@ -370,19 +370,16 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
     }
 
     private void showHiddenApps() {
-        java.util.List<AppInfo> hidden = mApps.getHiddenApps();
+        java.util.Set<String> hidden = mApps.hiddenKeys();
+        java.util.Map<String, android.widget.CheckBox> boxes = new java.util.HashMap<>();
         android.widget.LinearLayout list = new android.widget.LinearLayout(getContext());
         list.setOrientation(android.widget.LinearLayout.VERTICAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         list.setPadding(pad, pad, pad, pad);
-        if (hidden.isEmpty()) {
-            android.widget.TextView empty = new android.widget.TextView(getContext());
-            empty.setText("Nessuna app nascosta");
-            empty.setTextSize(16);
-            list.addView(empty);
-        }
-        final android.app.AlertDialog[] dialogRef = new android.app.AlertDialog[1];
-        for (final AppInfo info : hidden) {
+        for (final AppInfo info : mApps.getAllAppsSorted()) {
+            String pkg = info.componentName.getPackageName();
+            if ("com.sec.android.app.samsungapps".equals(pkg)
+                    || getContext().getPackageName().equals(pkg)) continue;
             android.widget.LinearLayout row = new android.widget.LinearLayout(getContext());
             row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -397,23 +394,25 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
             label.setPadding(pad, 0, 0, 0);
             row.addView(label, new android.widget.LinearLayout.LayoutParams(
                     0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            android.widget.Button show = new android.widget.Button(getContext());
-            show.setText("Mostra");
-            show.setOnClickListener(v -> {
-                mApps.setHidden(info.componentName.flattenToString(), false);
-                if (dialogRef[0] != null) dialogRef[0].dismiss();
-                showHiddenApps();
-            });
-            row.addView(show);
+            android.widget.CheckBox box = new android.widget.CheckBox(getContext());
+            box.setChecked(hidden.contains(info.componentName.flattenToString()));
+            boxes.put(info.componentName.flattenToString(), box);
+            row.addView(box);
             list.addView(row);
         }
         android.widget.ScrollView scroll = new android.widget.ScrollView(getContext());
         scroll.addView(list);
-        dialogRef[0] = new android.app.AlertDialog.Builder(getContext(),
+        new android.app.AlertDialog.Builder(getContext(),
                 android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("App nascoste")
+                .setTitle("Nascondi app")
                 .setView(scroll)
-                .setPositiveButton("Chiudi", null)
+                .setNegativeButton("Annulla", null)
+                .setPositiveButton("Salva", (d, w) -> {
+                    for (java.util.Map.Entry<String, android.widget.CheckBox> e
+                            : boxes.entrySet()) {
+                        mApps.setHidden(e.getKey(), e.getValue().isChecked());
+                    }
+                })
                 .show();
     }
 

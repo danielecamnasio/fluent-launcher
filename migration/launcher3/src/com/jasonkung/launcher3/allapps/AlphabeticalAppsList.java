@@ -211,6 +211,12 @@ public class AlphabeticalAppsList {
                 .compareToIgnoreCase(String.valueOf(b.title)));
         return result;
     }
+    public java.util.List<AppInfo> getAllAppsSorted() {
+        java.util.List<AppInfo> result = new ArrayList<>(mApps);
+        result.sort((a, b) -> String.valueOf(a.title)
+                .compareToIgnoreCase(String.valueOf(b.title)));
+        return result;
+    }
     public void refreshTitles() {
         for (AppInfo info : mApps) {
             String custom = mLauncher.getSharedPreferences("fluent_app_names",
