@@ -145,7 +145,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"App", "▦", "#A0A0A0", android.provider.Settings.ACTION_APPLICATION_SETTINGS},
             {"Account", "●", "#00B7C3", android.provider.Settings.ACTION_SYNC_SETTINGS},
             {"Data/ora e lingua", "◷", "#4CC2FF", android.provider.Settings.ACTION_DATE_SETTINGS},
-            {"Fluent Launcher", "▦", "#4CC2FF", ""},
+            {"Launcher", "▦", "#4CC2FF", ""},
             {"Accessibilità", "♿", "#4CC2FF", android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS},
             {"Privacy e sicurezza", "⛨", "#A0A0A0", android.provider.Settings.ACTION_PRIVACY_SETTINGS},
             {"Aggiornamenti", "⟳", "#4CC2FF", "android.settings.SYSTEM_UPDATE_SETTINGS"},
