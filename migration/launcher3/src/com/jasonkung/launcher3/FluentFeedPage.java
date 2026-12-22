@@ -32,6 +32,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     private final LinearLayout settingsPanel;
     private LinearLayout homeRow;
     private LinearLayout weatherRowRef;
+    private final java.util.List<View> categoryRows = new java.util.ArrayList<>();
+    private TextView settingsTitle;
     private final LinearLayout overviewTab, newsTab;
     private final LinearLayout bar;
     private final boolean dark;
@@ -137,6 +139,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         panel.setOrientation(VERTICAL);
         panel.setPadding(dp(20), dp(24), dp(20), dp(20));
         TextView title = new TextView(launcher);
+        settingsTitle = title;
         title.setText(R.string.fluent_tab_settings);
         title.setTextSize(28);
         title.setTextColor(foreground);
@@ -197,12 +200,13 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 sel.setColor(dark ? 0xFF2C2C2C : 0xFFE8E8E8);
                 sel.setCornerRadius(dp(8));
                 catRow.setBackground(sel);
-                View accentBar = new View(launcher);
-                accentBar.setBackgroundColor(accent);
-                LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(3), dp(20));
-                alp.rightMargin = dp(10);
-                catRow.addView(accentBar, alp);
             }
+            View accentBar = new View(launcher);
+            if (i == 0) accentBar.setBackgroundColor(accent);
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(3), dp(20));
+            alp.rightMargin = dp(10);
+            catRow.addView(accentBar, alp);
+            categoryRows.add(catRow);
             android.widget.ImageView glyph = new android.widget.ImageView(launcher);
             int[] catIcons = {R.drawable.fluent_set_home, R.drawable.fluent_set_system,
                     R.drawable.fluent_set_bluetooth, R.drawable.fluent_set_wifi,
@@ -221,10 +225,10 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             catRow.addView(catLabel);
             if ("Launcher".equals(cat[0])) {
                 catRow.setOnClickListener(v -> {
-                    if (weatherRowRef != null) {
-                        weatherRowRef.setVisibility(
-                                weatherRowRef.getVisibility() == VISIBLE ? GONE : VISIBLE);
-                    }
+                    for (View r : categoryRows) r.setVisibility(GONE);
+                    if (homeRow != null) homeRow.setVisibility(GONE);
+                    if (settingsTitle != null) settingsTitle.setText("Launcher");
+                    if (weatherRowRef != null) weatherRowRef.setVisibility(VISIBLE);
                 });
             } else if (!cat[3].isEmpty()) {
                 catRow.setOnClickListener(v -> {
@@ -451,6 +455,14 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     }
     public void onPageHidden() { showOverview(); }
     public boolean handleBack() {
+        if (weatherRowRef != null && weatherRowRef.getVisibility() == VISIBLE
+                && ((View) settingsPanel.getTag()).getVisibility() == VISIBLE) {
+            weatherRowRef.setVisibility(GONE);
+            for (View r : categoryRows) r.setVisibility(VISIBLE);
+            if (settingsTitle != null) settingsTitle.setText(R.string.fluent_tab_settings);
+            showSettings();
+            return true;
+        }
         if (((View) settingsPanel.getTag()).getVisibility() == VISIBLE) {
             showOverview();
             return true;

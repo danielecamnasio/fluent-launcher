@@ -630,6 +630,7 @@ public class FolderIcon extends FrameLayout implements FolderListener {
     @Override
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
+        if (true) return; // Windows folder: no preview icons on top
 
         if (mFolder == null) return;
         if (mFolder.getItemCount() == 0 && !mAnimating) return;
