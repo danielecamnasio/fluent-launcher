@@ -396,7 +396,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                         w.evaluateJavascript(
                             "(function(){var s=document.createElement('style');"
                             + "s.innerHTML='html{color-scheme:dark!important;background:#191919!important}"
-                            + "body{background:#191919!important}';"
+                            + "body,div,section,article,header,footer,main{background-color:#191919!important;color:#fff!important}"
+                            + "a,p,span,h1,h2,h3,h4{color:#fff!important}';"
                             + "document.head.appendChild(s);})()",
                             null);
                     }
