@@ -3638,7 +3638,8 @@ public class Launcher extends Activity
                         };
                         itemView.postDelayed(pendingHomeMenu, 400);
                     } else {
-                        mWorkspace.startDrag(longClickCellInfo);
+                        try { mWorkspace.startDrag(longClickCellInfo); }
+                        catch (Exception ignored) { }
                     }
                 }
             }
