@@ -189,9 +189,9 @@ public class FolderIcon extends FrameLayout implements FolderListener {
         // Offset the preview background to center this view accordingly
         icon.mPreviewBackground = (ImageView) icon.findViewById(R.id.preview_background);
         lp = (FrameLayout.LayoutParams) icon.mPreviewBackground.getLayoutParams();
-        lp.topMargin = grid.folderBackgroundOffset;
-        lp.width = grid.folderIconSizePx;
-        lp.height = grid.folderIconSizePx;
+        lp.topMargin = 0;
+        lp.width = grid.iconSizePx;
+        lp.height = grid.iconSizePx;
 
         icon.setTag(folderInfo);
         icon.setOnClickListener(launcher);
