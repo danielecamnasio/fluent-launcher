@@ -3603,9 +3603,6 @@ public class Launcher extends Activity
                         final View itemView = v;
                         java.util.List<FluentAppMenu.Action> actions =
                                 new java.util.ArrayList<>();
-                        actions.add(new FluentAppMenu.Action("Sposta",
-                                R.drawable.fluent_ui_overview,
-                                () -> mWorkspace.startDrag(cellInfo)));
                         actions.add(new FluentAppMenu.Action("Rimuovi",
                                 R.drawable.fluent_ui_dismiss, () -> {
                             mWorkspace.removeWorkspaceItem(itemView);
