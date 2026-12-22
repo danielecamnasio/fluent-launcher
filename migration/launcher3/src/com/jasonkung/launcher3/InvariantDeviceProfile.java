@@ -142,7 +142,7 @@ public class InvariantDeviceProfile {
         hotseatAllAppsRank = (int) (numHotseatIcons / 2);
         defaultLayoutId = closestProfile.defaultLayoutId;
         numFolderRows = 3;
-        numFolderColumns = 3;
+        numFolderColumns = 4;
         minAllAppsPredictionColumns = closestProfile.minAllAppsPredictionColumns;
 
         iconSize = interpolatedDeviceProfileOut.iconSize;
