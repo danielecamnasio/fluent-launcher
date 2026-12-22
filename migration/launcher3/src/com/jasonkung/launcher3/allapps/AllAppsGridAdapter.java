@@ -625,14 +625,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     private void addToHome(AppInfo info, String label) {
         try {
             com.jasonkung.launcher3.ShortcutInfo shortcut =
-                    new com.jasonkung.launcher3.ShortcutInfo();
-            shortcut.title = label;
-            shortcut.setIcon(info.iconBitmap);
-            Intent launch = new Intent(Intent.ACTION_MAIN)
-                    .setComponent(info.componentName)
-                    .addCategory(Intent.CATEGORY_LAUNCHER);
-            shortcut.setIntent(launch);
-            shortcut.user = info.user;
+                    new com.jasonkung.launcher3.ShortcutInfo(info);
             com.jasonkung.launcher3.LauncherModel.addItemToDatabase(mLauncher, shortcut,
                     com.jasonkung.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP,
                     0, 0, 0);
