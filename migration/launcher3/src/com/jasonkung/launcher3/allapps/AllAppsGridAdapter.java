@@ -602,6 +602,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                     .setNegativeButton("Annulla", null)
                     .show();
         }));
+        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_overview,
+                () -> addToHome(info, icon.getText().toString())));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.infoAction(mLauncher, pkg));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.uninstallAction(mLauncher, pkg));
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
@@ -654,31 +657,6 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 icon.applyFromApplicationInfo(info);
                 applyCustomName(icon, info);
                 icon.setOnLongClickListener(v -> showAppMenu(info, icon));
-                icon.setOnTouchListener(new android.view.View.OnTouchListener() {
-                    private float downX, downY;
-                    private long downTime;
-                    private boolean added;
-                    @Override
-                    public boolean onTouch(android.view.View v, android.view.MotionEvent e) {
-                        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
-                            downX = e.getX(); downY = e.getY();
-                            downTime = e.getEventTime(); added = false;
-                        } else if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
-                                && !added && e.getEventTime() - downTime > 200
-                                && Math.hypot(e.getX() - downX, e.getY() - downY)
-                                        > 24 * v.getResources().getDisplayMetrics().density) {
-                            added = true;
-                            v.performHapticFeedback(
-                                    android.view.HapticFeedbackConstants.LONG_PRESS,
-                                    android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-                            addToHome(info, icon.getText().toString());
-                            android.widget.Toast.makeText(mLauncher,
-                                    "Aggiunta alla home", android.widget.Toast.LENGTH_SHORT).show();
-                            return true;
-                        }
-                        return false;
-                    }
-                });
                 icon.setOnClickListener(v -> {
                     if (mSelectionMode) {
                         String key = appKey(info);
