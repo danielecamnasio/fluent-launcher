@@ -632,9 +632,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
             int[] xy = new int[2];
             com.jasonkung.launcher3.Workspace ws = mLauncher.getWorkspace();
             com.jasonkung.launcher3.CellLayout page =
-                    (com.jasonkung.launcher3.CellLayout) ws.getPageAt(0);
+                    (com.jasonkung.launcher3.CellLayout) ws.getPageAt(1);
             if (page == null || !page.findVacantCell(1, 1, xy)) xy[0] = xy[1] = 0;
-            long screenId = ws.getScreenIdForPageIndex(0);
+            long screenId = ws.getScreenIdForPageIndex(1);
             com.jasonkung.launcher3.LauncherModel.addItemToDatabase(mLauncher, shortcut,
                     com.jasonkung.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP,
                     screenId, xy[0], xy[1]);
