@@ -621,22 +621,21 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
     }
     private void addToHome(AppInfo info, String label) {
         try {
-            android.content.pm.ShortcutManager sm = mLauncher.getSystemService(
-                    android.content.pm.ShortcutManager.class);
-            if (sm != null && sm.isRequestPinShortcutSupported()) {
-                Intent launch = new Intent(Intent.ACTION_MAIN)
-                        .setComponent(info.componentName)
-                        .addCategory(Intent.CATEGORY_LAUNCHER);
-                android.content.pm.ShortcutInfo shortcut =
-                        new android.content.pm.ShortcutInfo.Builder(mLauncher, appKey(info))
-                                .setShortLabel(label)
-                                .setIcon(android.graphics.drawable.Icon.createWithBitmap(
-                                        info.iconBitmap))
-                                .setIntent(launch)
-                                .build();
-                sm.requestPinShortcut(shortcut, null);
-                return;
-            }
+            com.jasonkung.launcher3.ShortcutInfo shortcut =
+                    new com.jasonkung.launcher3.ShortcutInfo();
+            shortcut.title = label;
+            shortcut.setIcon(info.iconBitmap);
+            Intent launch = new Intent(Intent.ACTION_MAIN)
+                    .setComponent(info.componentName)
+                    .addCategory(Intent.CATEGORY_LAUNCHER);
+            shortcut.setIntent(launch);
+            shortcut.user = info.user;
+            com.jasonkung.launcher3.LauncherModel.addItemToDatabase(mLauncher, shortcut,
+                    com.jasonkung.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP,
+                    0, 0, 0);
+            android.widget.Toast.makeText(mLauncher,
+                    "Aggiunta alla home", android.widget.Toast.LENGTH_SHORT).show();
+            return;
         } catch (Exception ignored) {}
         android.widget.Toast.makeText(mLauncher,
                 "Aggiunta alla home non supportata", android.widget.Toast.LENGTH_SHORT).show();
