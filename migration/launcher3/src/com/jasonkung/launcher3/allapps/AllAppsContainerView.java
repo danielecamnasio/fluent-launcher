@@ -325,7 +325,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                 }));
                 com.jasonkung.launcher3.FluentAppMenu.plainNext = true;
                 com.jasonkung.launcher3.FluentAppMenu.show(getContext(), v,
-                        "Altro", null, null, acts);
+                        "", null, null, acts);
             });
         }
         mSearchInput = (ExtendedEditText) findViewById(R.id.search_box_input);

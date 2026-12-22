@@ -99,7 +99,7 @@ public final class FluentAppMenu {
         name.setTypeface(context.getResources().getFont(R.font.selawik));
         name.setPadding(dp(context, 12), 0, 0, 0);
         header.addView(name);
-        panel.addView(header);
+        if (title != null && !title.isEmpty()) panel.addView(header);
 
         // Quick actions (app shortcuts)
         List<ShortcutInfo> shortcuts = new ArrayList<>();
