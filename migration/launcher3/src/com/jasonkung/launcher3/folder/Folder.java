@@ -218,7 +218,6 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         mContent.setFolder(this);
 
         mFolderName = (ExtendedEditText) findViewById(R.id.folder_name);
-        mFolderName.setVisibility(android.view.View.GONE);
         mFolderName.setOnBackKeyListener(new ExtendedEditText.OnBackKeyListener() {
             @Override
             public boolean onBackKey() {
