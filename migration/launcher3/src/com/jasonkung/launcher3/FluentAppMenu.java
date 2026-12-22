@@ -113,22 +113,9 @@ public final class FluentAppMenu {
             CharSequence lb2 = b.getShortLabel() != null ? b.getShortLabel() : b.getLongLabel();
             return String.valueOf(la2).compareToIgnoreCase(String.valueOf(lb2));
         });
-        LinearLayout shortcutZone = null;
-        if (!shortcuts.isEmpty()) {
-            shortcutZone = new LinearLayout(context);
-            shortcutZone.setOrientation(LinearLayout.VERTICAL);
-            GradientDrawable zoneBg = new GradientDrawable();
-            zoneBg.setColor(0xCC3D3D3D);
-            zoneBg.setCornerRadius(dp(context, 12));
-            shortcutZone.setBackground(zoneBg);
-            shortcutZone.setPadding(dp(context, 4), dp(context, 4),
-                    dp(context, 4), dp(context, 4));
-            LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            zlp.setMargins(dp(context, 2), dp(context, 4), dp(context, 2), dp(context, 2));
-            panel.addView(shortcutZone, zlp);
-        }
+        // App shortcuts live in the outer, transparent acrylic zone of the
+        // panel; the standard actions below get the inner, lighter zone.
+        // (Daniele, feedback on 0.76-beta: the two zones were inverted.)
         int shown = 0;
         for (final ShortcutInfo sc : shortcuts) {
             if (shown++ >= 4) break;
@@ -143,7 +130,7 @@ public final class FluentAppMenu {
                             context.getResources().getDisplayMetrics().densityDpi);
                 }
             } catch (Exception ignored) {}
-            addRow(context, shortcutZone, String.valueOf(label), scIcon, () -> {
+            addRow(context, panel, String.valueOf(label), scIcon, () -> {
                 try {
                     LauncherApps la = (LauncherApps) context
                             .getSystemService(Context.LAUNCHER_APPS_SERVICE);
@@ -152,10 +139,24 @@ public final class FluentAppMenu {
             }, popup);
         }
 
+        // Standard actions (same for every app) in the inner, lighter zone.
+        LinearLayout standardZone = new LinearLayout(context);
+        standardZone.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable zoneBg = new GradientDrawable();
+        zoneBg.setColor(0xCC3D3D3D);
+        zoneBg.setCornerRadius(dp(context, 12));
+        standardZone.setBackground(zoneBg);
+        standardZone.setPadding(dp(context, 4), dp(context, 4),
+                dp(context, 4), dp(context, 4));
+        LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        zlp.setMargins(dp(context, 2), dp(context, 4), dp(context, 2), dp(context, 2));
+        panel.addView(standardZone, zlp);
         java.util.List<Action> sorted = new java.util.ArrayList<>(actions);
         sorted.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
         for (final Action a : sorted) {
-            addRow(context, panel, a.label, a.iconRes, a.run, popup);
+            addRow(context, standardZone, a.label, a.iconRes, a.run, popup);
         }
         if (cancelPill) {
             TextView cancel = new TextView(context);
