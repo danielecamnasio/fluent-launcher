@@ -128,6 +128,10 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
     }
 
     private LinearLayout buildSettingsPanel() {
+        android.app.UiModeManager ui = (android.app.UiModeManager)
+                launcher.getSystemService(android.content.Context.UI_MODE_SERVICE);
+        if (ui != null) ui.setApplicationNightMode(
+                android.app.UiModeManager.MODE_NIGHT_AUTO);
         LinearLayout panel = new LinearLayout(launcher);
         panel.setOrientation(VERTICAL);
         panel.setPadding(dp(20), dp(24), dp(20), dp(20));
@@ -225,37 +229,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             clp.topMargin = i == 0 ? dp(16) : dp(2);
             panel.addView(catRow, clp);
         }
-        LinearLayout row = new LinearLayout(launcher);
-        row.setOrientation(HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(14), dp(16), dp(14));
-        row.setBackground(material(true, false, 12));
-        TextView label = new TextView(launcher);
-        label.setText(R.string.fluent_dark_theme);
-        label.setTextSize(17);
-        label.setTextColor(foreground);
-        label.setTypeface(getResources().getFont(R.font.selawik));
-        row.addView(label, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        android.widget.Switch toggle = new android.widget.Switch(launcher);
-        toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
-        toggle.setTrackTintList(new android.content.res.ColorStateList(
-                new int[][]{{android.R.attr.state_checked}, {-android.R.attr.state_checked}},
-                new int[]{0xFF0067C0, 0xFF5A5A5A}));
-        toggle.setChecked(dark);
-        toggle.setOnCheckedChangeListener((v, checked) -> {
-            android.app.UiModeManager ui = (android.app.UiModeManager)
-                    launcher.getSystemService(android.content.Context.UI_MODE_SERVICE);
-            if (ui != null) {
-                ui.setApplicationNightMode(checked
-                        ? android.app.UiModeManager.MODE_NIGHT_YES
-                        : android.app.UiModeManager.MODE_NIGHT_NO);
-            }
-        });
-        row.addView(toggle);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(20);
-        panel.addView(row, lp);
         LinearLayout weatherRow = new LinearLayout(launcher);
         weatherRow.setOrientation(HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -284,7 +257,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         weatherRow.addView(weatherToggle);
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        wlp.topMargin = dp(12);
+        wlp.topMargin = dp(20);
         panel.addView(weatherRow, wlp);
         return panel;
     }
