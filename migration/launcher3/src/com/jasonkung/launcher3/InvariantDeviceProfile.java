@@ -141,8 +141,8 @@ public class InvariantDeviceProfile {
         numHotseatIcons = 5; // Four visible cells with the legacy reserved rank.
         hotseatAllAppsRank = (int) (numHotseatIcons / 2);
         defaultLayoutId = closestProfile.defaultLayoutId;
-        numFolderRows = 3;
-        numFolderColumns = 4;
+        numFolderRows = 2;
+        numFolderColumns = 3;
         minAllAppsPredictionColumns = closestProfile.minAllAppsPredictionColumns;
 
         iconSize = interpolatedDeviceProfileOut.iconSize;
