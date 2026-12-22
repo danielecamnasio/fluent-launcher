@@ -188,6 +188,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"Accessibilità", "♿", "#4CC2FF", android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS},
             {"Privacy e sicurezza", "⛨", "#A0A0A0", android.provider.Settings.ACTION_PRIVACY_SETTINGS},
             {"Aggiornamenti", "⟳", "#4CC2FF", "android.settings.SYSTEM_UPDATE_SETTINGS"},
+            {"Sfondi", "▦", "#4CC2FF", ""},
         };
         for (int i = 0; i < categories.length; i++) {
             final String[] cat = categories[i];
@@ -213,7 +214,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                     R.drawable.fluent_set_personal, R.drawable.fluent_set_apps,
                     R.drawable.fluent_set_account, R.drawable.fluent_set_clock,
                     R.drawable.fluent_set_launcher, R.drawable.fluent_set_access,
-                    R.drawable.fluent_set_privacy, R.drawable.fluent_set_update};
+                    R.drawable.fluent_set_privacy, R.drawable.fluent_set_update,
+                    R.drawable.fluent_ui_wallpaper};
             glyph.setImageResource(catIcons[i]);
             catRow.addView(glyph, new LinearLayout.LayoutParams(dp(28), dp(28)));
             TextView catLabel = new TextView(launcher);
