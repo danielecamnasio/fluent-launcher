@@ -561,6 +561,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
 
     private final java.util.HashSet<String> mSelected = new java.util.HashSet<>();
     private boolean mSelectionMode = false;
+    public void clearSelection() {
+        if (mSelectionMode) { mSelectionMode = false; mSelected.clear(); notifyDataSetChanged(); }
+    }
 
     private String appKey(AppInfo info) {
         return info.componentName.flattenToString();

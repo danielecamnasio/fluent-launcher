@@ -267,6 +267,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         // Reset the search bar and base recycler view after transitioning home
         mSearchBarController.reset();
         mAppsRecyclerView.reset();
+        mAdapter.clearSelection();
     }
 
     @Override

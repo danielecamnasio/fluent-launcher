@@ -381,6 +381,8 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             cookies.setAcceptCookie(true);
             String consent = "MSCC=NR; Domain=.msn.com; Path=/; Max-Age=31536000";
             cookies.setCookie("https://www.msn.com", consent);
+            if (dark) cookies.setCookie("https://www.msn.com",
+                    "MUIDB=dark; Domain=.msn.com; Path=/; Max-Age=31536000");
             cookies.setCookie("https://www.microsoft.com", "MSCC=NR; Domain=.microsoft.com; Path=/; Max-Age=31536000");
             cookies.flush();
             CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
