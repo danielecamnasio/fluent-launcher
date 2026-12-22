@@ -27,7 +27,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:drawablePadding="4dp"
-        android:drawableTop="@drawable/fluent_trash"
+        android:drawableTop="@drawable/fluent_trash_windows"
         android:fontFamily="@font/selawik"
         android:gravity="center_horizontal"
         android:text="Cestino"
