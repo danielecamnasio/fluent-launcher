@@ -3627,6 +3627,9 @@ public class Launcher extends Activity
                         }
                         final android.graphics.Bitmap bmpF = bmp;
                         final String titleF = String.valueOf(itemInfo.title);
+                        itemView.performHapticFeedback(
+                                HapticFeedbackConstants.LONG_PRESS,
+                                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                         pendingHomeDrag = cellInfo;
                         pendingHomeX = drawerDownX;
                         pendingHomeY = drawerDownY;

@@ -574,6 +574,8 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
         icon.setBackgroundColor(sel ? 0xFF0067C0 : 0x00000000);
     }
     private boolean showAppMenu(final AppInfo info, final BubbleTextView icon) {
+        icon.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS,
+                android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         String pkg = info.componentName.getPackageName();
         java.util.List<com.jasonkung.launcher3.FluentAppMenu.Action> actions =
                 new java.util.ArrayList<>();
@@ -677,6 +679,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                                 && Math.hypot(e.getX() - downX, e.getY() - downY)
                                         > 24 * v.getResources().getDisplayMetrics().density) {
                             added = true;
+                            v.performHapticFeedback(
+                                    android.view.HapticFeedbackConstants.LONG_PRESS,
+                                    android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                             addToHome(info, icon.getText().toString());
                             android.widget.Toast.makeText(mLauncher,
                                     "Aggiunta alla home", android.widget.Toast.LENGTH_SHORT).show();
