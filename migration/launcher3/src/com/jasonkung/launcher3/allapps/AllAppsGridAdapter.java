@@ -599,9 +599,6 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                     .setNegativeButton("Annulla", null)
                     .show();
         }));
-        actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
-                "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_add,
-                () -> addToHome(info, icon.getText().toString())));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.infoAction(mLauncher, pkg));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.uninstallAction(mLauncher, pkg));
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
@@ -672,7 +669,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                             downX = e.getX(); downY = e.getY();
                             downTime = e.getEventTime(); added = false;
                         } else if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
-                                && !added && e.getEventTime() - downTime > 350
+                                && !added && e.getEventTime() - downTime > 200
                                 && Math.hypot(e.getX() - downX, e.getY() - downY)
                                         > 24 * v.getResources().getDisplayMetrics().density) {
                             added = true;
