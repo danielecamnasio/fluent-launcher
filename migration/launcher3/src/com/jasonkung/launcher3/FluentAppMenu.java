@@ -24,6 +24,7 @@ import java.util.List;
 
 /** Fluent contextual menu for app icons, in the drawer and on the home screen. */
 public final class FluentAppMenu {
+    private static int textColor = Color.WHITE;
     public static final class Action {
         final String label;
         final int iconRes;
@@ -46,11 +47,15 @@ public final class FluentAppMenu {
 
     public static void show(final Context context, View anchor, String title, Bitmap icon,
                             String packageName, List<Action> actions, boolean cancelPill) {
+        boolean dark = (context.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        textColor = dark ? Color.WHITE : 0xFF202020;
         LinearLayout panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(context, 6), dp(context, 8), dp(context, 6), dp(context, 6));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xD92C2C2C); // slight acrylic transparency
+        bg.setColor(dark ? 0xD92C2C2C : 0xE6F3F3F3); // slight acrylic transparency
         bg.setCornerRadius(dp(context, 16));
         panel.setBackground(bg);
         panel.setElevation(dp(context, 12));
@@ -88,7 +93,7 @@ public final class FluentAppMenu {
         }
         TextView name = new TextView(context);
         name.setText(title);
-        name.setTextColor(Color.WHITE);
+        name.setTextColor(textColor);
         name.setTextSize(16);
         name.setTypeface(context.getResources().getFont(R.font.selawik));
         name.setPadding(dp(context, 12), 0, 0, 0);
@@ -143,7 +148,7 @@ public final class FluentAppMenu {
         LinearLayout standardZone = new LinearLayout(context);
         standardZone.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable zoneBg = new GradientDrawable();
-        zoneBg.setColor(0xCC3D3D3D);
+        zoneBg.setColor(dark ? 0xCC3D3D3D : 0xCCFFFFFF);
         zoneBg.setCornerRadius(dp(context, 12));
         standardZone.setBackground(zoneBg);
         standardZone.setPadding(dp(context, 4), dp(context, 4),
@@ -214,7 +219,7 @@ public final class FluentAppMenu {
         }
         TextView t = new TextView(context);
         t.setText(label);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(textColor);
         t.setTextSize(15);
         t.setTypeface(context.getResources().getFont(R.font.selawik));
         t.setPadding(icon != null ? dp(context, 14) : dp(context, 34), 0, 0, 0);
@@ -241,7 +246,7 @@ public final class FluentAppMenu {
         }
         TextView t = new TextView(context);
         t.setText(label);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(textColor);
         t.setTextSize(15);
         t.setTypeface(context.getResources().getFont(R.font.selawik));
         t.setPadding(iconRes != 0 ? dp(context, 14) : dp(context, 36), 0, 0, 0);
