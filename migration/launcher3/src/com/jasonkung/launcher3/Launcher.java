@@ -1652,6 +1652,7 @@ public class Launcher extends Activity
         dragController.setMoveTarget(mWorkspace);
         dragController.addDropTarget(mWorkspace);
         if (mSearchDropTargetBar != null) {
+            mSearchDropTargetBar.setVisibility(android.view.View.GONE);
             mSearchDropTargetBar.setup(this, dragController);
             mSearchDropTargetBar.setQsbSearchBar(getOrCreateQsbBar());
         }
