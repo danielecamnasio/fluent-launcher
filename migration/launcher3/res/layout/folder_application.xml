@@ -16,4 +16,5 @@
 
 <com.jasonkung.launcher3.BubbleTextView xmlns:android="http://schemas.android.com/apk/res/android"
    style="@style/Icon.Folder"
-   android:focusable="true" />
+   android:focusable="true"
+   android:textColor="#FFFFFFFF" />
