@@ -542,9 +542,7 @@ public class AlphabeticalAppsList {
             if (hasNoFilteredResults()) {
                 mAdapterItems.add(AdapterItem.asEmptySearch(position++));
             } else {
-                mAdapterItems.add(AdapterItem.asDivider(position++));
             }
-            mAdapterItems.add(AdapterItem.asMarketSearch(position++));
         }
 
         // Merge multiple sections together as requested by the merge strategy for this device
