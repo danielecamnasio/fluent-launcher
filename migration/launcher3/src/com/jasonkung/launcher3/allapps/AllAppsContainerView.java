@@ -303,7 +303,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                 java.util.List<com.jasonkung.launcher3.FluentAppMenu.Action> acts =
                         new java.util.ArrayList<>();
                 acts.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
-                        "App nascoste", R.drawable.fluent_ui_overview,
+                        "Nascondi app", R.drawable.fluent_ui_overview,
                         this::showHiddenApps));
                 com.jasonkung.launcher3.FluentAppMenu.show(getContext(), v,
                         "Altro", null, null, acts);
