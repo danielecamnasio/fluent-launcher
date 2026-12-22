@@ -94,7 +94,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 selected ? (dark ? new int[]{0xFF202020, 0xFF202020} : new int[]{0xFFF8FBFF, 0xE2D9ECFA})
                 : acrylic ? (dark ? new int[]{0xFF2C2C2C, 0xFF2C2C2C} : new int[]{0xF5FAFDFF, 0xE9DFECF9})
-                : (dark ? new int[]{0xFF191919, 0xFF191919} : new int[]{0xC6EAF3FA, 0xE0F5F7FA}));
+                : (dark ? new int[]{0xCC191919, 0xCC191919} : new int[]{0xB3EAF3FA, 0xCCF5F7FA}));
         d.setCornerRadius(dp(radius));
         // The bottom strip is not boxed: no outline around it.
         return d;
