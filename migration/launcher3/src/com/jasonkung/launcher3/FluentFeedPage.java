@@ -181,6 +181,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"Bluetooth e dispositivi", "ᛒ", "#4CC2FF", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS},
             {"Rete e Internet", "≋", "#4CC2FF", android.provider.Settings.ACTION_WIRELESS_SETTINGS},
             {"Personalizzazione", "✎", "#FFB900", android.provider.Settings.ACTION_DISPLAY_SETTINGS},
+            {"Sfondi", "▦", "#4CC2FF", ""},
             {"App", "▦", "#A0A0A0", android.provider.Settings.ACTION_APPLICATION_SETTINGS},
             {"Account", "●", "#00B7C3", android.provider.Settings.ACTION_SYNC_SETTINGS},
             {"Data/ora e lingua", "◷", "#4CC2FF", android.provider.Settings.ACTION_DATE_SETTINGS},
@@ -188,7 +189,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"Accessibilità", "♿", "#4CC2FF", android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS},
             {"Privacy e sicurezza", "⛨", "#A0A0A0", android.provider.Settings.ACTION_PRIVACY_SETTINGS},
             {"Aggiornamenti", "⟳", "#4CC2FF", "android.settings.SYSTEM_UPDATE_SETTINGS"},
-            {"Sfondi", "▦", "#4CC2FF", ""},
         };
         for (int i = 0; i < categories.length; i++) {
             final String[] cat = categories[i];
@@ -211,11 +211,11 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             android.widget.ImageView glyph = new android.widget.ImageView(launcher);
             int[] catIcons = {R.drawable.fluent_set_home, R.drawable.fluent_set_system,
                     R.drawable.fluent_set_bluetooth, R.drawable.fluent_set_wifi,
-                    R.drawable.fluent_set_personal, R.drawable.fluent_set_apps,
+                    R.drawable.fluent_set_personal, R.drawable.fluent_ui_wallpaper,
+                    R.drawable.fluent_set_apps,
                     R.drawable.fluent_set_account, R.drawable.fluent_set_clock,
                     R.drawable.fluent_set_launcher, R.drawable.fluent_set_access,
-                    R.drawable.fluent_set_privacy, R.drawable.fluent_set_update,
-                    R.drawable.fluent_ui_wallpaper};
+                    R.drawable.fluent_set_privacy, R.drawable.fluent_set_update};
             glyph.setImageResource(catIcons[i]);
             catRow.addView(glyph, new LinearLayout.LayoutParams(dp(28), dp(28)));
             TextView catLabel = new TextView(launcher);
