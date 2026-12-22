@@ -663,6 +663,28 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                 icon.applyFromApplicationInfo(info);
                 applyCustomName(icon, info);
                 icon.setOnLongClickListener(v -> showAppMenu(info, icon));
+                icon.setOnTouchListener(new android.view.View.OnTouchListener() {
+                    private float downX, downY;
+                    private long downTime;
+                    private boolean added;
+                    @Override
+                    public boolean onTouch(android.view.View v, android.view.MotionEvent e) {
+                        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                            downX = e.getX(); downY = e.getY();
+                            downTime = e.getEventTime(); added = false;
+                        } else if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
+                                && !added && e.getEventTime() - downTime > 350
+                                && Math.hypot(e.getX() - downX, e.getY() - downY)
+                                        > 24 * v.getResources().getDisplayMetrics().density) {
+                            added = true;
+                            addToHome(info, icon.getText().toString());
+                            android.widget.Toast.makeText(mLauncher,
+                                    "Aggiunta alla home", android.widget.Toast.LENGTH_SHORT).show();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
                 icon.setOnClickListener(v -> {
                     if (mSelectionMode) {
                         String key = appKey(info);
