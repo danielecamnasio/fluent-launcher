@@ -305,6 +305,24 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                 acts.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
                         "Nascondi app", R.drawable.fluent_ui_overview,
                         this::showHiddenApps));
+                acts.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
+                        "Aggiorna", R.drawable.fluent_ui_settings, () -> {
+                    try {
+                        android.content.Intent intent = new android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("samsungapps://UpdateCheck"));
+                        intent.setPackage("com.sec.android.app.samsungapps");
+                        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        getContext().startActivity(intent);
+                    } catch (Exception e) {
+                        try {
+                            android.content.Intent launch = getContext().getPackageManager()
+                                    .getLaunchIntentForPackage(
+                                            "com.sec.android.app.samsungapps");
+                            if (launch != null) getContext().startActivity(launch);
+                        } catch (Exception ignored) {}
+                    }
+                }));
                 com.jasonkung.launcher3.FluentAppMenu.show(getContext(), v,
                         "Altro", null, null, acts);
             });

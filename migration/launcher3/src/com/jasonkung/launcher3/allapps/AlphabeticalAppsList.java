@@ -623,7 +623,11 @@ public class AlphabeticalAppsList {
         for (AppInfo info : source) {
             boolean isWork = !info.user.equals(UserHandleCompat.myUserHandle());
             if (isWork == mWorkProfile
-                    && !hidden.contains(info.componentName.flattenToString())) {
+                    && !hidden.contains(info.componentName.flattenToString())
+                    && !"com.sec.android.app.samsungapps".equals(
+                            info.componentName.getPackageName())
+                    && !mLauncher.getPackageName().equals(
+                            info.componentName.getPackageName())) {
                 result.add(info);
             }
         }
