@@ -3866,6 +3866,20 @@ public class Launcher extends Activity
                 // Released while still: show the menu right away.
                 mWorkspace.post(menu);
             }
+        } else if (mState == State.APPS && action == MotionEvent.ACTION_MOVE
+                && drawerDownX > 40 * getResources().getDisplayMetrics().density
+                && drawerDownX < getWindow().getDecorView().getWidth()
+                        - 40 * getResources().getDisplayMetrics().density) {
+            float dx = event.getX() - drawerDownX;
+            float dy = Math.abs(event.getY() - drawerDownY);
+            float density = getResources().getDisplayMetrics().density;
+            if (Math.abs(dx) > 72 * density && Math.abs(dx) > dy * 1.5f && mAppsView != null) {
+                mAppsView.fluentSetWorkProfile(dx < 0);
+                drawerDownX = event.getX();
+                drawerDownY = event.getY();
+                return true;
+            }
+            return super.dispatchTouchEvent(event);
         } else if (drawerSwipeConsumed) {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 drawerSwipeConsumed = false;

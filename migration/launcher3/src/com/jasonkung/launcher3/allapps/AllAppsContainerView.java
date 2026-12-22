@@ -287,12 +287,16 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         mSearchContainer = findViewById(R.id.search_container);
         final android.widget.TextView personal = findViewById(R.id.profile_personal);
         final android.widget.TextView work = findViewById(R.id.profile_work);
+        fluentPersonal = personal;
+        fluentWork = work;
         personal.setOnClickListener(v -> {
+            fluentWorkProfile = false;
             mApps.setWorkProfile(false);
             personal.setBackgroundResource(R.drawable.fluent_profile_selected);
             work.setBackground(null);
         });
         work.setOnClickListener(v -> {
+            fluentWorkProfile = true;
             mApps.setWorkProfile(true);
             work.setBackgroundResource(R.drawable.fluent_profile_selected);
             personal.setBackground(null);
@@ -370,6 +374,20 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         mLauncher.updateOverlayBounds(newBounds);
     }
 
+    private android.widget.TextView fluentPersonal;
+    private android.widget.TextView fluentWork;
+    private boolean fluentWorkProfile;
+    public void fluentSetWorkProfile(boolean workProfile) {
+        fluentWorkProfile = workProfile;
+        mApps.setWorkProfile(workProfile);
+        if (fluentPersonal != null && fluentWork != null) {
+            fluentPersonal.setBackgroundResource(workProfile ? 0 : R.drawable.fluent_profile_selected);
+            if (!workProfile) fluentWork.setBackground(null);
+            fluentWork.setBackgroundResource(workProfile ? R.drawable.fluent_profile_selected : 0);
+            if (workProfile) fluentPersonal.setBackground(null);
+        }
+    }
+    public boolean fluentIsWorkProfile() { return fluentWorkProfile; }
     private void showHiddenApps() {
         java.util.Set<String> hidden = mApps.hiddenKeys();
         java.util.Map<String, android.widget.CheckBox> boxes = new java.util.HashMap<>();
