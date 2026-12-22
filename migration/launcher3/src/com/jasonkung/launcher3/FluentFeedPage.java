@@ -181,7 +181,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"Bluetooth e dispositivi", "ᛒ", "#4CC2FF", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS},
             {"Rete e Internet", "≋", "#4CC2FF", android.provider.Settings.ACTION_WIRELESS_SETTINGS},
             {"Personalizzazione", "✎", "#FFB900", android.provider.Settings.ACTION_DISPLAY_SETTINGS},
-            {"Sfondi", "▦", "#4CC2FF", ""},
+            {"Sfondi", "▦", "#4CC2FF", "android.settings.WALLPAPER_SETTINGS"},
             {"App", "▦", "#A0A0A0", android.provider.Settings.ACTION_APPLICATION_SETTINGS},
             {"Account", "●", "#00B7C3", android.provider.Settings.ACTION_SYNC_SETTINGS},
             {"Data/ora e lingua", "◷", "#4CC2FF", android.provider.Settings.ACTION_DATE_SETTINGS},
