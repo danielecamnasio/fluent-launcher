@@ -323,6 +323,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
                         } catch (Exception ignored) {}
                     }
                 }));
+                com.jasonkung.launcher3.FluentAppMenu.plainNext = true;
                 com.jasonkung.launcher3.FluentAppMenu.show(getContext(), v,
                         "Altro", null, null, acts);
             });

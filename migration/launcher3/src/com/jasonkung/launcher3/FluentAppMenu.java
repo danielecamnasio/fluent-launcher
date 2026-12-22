@@ -25,6 +25,7 @@ import java.util.List;
 /** Fluent contextual menu for app icons, in the drawer and on the home screen. */
 public final class FluentAppMenu {
     private static int textColor = Color.WHITE;
+    public static boolean plainNext;
     public static final class Action {
         final String label;
         final int iconRes;
@@ -147,10 +148,13 @@ public final class FluentAppMenu {
         // Standard actions (same for every app) in the inner, lighter zone.
         LinearLayout standardZone = new LinearLayout(context);
         standardZone.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable zoneBg = new GradientDrawable();
-        zoneBg.setColor(dark ? 0xCC3D3D3D : 0xCCFFFFFF);
-        zoneBg.setCornerRadius(dp(context, 12));
-        standardZone.setBackground(zoneBg);
+        if (!plainNext) {
+            GradientDrawable zoneBg = new GradientDrawable();
+            zoneBg.setColor(dark ? 0xCC3D3D3D : 0xCCFFFFFF);
+            zoneBg.setCornerRadius(dp(context, 12));
+            standardZone.setBackground(zoneBg);
+        }
+        plainNext = false;
         standardZone.setPadding(dp(context, 4), dp(context, 4),
                 dp(context, 4), dp(context, 4));
         LinearLayout.LayoutParams zlp = new LinearLayout.LayoutParams(

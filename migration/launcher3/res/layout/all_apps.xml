@@ -102,9 +102,9 @@
 
         <ImageView
             android:id="@+id/drawer_more"
-            android:layout_width="24dp"
+            android:layout_width="36dp"
             android:layout_height="42dp"
-            android:padding="6dp"
+            android:padding="2dp"
             android:rotation="90"
             android:src="@drawable/fluent_ui_more"
             android:tint="@color/fluent_drawer_text"
