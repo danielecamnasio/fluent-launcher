@@ -105,7 +105,7 @@ public final class FluentAppMenu {
         List<ShortcutInfo> shortcuts = new ArrayList<>();
         try {
             LauncherApps la = (LauncherApps) context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
-            if (la != null && la.hasShortcutHostPermission()) {
+            if (packageName != null && la != null && la.hasShortcutHostPermission()) {
                 LauncherApps.ShortcutQuery q = new LauncherApps.ShortcutQuery()
                         .setPackage(packageName)
                         .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC
