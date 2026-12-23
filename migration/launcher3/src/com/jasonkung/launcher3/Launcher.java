@@ -3586,7 +3586,7 @@ public class Launcher extends Activity
                         mHotseat.getOrderInHotseat(
                                 longClickCellInfo.cellX,
                                 longClickCellInfo.cellY));
-                if (itemUnderLongClick instanceof Folder) {
+                if (itemUnderLongClick instanceof FolderIcon) {
                     mWorkspace.startDrag(longClickCellInfo);
                 } else if (!isAllAppsButton) {
                     ItemInfo itemInfo = (ItemInfo) v.getTag();
