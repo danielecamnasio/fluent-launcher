@@ -3587,11 +3587,14 @@ public class Launcher extends Activity
                                 longClickCellInfo.cellX,
                                 longClickCellInfo.cellY));
                 if (itemUnderLongClick instanceof FolderIcon) {
-                    try {
-                        mWorkspace.startDrag(longClickCellInfo);
-                    } catch (Throwable t) {
-                        itemUnderLongClick.setVisibility(View.VISIBLE);
-                    }
+                    final CellLayout.CellInfo folderDrag = longClickCellInfo;
+                    pendingHomeDrag = folderDrag;
+                    pendingHomeX = drawerDownX;
+                    pendingHomeY = drawerDownY;
+                    pendingHomeMenu = () -> {
+                        pendingHomeMenu = null;
+                        pendingHomeDrag = null;
+                    };
                 } else if (!isAllAppsButton) {
                     ItemInfo itemInfo = (ItemInfo) v.getTag();
                     String pkg = null;
