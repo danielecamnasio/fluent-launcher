@@ -239,7 +239,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                         if ("Sfondi".equals(cat[0])) {
                             intent = new Intent();
                             intent.setClassName("com.android.settings",
-                                    "com.samsung.android.settings.wallpaper.WallpaperSettings");
+                                    "com.android.settings.Settings$WallpaperSettingsActivity");
                         } else {
                             intent = new Intent(cat[3]);
                         }
