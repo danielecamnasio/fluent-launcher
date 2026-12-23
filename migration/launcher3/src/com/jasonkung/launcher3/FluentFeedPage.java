@@ -181,7 +181,6 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             {"Bluetooth e dispositivi", "ᛒ", "#4CC2FF", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS},
             {"Rete e Internet", "≋", "#4CC2FF", android.provider.Settings.ACTION_WIRELESS_SETTINGS},
             {"Personalizzazione", "✎", "#FFB900", android.provider.Settings.ACTION_DISPLAY_SETTINGS},
-            {"Sfondi", "▦", "#4CC2FF", "android.settings.WALLPAPER_SETTINGS"},
             {"App", "▦", "#A0A0A0", android.provider.Settings.ACTION_APPLICATION_SETTINGS},
             {"Account", "●", "#00B7C3", android.provider.Settings.ACTION_SYNC_SETTINGS},
             {"Data/ora e lingua", "◷", "#4CC2FF", android.provider.Settings.ACTION_DATE_SETTINGS},
@@ -211,7 +210,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             android.widget.ImageView glyph = new android.widget.ImageView(launcher);
             int[] catIcons = {R.drawable.fluent_set_home, R.drawable.fluent_set_system,
                     R.drawable.fluent_set_bluetooth, R.drawable.fluent_set_wifi,
-                    R.drawable.fluent_set_personal, R.drawable.fluent_ui_wallpaper,
+                    R.drawable.fluent_set_personal,
                     R.drawable.fluent_set_apps,
                     R.drawable.fluent_set_account, R.drawable.fluent_set_clock,
                     R.drawable.fluent_set_launcher, R.drawable.fluent_set_access,
@@ -236,13 +235,7 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 catRow.setOnClickListener(v -> {
                     try {
                         Intent intent;
-                        if ("Sfondi".equals(cat[0])) {
-                            intent = new Intent();
-                            intent.setClassName("com.android.settings",
-                                    "com.android.settings.Settings$WallpaperSettingsActivity");
-                        } else {
-                            intent = new Intent(cat[3]);
-                        }
+                        intent = new Intent(cat[3]);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         launcher.startActivity(intent);
                     } catch (Exception ignored) {}
