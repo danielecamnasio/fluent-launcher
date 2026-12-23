@@ -3587,7 +3587,11 @@ public class Launcher extends Activity
                                 longClickCellInfo.cellX,
                                 longClickCellInfo.cellY));
                 if (itemUnderLongClick instanceof FolderIcon) {
-                    mWorkspace.startDrag(longClickCellInfo);
+                    try {
+                        mWorkspace.startDrag(longClickCellInfo);
+                    } catch (Throwable t) {
+                        itemUnderLongClick.setVisibility(View.VISIBLE);
+                    }
                 } else if (!isAllAppsButton) {
                     ItemInfo itemInfo = (ItemInfo) v.getTag();
                     String pkg = null;
