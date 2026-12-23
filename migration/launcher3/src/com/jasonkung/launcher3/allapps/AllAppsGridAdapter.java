@@ -603,7 +603,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
                     .show();
         }));
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
-                "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_overview,
+                "Aggiungi alla home", com.jasonkung.launcher3.R.drawable.fluent_ui_add,
                 () -> addToHome(info, icon.getText().toString())));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.infoAction(mLauncher, pkg));
         actions.add(com.jasonkung.launcher3.FluentAppMenu.uninstallAction(mLauncher, pkg));
