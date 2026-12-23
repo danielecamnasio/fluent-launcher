@@ -2364,10 +2364,7 @@ public class Workspace extends PagedView
     public void startDrag(CellLayout.CellInfo cellInfo, boolean accessible) {
         View child = cellInfo.cell;
 
-        // Make sure the drag was started by a long press as opposed to a long click.
-        if (!child.isInTouchMode()) {
-            return;
-        }
+        // Fluent: allow folder drag started from pending move handling.
 
         mDragInfo = cellInfo;
         child.setVisibility(INVISIBLE);
