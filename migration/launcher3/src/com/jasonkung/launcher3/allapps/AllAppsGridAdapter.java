@@ -638,6 +638,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
             com.jasonkung.launcher3.LauncherModel.addItemToDatabase(mLauncher, shortcut,
                     com.jasonkung.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP,
                     screenId, xy[0], xy[1]);
+            mLauncher.reloadWorkspace();
             android.widget.Toast.makeText(mLauncher,
                     "Aggiunta alla home", android.widget.Toast.LENGTH_SHORT).show();
             return;

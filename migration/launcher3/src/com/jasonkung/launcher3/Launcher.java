@@ -2081,6 +2081,10 @@ public class Launcher extends Activity
         return mWidgetsView;
     }
 
+    public void reloadWorkspace() {
+        mModel.resetLoadedState(false, true);
+        mModel.startLoader(PagedView.INVALID_RESTORE_PAGE);
+    }
     public Workspace getWorkspace() {
         return mWorkspace;
     }
