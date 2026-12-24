@@ -3576,11 +3576,8 @@ public class Launcher extends Activity
                 // User long pressed on empty space
                 mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                         HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-                if (mWorkspace.isInOverviewMode()) {
-                    mWorkspace.startReordering(v);
-                } else {
-                    showOverviewMode(true);
-                }
+                // Fluent: long press on empty home does nothing; empty
+                // pages are removed automatically, no overview/trash.
             } else {
                 final boolean isAllAppsButton = inHotseat && isAllAppsButtonRank(
                         mHotseat.getOrderInHotseat(
