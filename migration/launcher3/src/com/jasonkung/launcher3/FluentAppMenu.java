@@ -274,10 +274,20 @@ public final class FluentAppMenu {
 
     public static Action uninstallAction(final Context context, final String packageName) {
         return new Action("Disinstalla", R.drawable.fluent_ui_delete, () -> {
-            Intent intent = new Intent(Intent.ACTION_DELETE,
-                    Uri.fromParts("package", packageName, null));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
+            try {
+                Intent intent = new Intent(Intent.ACTION_DELETE,
+                        Uri.fromParts("package", packageName, null));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+            } catch (Exception e) {
+                try {
+                    Intent intent = new Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", packageName, null));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                } catch (Exception ignored) { }
+            }
         });
     }
 }

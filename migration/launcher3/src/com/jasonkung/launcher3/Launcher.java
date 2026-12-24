@@ -3595,7 +3595,7 @@ public class Launcher extends Activity
                     java.util.List<FluentAppMenu.Action> folderActions =
                             new java.util.ArrayList<>();
                     folderActions.add(new FluentAppMenu.Action("Rinomina",
-                            R.drawable.fluent_ui_settings, () -> {
+                            R.drawable.fluent_ui_edit, () -> {
                         final android.widget.EditText input =
                                 new android.widget.EditText(this);
                         input.setText(String.valueOf(folderInfo.title));

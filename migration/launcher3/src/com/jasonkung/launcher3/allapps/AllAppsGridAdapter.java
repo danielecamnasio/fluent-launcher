@@ -583,7 +583,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
         java.util.List<com.jasonkung.launcher3.FluentAppMenu.Action> actions =
                 new java.util.ArrayList<>();
         actions.add(new com.jasonkung.launcher3.FluentAppMenu.Action(
-                "Rinomina", com.jasonkung.launcher3.R.drawable.fluent_ui_settings, () -> {
+                "Rinomina", com.jasonkung.launcher3.R.drawable.fluent_ui_edit, () -> {
             final android.widget.EditText input = new android.widget.EditText(mLauncher);
             input.setText(icon.getText());
             input.setSelection(input.getText().length());
