@@ -3931,8 +3931,11 @@ public class Workspace extends PagedView
                         + "Workspace#onDropCompleted. Please file a bug. ");
             };
         }
+        if (mDragInfo != null && mDragInfo.cell instanceof com.jasonkung.launcher3.folder.FolderIcon) {
+            ((com.jasonkung.launcher3.folder.FolderIcon) mDragInfo.cell).setTextVisible(true);
+        }
         if ((d.cancelled || (beingCalledAfterUninstall && !mUninstallSuccessful))
-                && mDragInfo.cell != null) {
+                && mDragInfo != null && mDragInfo.cell != null) {
             mDragInfo.cell.setVisibility(VISIBLE);
         }
         mDragOutline = null;
