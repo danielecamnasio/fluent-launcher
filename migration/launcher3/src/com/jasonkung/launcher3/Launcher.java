@@ -3588,6 +3588,8 @@ public class Launcher extends Activity
                     pendingHomeDrag = folderDrag;
                     pendingHomeX = drawerDownX;
                     pendingHomeY = drawerDownY;
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                     final View folderView = v;
                     final ItemInfo folderInfo = (ItemInfo) v.getTag();
                     java.util.List<FluentAppMenu.Action> folderActions =
