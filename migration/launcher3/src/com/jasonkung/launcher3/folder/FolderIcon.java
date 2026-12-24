@@ -474,13 +474,15 @@ public class FolderIcon extends FrameLayout implements FolderListener {
                 workspace.resetTransitionTransform((CellLayout) getParent().getParent());
             }
 
-            int[] center = new int[2];
-            float scale = getLocalCenterForIndex(index, center);
-            center[0] = (int) Math.round(scaleRelativeToDragLayer * center[0]);
-            center[1] = (int) Math.round(scaleRelativeToDragLayer * center[1]);
-
-            to.offset(center[0] - animateView.getMeasuredWidth() / 2,
-                      center[1] - animateView.getMeasuredHeight() / 2);
+            // Fluent: animate into the center of the folder tile, not the
+            // old preview mini-icon position at the top-left corner.
+            float scale = 0.5f;
+            int centerX = to.left + to.width() / 2;
+            int centerY = to.top + to.height() / 2;
+            to.set(centerX - animateView.getMeasuredWidth() / 2,
+                    centerY - animateView.getMeasuredHeight() / 2,
+                    centerX + animateView.getMeasuredWidth() / 2,
+                    centerY + animateView.getMeasuredHeight() / 2);
 
             float finalAlpha = index < NUM_ITEMS_IN_PREVIEW ? 0.5f : 0f;
 
