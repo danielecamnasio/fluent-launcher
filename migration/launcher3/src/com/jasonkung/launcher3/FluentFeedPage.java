@@ -224,8 +224,25 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
             catLabel.setTypeface(getResources().getFont(R.font.selawik));
             catLabel.setPadding(dp(12), 0, 0, 0);
             catRow.addView(catLabel);
+            final int catIndex = i;
+            java.util.function.Consumer<View> selectCat = v -> {
+                for (int j = 0; j < categoryRows.size(); j++) {
+                    View r = categoryRows.get(j);
+                    if (j == catIndex) {
+                        GradientDrawable sel = new GradientDrawable();
+                        sel.setColor(dark ? 0xFF2C2C2C : 0xFFE8E8E8);
+                        sel.setCornerRadius(dp(8));
+                        r.setBackground(sel);
+                        ((LinearLayout) r).getChildAt(0).setBackgroundColor(accent);
+                    } else {
+                        r.setBackground(null);
+                        ((LinearLayout) r).getChildAt(0).setBackgroundColor(0);
+                    }
+                }
+            };
             if ("Launcher".equals(cat[0])) {
                 catRow.setOnClickListener(v -> {
+                    selectCat.accept(v);
                     for (View r : categoryRows) r.setVisibility(GONE);
                     if (homeRow != null) homeRow.setVisibility(GONE);
                     if (settingsTitle != null) settingsTitle.setText("Launcher");
@@ -233,14 +250,16 @@ public final class FluentFeedPage extends LinearLayout implements Insettable {
                 });
             } else if (!cat[3].isEmpty()) {
                 catRow.setOnClickListener(v -> {
-                    try {
+                    selectCat.accept(v);
+                    v.postDelayed(() -> { try {
                         Intent intent;
                         intent = new Intent(cat[3]);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         launcher.startActivity(intent);
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) {} }, 250);
                 });
             }
+            if (i == 0) catRow.setOnClickListener(v -> selectCat.accept(v));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                     LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
             clp.topMargin = i == 0 ? dp(16) : dp(2);
