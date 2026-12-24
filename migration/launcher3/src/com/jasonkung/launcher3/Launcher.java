@@ -3857,7 +3857,18 @@ public class Launcher extends Activity
                 CellLayout.CellInfo dragInfo = pendingHomeDrag;
                 pendingHomeDrag = null;
                 drawerSwipeCandidate = false;
-                if (dragInfo != null) { try { mWorkspace.startDrag(dragInfo); } catch (Throwable t) { if (dragInfo.cell != null) dragInfo.cell.setVisibility(View.VISIBLE); } }
+                if (dragInfo != null) {
+                    try { mWorkspace.startDrag(dragInfo); }
+                    catch (Throwable t) {
+                        android.util.Log.e(TAG, "Home drag failed to start", t);
+                        if (dragInfo.cell != null) {
+                            dragInfo.cell.setVisibility(View.VISIBLE);
+                            if (dragInfo.cell instanceof FolderIcon) {
+                                ((FolderIcon) dragInfo.cell).setTextVisible(true);
+                            }
+                        }
+                    }
+                }
                 return true;
             }
         } else if (pendingHomeMenu != null

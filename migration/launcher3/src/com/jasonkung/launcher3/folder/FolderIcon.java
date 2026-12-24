@@ -724,6 +724,16 @@ public class FolderIcon extends FrameLayout implements FolderListener {
         return mFolderName.getVisibility() == VISIBLE;
     }
 
+    /** Draws only the folder preview (white tile + yellow folder), no name. */
+    public void drawPreviewForDrag(Canvas canvas) {
+        if (mPreviewBackground != null) {
+            canvas.save();
+            canvas.translate(mPreviewBackground.getLeft(), mPreviewBackground.getTop());
+            mPreviewBackground.draw(canvas);
+            canvas.restore();
+        }
+    }
+
     public void onItemsChanged() {
         invalidate();
         requestLayout();

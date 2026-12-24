@@ -2274,11 +2274,14 @@ public class Workspace extends PagedView
             }
             destCanvas.translate(-v.getScrollX() + padding / 2, -v.getScrollY() + padding / 2);
             destCanvas.clipRect(clipRect, Op.REPLACE);
-            v.draw(destCanvas);
-
-            // Restore text visibility of FolderIcon if necessary
-            if (textVisible) {
-                ((FolderIcon) v).setTextVisible(true);
+            try {
+                v.draw(destCanvas);
+            } finally {
+                // Restore text visibility of FolderIcon even if drawing fails,
+                // otherwise the folder stays on screen without its name.
+                if (textVisible) {
+                    ((FolderIcon) v).setTextVisible(true);
+                }
             }
         }
         destCanvas.restore();
@@ -2383,13 +2386,33 @@ public class Workspace extends PagedView
         child.clearFocus();
         child.setPressed(false);
 
-        // The outline is used to visualize where the item will land if dropped
-        mDragOutline = createDragOutline(child, DRAG_BITMAP_PADDING);
+        // The outline is used to visualize where the item will land if dropped.
+        // FolderIcon drawing can fail on some devices; a missing outline must
+        // never abort the whole drag (that left the folder stuck, name hidden).
+        try {
+            mDragOutline = createDragOutline(child, DRAG_BITMAP_PADDING);
+        } catch (Throwable t) {
+            android.util.Log.e(TAG, "Folder drag outline failed, continuing without it", t);
+            mDragOutline = Bitmap.createBitmap(Math.max(1, child.getWidth()),
+                    Math.max(1, child.getHeight()), Bitmap.Config.ARGB_8888);
+        }
 
         mLauncher.onDragStarted(child);
         // The drag bitmap follows the touch point around on the screen
         AtomicInteger padding = new AtomicInteger(DRAG_BITMAP_PADDING);
-        final Bitmap b = createDragBitmap(child, padding);
+        Bitmap dragBitmap;
+        try {
+            dragBitmap = createDragBitmap(child, padding);
+        } catch (Throwable t) {
+            android.util.Log.e(TAG, "Drag bitmap failed, using plain fallback", t);
+            dragBitmap = Bitmap.createBitmap(Math.max(1, child.getWidth()),
+                    Math.max(1, child.getHeight()), Bitmap.Config.ARGB_8888);
+            if (child instanceof FolderIcon) {
+                Canvas fallback = new Canvas(dragBitmap);
+                ((FolderIcon) child).drawPreviewForDrag(fallback);
+            }
+        }
+        final Bitmap b = dragBitmap;
 
         final int bmpWidth = b.getWidth();
         final int bmpHeight = b.getHeight();
