@@ -3601,7 +3601,7 @@ public class Launcher extends Activity
                         input.setText(String.valueOf(folderInfo.title));
                         input.setSelection(input.getText().length());
                         new android.app.AlertDialog.Builder(this,
-                                android.R.style.Theme_Material_Dialog_Alert)
+                                R.style.FluentDialog)
                                 .setTitle("Rinomina cartella")
                                 .setView(input)
                                 .setPositiveButton("Salva", (d, w) -> {

@@ -588,7 +588,7 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
             input.setText(icon.getText());
             input.setSelection(input.getText().length());
             new android.app.AlertDialog.Builder(mLauncher,
-                    android.R.style.Theme_Material_Dialog_Alert)
+                    R.style.FluentDialog)
                     .setTitle("Rinomina")
                     .setView(input)
                     .setPositiveButton("Salva", (d, w) -> {

@@ -95,4 +95,12 @@
         <item name="ringOutset">4dp</item>
     </style>
 
+
+    <style name="FluentDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/fluent_dialog_bg</item>
+        <item name="android:textColorPrimary">#FFFFFFFF</item>
+        <item name="android:textColorSecondary">#FFCCCCCC</item>
+        <item name="android:colorAccent">#FF4CC2FF</item>
+        <item name="android:fontFamily">@font/selawik</item>
+    </style>
 </resources>

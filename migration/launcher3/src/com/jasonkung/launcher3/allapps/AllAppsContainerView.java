@@ -423,7 +423,7 @@ public class AllAppsContainerView extends BaseContainerView implements DragSourc
         android.widget.ScrollView scroll = new android.widget.ScrollView(getContext());
         scroll.addView(list);
         new android.app.AlertDialog.Builder(getContext(),
-                android.R.style.Theme_Material_Dialog_Alert)
+                R.style.FluentDialog)
                 .setTitle("Nascondi app")
                 .setView(scroll)
                 .setNegativeButton("Annulla", null)
