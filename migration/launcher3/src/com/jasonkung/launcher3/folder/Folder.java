@@ -583,7 +583,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
 
             float textWidth =  mFolderName.getPaint().measureText(mFolderName.getText().toString());
             float translation = (footerWidth - textWidth) / 2;
-            mFolderName.setTranslationX(mContent.mIsRtl ? -translation : translation);
+            mFolderName.setTranslationX(0);
             mContent.setMarkerScale(0);
 
             // Do not update the flag if we are in drag mode. The flag will be updated, when we

@@ -3588,10 +3588,45 @@ public class Launcher extends Activity
                     pendingHomeDrag = folderDrag;
                     pendingHomeX = drawerDownX;
                     pendingHomeY = drawerDownY;
+                    final View folderView = v;
+                    final ItemInfo folderInfo = (ItemInfo) v.getTag();
+                    java.util.List<FluentAppMenu.Action> folderActions =
+                            new java.util.ArrayList<>();
+                    folderActions.add(new FluentAppMenu.Action("Rinomina",
+                            R.drawable.fluent_ui_settings, () -> {
+                        final android.widget.EditText input =
+                                new android.widget.EditText(this);
+                        input.setText(String.valueOf(folderInfo.title));
+                        input.setSelection(input.getText().length());
+                        new android.app.AlertDialog.Builder(this,
+                                android.R.style.Theme_Material_Dialog_Alert)
+                                .setTitle("Rinomina cartella")
+                                .setView(input)
+                                .setPositiveButton("Salva", (d, w) -> {
+                                    String name = input.getText().toString().trim();
+                                    if (!name.isEmpty()) {
+                                        folderInfo.title = name;
+                                        if (folderView instanceof BubbleTextView) {
+                                            ((BubbleTextView) folderView).setText(name);
+                                        }
+                                        LauncherModel.updateItemInDatabase(this, folderInfo);
+                                    }
+                                })
+                                .setNegativeButton("Annulla", null)
+                                .show();
+                    }));
+                    folderActions.add(new FluentAppMenu.Action("Elimina",
+                            R.drawable.fluent_ui_dismiss, () -> {
+                        mWorkspace.removeWorkspaceItem(folderView);
+                        LauncherModel.deleteItemFromDatabase(this, folderInfo);
+                    }));
                     pendingHomeMenu = () -> {
                         pendingHomeMenu = null;
                         pendingHomeDrag = null;
+                        FluentAppMenu.show(this, folderView,
+                                String.valueOf(folderInfo.title), null, null, folderActions);
                     };
+                    folderView.postDelayed(pendingHomeMenu, 400);
                 } else if (!isAllAppsButton) {
                     ItemInfo itemInfo = (ItemInfo) v.getTag();
                     String pkg = null;
